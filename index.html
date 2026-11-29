@@ -157,11 +157,35 @@
   #cc .row{display:flex;flex-wrap:wrap;gap:8px}
   #cc .btn{flex:1 1 auto;padding:10px 14px;font-size:14px;border-radius:12px}
   dialog{border:1px solid rgba(255,255,255,.14);background:#111117;color:var(--text);border-radius:24px;padding:0;width:min(520px,100% - 32px)}
-  #legal-dlg{width:min(820px,100% - 32px);max-height:85vh;overflow-y:auto}
+  #legal-dlg,#terms-dlg{width:min(820px,100% - 32px);max-height:85vh;overflow-y:auto}
   .dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
   .dlg-head h2{margin:0 0 6px}
   .dlg-head p{margin:0;color:var(--muted);font-size:14.5px}
-  @media (max-width:720px){#legal-dlg .legal-grid{grid-template-columns:1fr}}
+  @media (max-width:720px){#legal-dlg .legal-grid,#terms-dlg .legal-grid{grid-template-columns:1fr}}
+
+  /* auth dialog & user pill */
+  #auth-dlg{width:min(460px,100% - 32px);max-height:90vh;overflow-y:auto}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+  .auth-tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:9px 12px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+  .auth-tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13.5px;color:var(--muted);font-weight:500}
+  .field input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;transition:border-color .2s}
+  .field input:focus{outline:none;border-color:var(--lav)}
+  .agree-row{display:flex;align-items:flex-start;gap:10px;margin:14px 0 18px;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .agree-row input[type="checkbox"]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
+  .link-btn{background:none;border:0;padding:0;font:inherit;color:var(--lav);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .link-btn:hover{color:#fff}
+  .auth-msg{display:none;padding:11px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;margin-bottom:14px;border:1px solid transparent}
+  .auth-msg.show{display:block}
+  .auth-msg.err{background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.32);color:#ffb3b3}
+  .auth-msg.ok{background:rgba(54,214,126,.1);border-color:rgba(54,214,126,.32);color:#9df2c2}
+  .auth-msg.info{background:rgba(185,171,255,.1);border-color:rgba(185,171,255,.3);color:#ddd5ff}
+  .auth-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;color:var(--text)}
+  .user-pill.show{display:inline-flex}
+  .user-email{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-auth{display:none}
   dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
   .dlg{padding:26px}
   .dlg h2{font-size:22px;margin:0 0 6px}
@@ -194,8 +218,9 @@
     .links{display:none}
     .menu-btn{display:grid;place-items:center}
     .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px}
-    .links.open a{padding:12px 14px;border-radius:12px}
-    .nav-cta .btn{display:none}
+    .links.open a,.links.open .mobile-auth{padding:12px 14px;border-radius:12px}
+    .links.open .mobile-auth{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+    .nav-cta .btn,.nav-cta .user-pill{display:none}
     .nav-cta .menu-btn{display:grid}
     .hero{padding-top:48px}
   }
@@ -223,9 +248,18 @@
         <a href="#faq">FAQ</a>
         <a href="#legal">Legal</a>
         <a href="#cookies">Cookies</a>
+        <div class="mobile-auth" id="mobile-auth">
+          <button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button>
+          <button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>
+        </div>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-primary btn-sm" href="https://github.com/opjayostu-max/openinventory" rel="noopener">Star on GitHub</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="nav-signin" data-open-auth="signin">Sign in</button>
+        <button class="btn btn-primary btn-sm" type="button" id="nav-signup" data-open-auth="signup">Create account</button>
+        <div class="user-pill" id="nav-user">
+          <span class="user-email" id="nav-user-email"></span>
+          <button class="btn btn-ghost btn-sm" type="button" id="nav-signout">Sign out</button>
+        </div>
         <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -351,8 +385,8 @@
         <p class="sub">OpenInv doesn't use advertising or analytics cookies. Here is exactly what the site stores and why.</p>
       </div>
       <div class="legal-grid" style="margin-bottom:14px">
-        <article class="card"><h3>What we store</h3><p>This website sets no cookies. To remember your cookie choice it saves one small item in your browser's local storage, shown in the table below. It stays on your device and is never sent to us.</p></article>
-        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, no embedded video, and no third-party fonts or scripts. This page asks for no personal details, and you don't need an account.</p></article>
+        <article class="card"><h3>What we store</h3><p>This website sets no advertising cookies. It saves your cookie choice in your browser's local storage. If you choose to sign in, Supabase Auth stores an essential session token in local storage to keep you signed in.</p></article>
+        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, and no embedded video. Browsing is public with no account required; if you create an account, only your email and authentication data are processed via <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>.</p></article>
         <article class="card"><h3>Hosting</h3><p>The site is hosted on GitHub Pages. As host, GitHub may log technical information such as your IP address when you visit; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p></article>
         <article class="card"><h3>Your choices</h3><p>You can accept or decline optional categories at any time. If we add analytics later, it will stay off until you switch it on here, and this page will say so before it ships.</p><p><button class="btn btn-ghost btn-sm" type="button" data-open-cookies style="margin-top:14px">Change cookie settings</button></p></article>
       </div>
@@ -361,6 +395,7 @@
           <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Kept for</th></tr></thead>
           <tbody>
             <tr><td><code>openinv-consent</code></td><td>Local storage · essential</td><td>Remembers your cookie choices so we don't ask on every visit.</td><td>12 months, or until you clear site data</td></tr>
+            <tr><td><code>sb-*-auth-token</code></td><td>Local storage · essential (when signed in)</td><td>Stores your Supabase Auth session so you stay signed in across page reloads.</td><td>Until you sign out or clear site data</td></tr>
             <tr><td colspan="4" style="color:var(--faint)">Analytics and marketing: none in use. Optional categories are off by default.</td></tr>
           </tbody>
         </table>
@@ -377,6 +412,7 @@
       <div class="credits">Built by <a href="https://github.com/opjayostu-max" rel="noopener">Jayostu Patil</a> · <a href="https://github.com/180Mall" rel="noopener">Sanskar Patil</a></div>
     </div>
     <nav aria-label="Footer">
+      <button type="button" data-open-terms>Terms &amp; Conditions</button>
       <button type="button" data-open-legal>Copyright &amp; legal</button>
       <a href="#cookies">Cookie policy</a>
       <button type="button" data-open-cookies>Cookie settings</button>
@@ -461,6 +497,132 @@
   </div>
 </dialog>
 
+<dialog id="auth-dlg" aria-labelledby="auth-dlg-t">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div>
+        <div class="eyebrow">Account</div>
+        <h2 id="auth-dlg-t">Sign in to OpenInv</h2>
+        <p id="auth-dlg-sub">Access your OpenInv account or create a new one.</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="auth-close" aria-label="Close account dialog">Close</button>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Account actions" id="auth-tabs">
+      <button class="auth-tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="panel-signin">Sign in</button>
+      <button class="auth-tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="panel-signup">Create account</button>
+    </div>
+
+    <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
+
+    <form id="panel-signin" novalidate>
+      <div class="field">
+        <label for="signin-email">Email</label>
+        <input id="signin-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="signin-password">Password</label>
+        <input id="signin-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      </div>
+      <button class="btn btn-primary" type="submit" id="signin-submit" style="width:100%">Sign in</button>
+      <div class="auth-foot">
+        <button class="link-btn" type="button" id="to-reset">Forgot password?</button>
+        <span>New here? <button class="link-btn" type="button" id="to-signup">Create account</button></span>
+      </div>
+    </form>
+
+    <form id="panel-signup" hidden novalidate>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="signup-confirm">Confirm password</label>
+        <input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Repeat password" minlength="8" required>
+      </div>
+      <label class="agree-row" for="signup-terms">
+        <input type="checkbox" id="signup-terms" required>
+        <span>I have read and agree to the <button class="link-btn" type="button" data-open-terms>Terms &amp; Conditions</button>, <button class="link-btn" type="button" data-open-legal>Copyright &amp; Legal Notice</button>, and <a href="#cookies" id="signup-cookie-link">Cookie Policy</a>.</span>
+      </label>
+      <button class="btn btn-primary" type="submit" id="signup-submit" style="width:100%">Create account</button>
+      <div class="auth-foot">
+        <span>Already have an account? <button class="link-btn" type="button" id="to-signin">Sign in</button></span>
+      </div>
+    </form>
+
+    <form id="panel-reset" hidden novalidate>
+      <div class="field">
+        <label for="reset-email">Email</label>
+        <input id="reset-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <button class="btn btn-primary" type="submit" id="reset-submit" style="width:100%">Send password reset link</button>
+      <div class="auth-foot">
+        <button class="link-btn" type="button" id="back-to-signin">Back to sign in</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="terms-dlg" aria-labelledby="terms-dlg-t">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div>
+        <div class="eyebrow">Terms &amp; Conditions</div>
+        <h2 id="terms-dlg-t">Terms of Service &amp; User Agreement.</h2>
+        <p>Please read these terms carefully before creating an account or using OpenInv. This is a standard user agreement and does not replace formal legal counsel.</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="terms-close" aria-label="Close terms and conditions">Close</button>
+    </div>
+    <div class="legal-grid">
+      <article class="card">
+        <h3>1. Acceptance of Terms</h3>
+        <p>By accessing OpenInv or creating an account, you agree to be bound by these Terms &amp; Conditions, our <a href="#cookies">Cookie Policy</a>, and our Copyright &amp; Legal Notice. If you do not agree, do not use OpenInv or create an account.</p>
+      </article>
+      <article class="card">
+        <h3>2. Eligibility &amp; Accounts</h3>
+        <p>You must be at least 13 years old (or the minimum age required in your country) to create an account. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account.</p>
+      </article>
+      <article class="card">
+        <h3>3. Informational Aid — Not Legal Advice</h3>
+        <p>OpenInv is a search, directory, and informational tool. Any copyright check, licence label, or source attribution is provided strictly as an informational aid and <strong>is not legal advice</strong>. A clean check does not guarantee your video or audio will not receive a copyright claim, strike, or DMCA takedown. You are solely responsible for verifying rights before publishing.</p>
+      </article>
+      <article class="card">
+        <h3>4. Third-Party Content &amp; Links</h3>
+        <p>OpenInv does not host third-party game mods, memes, audio, or video files. All game titles, trademarks, and linked resources belong to their respective owners. OpenInv is not affiliated with or endorsed by them and is not responsible for the safety, legality, accuracy, or availability of external sites.</p>
+      </article>
+      <article class="card">
+        <h3>5. Acceptable Use</h3>
+        <p>You agree not to misuse OpenInv: no automated scraping or denial-of-service traffic, no bypassing authentication or security controls, no impersonation, and no submitting unlawful, infringing, or malicious links or content.</p>
+      </article>
+      <article class="card">
+        <h3>6. Intellectual Property &amp; Takedowns</h3>
+        <p>OpenInv's own source code is licensed under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. If you believe any link or reference on OpenInv infringes your copyright or trademark, report it via <a href="https://github.com/opjayostu-max/openinventory/issues/new?title=Copyright%20concern" rel="noopener">GitHub Issues</a> with proof of ownership for prompt review and removal.</p>
+      </article>
+      <article class="card">
+        <h3>7. Disclaimer of Warranties ("AS IS")</h3>
+        <p>OpenInv is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement.</p>
+      </article>
+      <article class="card">
+        <h3>8. Limitation of Liability</h3>
+        <p>To the fullest extent permitted by applicable law, OpenInv and its maintainers and contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits, data, channel revenue, demonetization, or copyright strikes arising from your use of OpenInv or any linked third-party resource.</p>
+      </article>
+      <article class="card">
+        <h3>9. Indemnification</h3>
+        <p>You agree to indemnify and hold harmless OpenInv, its maintainers, and contributors from any claims, damages, losses, or legal fees arising out of your use or misuse of OpenInv, your violation of these Terms, or your infringement of any third-party intellectual property or other rights.</p>
+      </article>
+      <article class="card">
+        <h3>10. Termination &amp; Changes</h3>
+        <p>We may suspend or terminate your account at any time if you violate these Terms or if required by law. We may update these Terms from time to time; continued use after changes take effect means you accept the updated Terms.</p>
+      </article>
+    </div>
+    <p class="updated">Last updated: 29 November 2026 · Version 2026-11-29</p>
+  </div>
+</dialog>
+
 <script>
 (function(){
   /* mobile menu */
@@ -516,6 +678,221 @@
   [].forEach.call(document.querySelectorAll('[data-open-legal], a[href="#legal"]'),function(el){ el.addEventListener('click',openLegal); });
   document.getElementById('legal-close').addEventListener('click',function(){ legalDlg.close(); });
   legalDlg.addEventListener('click',function(e){ if(e.target===legalDlg) legalDlg.close(); });
+
+  /* terms & conditions modal */
+  var termsDlg=document.getElementById('terms-dlg');
+  function openTerms(e){ if(e) e.preventDefault(); if(termsDlg.showModal) termsDlg.showModal(); else termsDlg.setAttribute('open',''); }
+  [].forEach.call(document.querySelectorAll('[data-open-terms]'),function(el){ el.addEventListener('click',openTerms); });
+  document.getElementById('terms-close').addEventListener('click',function(){ termsDlg.close(); });
+  termsDlg.addEventListener('click',function(e){ if(e.target===termsDlg) termsDlg.close(); });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  /* Supabase configuration: replace with your project URL and anon public key */
+  var SUPABASE_URL='YOUR_SUPABASE_URL';
+  var SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+  var TERMS_VERSION='2026-11-29';
+
+  var configured=SUPABASE_URL.indexOf('https://')===0 && SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY' && SUPABASE_ANON_KEY.length>20;
+  var sb=(configured && window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+
+  var authDlg=document.getElementById('auth-dlg');
+  var authTitle=document.getElementById('auth-dlg-t');
+  var authSub=document.getElementById('auth-dlg-sub');
+  var authTabs=document.getElementById('auth-tabs');
+  var tabSignin=document.getElementById('tab-signin');
+  var tabSignup=document.getElementById('tab-signup');
+  var panelSignin=document.getElementById('panel-signin');
+  var panelSignup=document.getElementById('panel-signup');
+  var panelReset=document.getElementById('panel-reset');
+  var authMsg=document.getElementById('auth-msg');
+
+  var navSignin=document.getElementById('nav-signin');
+  var navSignup=document.getElementById('nav-signup');
+  var navUser=document.getElementById('nav-user');
+  var navUserEmail=document.getElementById('nav-user-email');
+  var navSignout=document.getElementById('nav-signout');
+  var mobileAuth=document.getElementById('mobile-auth');
+  var mobileMenu=document.getElementById('links');
+  var menuBtn=document.getElementById('menu');
+
+  function showMsg(text,type){
+    authMsg.textContent=text;
+    authMsg.className='auth-msg show '+(type||'info');
+  }
+  function clearMsg(){
+    authMsg.textContent='';
+    authMsg.className='auth-msg';
+  }
+
+  function setMode(mode){
+    clearMsg();
+    panelSignin.hidden=(mode!=='signin');
+    panelSignup.hidden=(mode!=='signup');
+    panelReset.hidden=(mode!=='reset');
+    authTabs.style.display=(mode==='reset')?'none':'grid';
+    tabSignin.setAttribute('aria-selected',mode==='signin'?'true':'false');
+    tabSignup.setAttribute('aria-selected',mode==='signup'?'true':'false');
+    if(mode==='signin'){
+      authTitle.textContent='Sign in to OpenInv';
+      authSub.textContent='Welcome back. Sign in with your email and password.';
+    }else if(mode==='signup'){
+      authTitle.textContent='Create your OpenInv account';
+      authSub.textContent='You must accept the Terms & Conditions to register.';
+    }else{
+      authTitle.textContent='Reset your password';
+      authSub.textContent='Enter your email and we will send a password reset link.';
+    }
+    if(!configured){
+      showMsg('Supabase is not configured yet. Add your SUPABASE_URL and SUPABASE_ANON_KEY in index.html to enable live accounts.','info');
+    }else if(!sb){
+      showMsg('Could not load the Supabase client script. Check your connection and try again.','err');
+    }
+  }
+
+  function openAuth(mode){
+    setMode(mode||'signin');
+    if(mobileMenu.classList.contains('open')){
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded','false');
+    }
+    if(authDlg.showModal) authDlg.showModal(); else authDlg.setAttribute('open','');
+  }
+
+  [].forEach.call(document.querySelectorAll('[data-open-auth]'),function(el){
+    el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
+  });
+  document.getElementById('auth-close').addEventListener('click',function(){ authDlg.close(); });
+  authDlg.addEventListener('click',function(e){ if(e.target===authDlg) authDlg.close(); });
+  tabSignin.addEventListener('click',function(){ setMode('signin'); });
+  tabSignup.addEventListener('click',function(){ setMode('signup'); });
+  document.getElementById('to-signup').addEventListener('click',function(){ setMode('signup'); });
+  document.getElementById('to-signin').addEventListener('click',function(){ setMode('signin'); });
+  document.getElementById('to-reset').addEventListener('click',function(){ setMode('reset'); });
+  document.getElementById('back-to-signin').addEventListener('click',function(){ setMode('signin'); });
+  document.getElementById('signup-cookie-link').addEventListener('click',function(){ authDlg.close(); });
+
+  function renderUser(user){
+    if(user && user.email){
+      navSignin.style.display='none';
+      navSignup.style.display='none';
+      navUserEmail.textContent=user.email;
+      navUserEmail.title=user.email;
+      navUser.classList.add('show');
+      mobileAuth.innerHTML='<span class="user-email" style="font-size:13.5px;color:var(--muted)">'+user.email.replace(/[<>&"]/g,'')+'</span><button class="btn btn-ghost btn-sm" type="button" id="mobile-signout">Sign out</button>';
+      document.getElementById('mobile-signout').addEventListener('click',handleSignOut);
+    }else{
+      navSignin.style.display='';
+      navSignup.style.display='';
+      navUserEmail.textContent='';
+      navUser.classList.remove('show');
+      mobileAuth.innerHTML='<button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button><button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>';
+      [].forEach.call(mobileAuth.querySelectorAll('[data-open-auth]'),function(el){
+        el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
+      });
+    }
+  }
+
+  function handleSignOut(){
+    if(!sb) return;
+    sb.auth.signOut().then(function(){
+      renderUser(null);
+      if(mobileMenu.classList.contains('open')){
+        mobileMenu.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+      }
+    });
+  }
+  navSignout.addEventListener('click',handleSignOut);
+
+  panelSignin.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!sb){ setMode('signin'); return; }
+    var email=document.getElementById('signin-email').value.trim();
+    var password=document.getElementById('signin-password').value;
+    if(!email || !password){ showMsg('Please enter both your email and password.','err'); return; }
+    var btn=document.getElementById('signin-submit');
+    btn.disabled=true; btn.textContent='Signing in...';
+    sb.auth.signInWithPassword({email:email,password:password}).then(function(res){
+      btn.disabled=false; btn.textContent='Sign in';
+      if(res.error){ showMsg(res.error.message,'err'); return; }
+      renderUser(res.data.user);
+      authDlg.close();
+    }).catch(function(){
+      btn.disabled=false; btn.textContent='Sign in';
+      showMsg('Sign in failed. Please try again.','err');
+    });
+  });
+
+  panelSignup.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!sb){ setMode('signup'); return; }
+    var email=document.getElementById('signup-email').value.trim();
+    var password=document.getElementById('signup-password').value;
+    var confirm=document.getElementById('signup-confirm').value;
+    var agreed=document.getElementById('signup-terms').checked;
+    if(!email){ showMsg('Please enter a valid email address.','err'); return; }
+    if(password.length<8){ showMsg('Password must be at least 8 characters long.','err'); return; }
+    if(password!==confirm){ showMsg('Passwords do not match.','err'); return; }
+    if(!agreed){ showMsg('You must accept the Terms & Conditions to create an account.','err'); return; }
+
+    var btn=document.getElementById('signup-submit');
+    btn.disabled=true; btn.textContent='Creating account...';
+    sb.auth.signUp({
+      email:email,
+      password:password,
+      options:{
+        emailRedirectTo:window.location.origin+window.location.pathname,
+        data:{
+          terms_accepted:true,
+          terms_version:TERMS_VERSION,
+          terms_accepted_at:new Date().toISOString()
+        }
+      }
+    }).then(function(res){
+      btn.disabled=false; btn.textContent='Create account';
+      if(res.error){ showMsg(res.error.message,'err'); return; }
+      if(res.data && res.data.session && res.data.user){
+        renderUser(res.data.user);
+        authDlg.close();
+      }else{
+        showMsg('Account created! Check your email inbox to confirm your address before signing in.','ok');
+      }
+    }).catch(function(){
+      btn.disabled=false; btn.textContent='Create account';
+      showMsg('Could not create account. Please try again.','err');
+    });
+  });
+
+  panelReset.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!sb){ setMode('reset'); return; }
+    var email=document.getElementById('reset-email').value.trim();
+    if(!email){ showMsg('Please enter your email address.','err'); return; }
+    var btn=document.getElementById('reset-submit');
+    btn.disabled=true; btn.textContent='Sending...';
+    sb.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+window.location.pathname
+    }).then(function(res){
+      btn.disabled=false; btn.textContent='Send password reset link';
+      if(res.error){ showMsg(res.error.message,'err'); return; }
+      showMsg('If an account exists for that email, a reset link has been sent.','ok');
+    }).catch(function(){
+      btn.disabled=false; btn.textContent='Send password reset link';
+      showMsg('Could not send reset link. Please try again.','err');
+    });
+  });
+
+  if(sb){
+    sb.auth.getSession().then(function(res){
+      if(res.data && res.data.session) renderUser(res.data.session.user);
+    });
+    sb.auth.onAuthStateChange(function(_event,session){
+      renderUser(session ? session.user : null);
+    });
+  }
 })();
 </script>
 <script>

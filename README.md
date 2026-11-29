@@ -28,11 +28,14 @@ Welcome to the OpenInv project. Creators lose hours hopping between tabs: checki
 The site is a single static page (`index.html`) laid out as a lead funnel: a hero that explains the idea and shows the search → check → verify funnel, then who it's for, the features, how it works, an FAQ and a final call to action. It also includes:
 
 - **Copyright & legal section** – copyright notice, third-party content and trademarks, a disclaimer for the planned copyright check, links to other sites, how to report a copyright concern, and the no-warranty terms.
+- **Terms & Conditions modal** – user agreement covering informational-aid disclaimers, third-party content, acceptable use, limitation of liability, and indemnification.
+- **Sign in & Create account (Supabase Auth)** – email/password sign in, registration (requiring acceptance of Terms & Conditions with a recorded `terms_accepted_at` timestamp in `user_metadata`), and password reset.
 - **Cookie section and consent banner** – a plain-language cookie policy with a table of what is stored, plus a banner and preferences dialog (necessary / analytics / marketing). Optional categories are off by default, and the choice is remembered for 12 months in `localStorage` under `openinv-consent`. Other scripts can listen for the `openinv:consent` event.
 
 Technical notes:
 
-- Plain HTML, CSS and a little JavaScript. No build step and no third-party requests: the Inter font is self-hosted in `assets/fonts/`.
+- Plain HTML, CSS and a little JavaScript. No build step; the Inter font is self-hosted in `assets/fonts/`, and Supabase JS v2 is loaded for authentication.
+- To enable live accounts, replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` in `index.html` with your Supabase project's URL and anon public key, and add `https://opjayostu-max.github.io/openinventory/` to **Authentication → URL Configuration** in Supabase.
 - Responsive, keyboard accessible, and respects `prefers-reduced-motion`.
 - Live at: https://opjayostu-max.github.io/openinventory/ (enable it under **Settings → Pages**: deploy from `main`, root folder).
 
@@ -47,9 +50,35 @@ python3 -m http.server 8000
 
 Any static file server works, and you can also open `index.html` directly in a browser.
 
+### Supabase Auth setup (required for live accounts)
+
+The sign-in and sign-up UI is wired to Supabase Auth. Until you add your keys, the forms show an informational notice and no network calls are made.
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Go to **Project Settings → API** and copy your **Project URL** and **anon public** key.
+3. In `index.html`, find these two lines near the bottom:
+   ```js
+   var SUPABASE_URL='YOUR_SUPABASE_URL';
+   var SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+   ```
+   Replace the placeholder strings with your real values.
+4. In Supabase go to **Authentication → URL Configuration** and add your site URL to **Redirect URLs**:
+   - For GitHub Pages: `https://opjayostu-max.github.io/openinventory/`
+   - For local dev: `http://localhost:8000/`
+5. Enable **Email** as a provider under **Authentication → Providers**.
+6. *(Optional)* Under **Authentication → Email Templates**, customise the confirmation and password-reset emails.
+
+> **Security note:** The anon key is safe to commit — it is designed to be public. Row-level security (RLS) policies in Supabase control what authenticated users can actually read or write.
+
+> **Terms acceptance stored in user metadata:** When a user signs up, `terms_accepted: true`, `terms_version`, and `terms_accepted_at` are written to `auth.users.raw_user_meta_data`. This gives you a timestamped record of consent without a separate database table.
+
 ## Roadmap
 
 - [x] Lead-funnel landing page with copyright/legal and cookie sections
+- [x] Terms & Conditions modal (liability, indemnification, acceptable use)
+- [x] Sign in / Create account / Password reset (Supabase Auth)
+- [x] Terms acceptance checkbox on registration with server-side timestamp
+- [ ] Supabase keys wired in (replace placeholders in `index.html`)
 - [ ] Mod link index with source attribution
 - [ ] Meme and audio search
 - [ ] Copyright check for video and audio clips
