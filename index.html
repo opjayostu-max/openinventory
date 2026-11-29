@@ -5,503 +5,490 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OpenInv — one place for gamers, editors and creators</title>
 <meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
-<meta name="theme-color" content="#050507">
-<meta property="og:title" content="OpenInv">
+<meta name="theme-color" content="#07070a">
+<meta property="og:title" content="OpenInv — one place for gamers, editors and creators">
 <meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..650&display=swap" rel="stylesheet">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{color-scheme:dark}
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#050507;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-  canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;touch-action:manipulation}
-  /* five-parts view, sits behind the glass */
-  #defs{position:fixed;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
-  #defs .col{position:absolute;left:32.4%;width:33.9%;top:35.9%;transform:translateY(-1.2em)}
-  #defs h2{margin:0 0 1.9vw;font-weight:650;font-size:1.36vw;letter-spacing:-.022em;line-height:1.2}
-  #defs p{margin:0 0 1.05vw;font-size:.73vw;line-height:1.72;color:rgba(255,255,255,.6)}
-  #defs p b{color:#fff;font-weight:500}
-  #defs p.note{margin-top:1.8vw;color:rgba(255,255,255,.38)}
-  @media (max-width:900px),(orientation:portrait){
-    #defs .col{left:8%;width:84%;top:19%;transform:none}
-    #defs h2{font-size:clamp(20px,5.6vw,30px);margin-bottom:18px}
-    #defs p{font-size:clamp(13px,3.5vw,15px);margin-bottom:12px}
+  @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
+  :root{
+    --bg:#07070a; --bg2:#0d0d12; --card:#111117; --line:rgba(255,255,255,.08);
+    --text:#f2f2f5; --muted:rgba(255,255,255,.62); --faint:rgba(255,255,255,.38);
+    --green:#36d67e; --lav:#b9abff; --r:22px; --r-sm:14px;
+    color-scheme:dark;
   }
-  /* accessible / no-WebGL version */
-  #fallback{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  html.static,html.static body{overflow:auto;height:auto}
-  html.static canvas#gl,html.static #defs{display:none}
-  html.static #fallback{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;max-width:1000px;margin:0 auto;padding:7vh 20px 10vh}
-  #fallback .eyebrow{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.4);text-transform:uppercase}
-  #fallback h1{font-weight:500;font-size:clamp(40px,8vw,84px);letter-spacing:-.045em;line-height:.98;margin:14px 0 18px;background:linear-gradient(#dcdce0,#bdbdc3);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #fallback p.lead{color:rgba(255,255,255,.58);font-size:18px;line-height:1.6;max-width:640px}
-  #fallback .cta{display:inline-block;margin:10px 14px 0 0;padding:12px 22px;border-radius:14px;background:#f2f2f4;color:#0b0b0d;text-decoration:none;font-weight:500}
-  #fallback .cta:hover{background:#36d67e}
-  #fallback .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:48px}
-  #fallback .card{background:#121216;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:22px}
-  #fallback .card h3{margin:0 0 8px;font-weight:500;font-size:18px}
-  #fallback .card p{margin:0;color:rgba(255,255,255,.55);line-height:1.6;font-size:15px}
-  #fallback footer{margin-top:48px;color:rgba(255,255,255,.35);font-size:13px}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:90px}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  img,svg{max-width:100%}
+  .wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:2px solid var(--lav);outline-offset:3px;border-radius:8px}
+
+  /* ambient glow */
+  .glow{position:absolute;inset:0 0 auto 0;height:900px;pointer-events:none;overflow:hidden;z-index:0}
+  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.5}
+  .glow::before{width:560px;height:560px;left:-120px;top:-160px;background:radial-gradient(circle,#3a2f7a,transparent 70%)}
+  .glow::after{width:520px;height:520px;right:-100px;top:60px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.35}
+
+  /* nav */
+  header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
+  .mark{width:24px;height:24px;border-radius:7px;background:#f2f2f4;display:grid;place-items:center}
+  .mark i{width:10px;height:10px;border-radius:3px;background:#07070a;display:block}
+  .links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
+  .links a{text-decoration:none;transition:color .2s}
+  .links a:hover{color:#fff}
+  .nav-cta{display:flex;align-items:center;gap:8px}
+  .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+  .btn-primary{background:#f2f2f4;color:#0b0b0d}
+  .btn-primary:hover{background:var(--green)}
+  .btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04)}
+  .btn-sm{padding:9px 16px;font-size:14px;border-radius:12px}
+  .btn:active{transform:translateY(1px)}
+
+  /* hero */
+  .hero{position:relative;z-index:1;padding:76px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .pill b{background:var(--green);color:#04170d;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+  h1{font-size:clamp(42px,6.4vw,84px);line-height:1;letter-spacing:-.045em;font-weight:550;margin:22px 0 22px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:clamp(16px,1.5vw,19px);color:var(--muted);max-width:540px;margin:0 0 30px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;font-size:13.5px;color:var(--faint)}
+  .trust span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:middle}
+
+  /* funnel graphic */
+  .funnel{position:relative;max-width:480px;margin-inline:auto;width:100%}
+  .fn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto 4px;padding:16px 10px;font-size:14.5px;font-weight:500;color:#e9e9ee;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-top:1px solid rgba(255,255,255,.14);position:relative}
+  .fn small{display:block;font-size:12px;font-weight:400;color:var(--faint)}
+  .fn1{width:100%;clip-path:polygon(0 0,100% 0,calc(100% - 9%) 100%,9% 100%);border-radius:18px 18px 0 0;padding-bottom:22px}
+  .fn2{width:82%;clip-path:polygon(0 0,100% 0,calc(100% - 11%) 100%,11% 100%)}
+  .fn3{width:64%;clip-path:polygon(0 0,100% 0,calc(100% - 14%) 100%,14% 100%)}
+  .fn4{width:46%;clip-path:polygon(0 0,100% 0,calc(100% - 17%) 100%,17% 100%);font-size:13.5px}
+  .fn-out{width:62%;margin:14px auto 0;padding:14px 16px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#3fe08a,#2cbd6c);color:#04170d;font-weight:600;font-size:15px;box-shadow:0 18px 50px -12px rgba(54,214,126,.5)}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+  .chips span{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+
+  /* sections */
+  section{position:relative;z-index:1}
+  .sec{padding:92px 0}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  h2{font-size:clamp(30px,4vw,48px);line-height:1.06;letter-spacing:-.035em;font-weight:550;margin:12px 0 16px}
+  .sub{color:var(--muted);max-width:620px;font-size:17px;margin:0}
+  .head{margin-bottom:44px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:border-color .25s,transform .25s}
+  .card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
+  .card h3{margin:14px 0 8px;font-size:18px;letter-spacing:-.015em;font-weight:550}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(185,171,255,.1);color:var(--lav);border:1px solid rgba(185,171,255,.18)}
+  .ico.g{background:rgba(54,214,126,.1);color:var(--green);border-color:rgba(54,214,126,.2)}
+  .ico svg{width:20px;height:20px}
+  .tag{display:inline-block;margin-top:14px;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--faint)}
+
+  /* steps */
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative}
+  .step::before{counter-increment:s;content:"0" counter(s);font-size:13px;letter-spacing:.1em;color:var(--green);font-weight:600}
+  .step h3{margin:10px 0 8px;font-size:20px;letter-spacing:-.02em;font-weight:550}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+
+  /* faq */
+  .faq{max-width:780px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:10px;padding:0 20px}
+  summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:500;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:22px;color:var(--faint);transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{margin:0 0 18px;color:var(--muted);font-size:15px}
+
+  /* final cta */
+  .final{background:linear-gradient(135deg,#17142b,#0c1a14);border:1px solid var(--line);border-radius:30px;padding:clamp(34px,6vw,70px);text-align:center;overflow:hidden;position:relative}
+  .final h2{max-width:640px;margin-inline:auto}
+  .final .sub{margin:0 auto 28px}
+  .final .cta-row{justify-content:center}
+
+  /* legal + cookies */
+  .doc{background:var(--bg2);border-top:1px solid var(--line)}
+  .legal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .legal-grid .card:hover{transform:none}
+  .legal-grid h3{margin:0 0 8px;font-size:17px}
+  .legal-grid p+p{margin-top:10px}
+  .updated{font-size:13px;color:var(--faint);margin-top:22px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  td{color:var(--muted)}
+  td code,p code{background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;font-size:13px;color:#e8e8ee}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:34px 0 46px;font-size:14px;color:var(--faint)}
+  .foot{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+  .foot nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+  .foot a,.foot button{color:var(--muted);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+  .foot a:hover,.foot button:hover{color:#fff}
+
+  /* cookie banner + dialog */
+  #cc{position:fixed;left:16px;bottom:16px;z-index:60;width:min(440px,100% - 32px);background:rgba(17,17,23,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility .3s}
+  #cc.show{opacity:1;transform:none;visibility:visible}
+  #cc h2{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+  #cc p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.55}
+  #cc .row{display:flex;flex-wrap:wrap;gap:8px}
+  #cc .btn{flex:1 1 auto;padding:10px 14px;font-size:14px;border-radius:12px}
+  dialog{border:1px solid rgba(255,255,255,.14);background:#111117;color:var(--text);border-radius:24px;padding:0;width:min(520px,100% - 32px)}
+  dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+  .dlg{padding:26px}
+  .dlg h2{font-size:22px;margin:0 0 6px}
+  .dlg>p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+  .opt{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+  .opt h3{margin:0 0 3px;font-size:15.5px}
+  .opt p{margin:0;font-size:13.5px;color:var(--muted)}
+  .sw{position:relative;flex:none;width:46px;height:28px}
+  .sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .sw span{position:absolute;inset:0;border-radius:99px;background:#2a2a33;transition:background .2s}
+  .sw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw input:checked+span{background:var(--green)}
+  .sw input:checked+span::after{transform:translateX(18px)}
+  .sw input:disabled{cursor:not-allowed}
+  .sw input:disabled+span{opacity:.55}
+  .sw input:focus-visible+span{outline:2px solid var(--lav);outline-offset:3px}
+  .dlg .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .dlg .row .btn{flex:1 1 auto}
+
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:44px}
+    .g4{grid-template-columns:repeat(2,1fr)}
+    .g3,.steps,.legal-grid{grid-template-columns:1fr}
+    .sec{padding:70px 0}
+  }
+  @media (max-width:760px){
+    .links{display:none}
+    .menu-btn{display:grid;place-items:center}
+    .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px}
+    .links.open a{padding:12px 14px;border-radius:12px}
+    .nav-cta .btn{display:none}
+    .nav-cta .menu-btn{display:grid}
+    .hero{padding-top:48px}
+  }
+  @media (max-width:560px){ .g4{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+    .rv{opacity:1;transform:none}
+  }
 </style>
-<noscript><style>html,body{overflow:auto;height:auto}#fallback{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;max-width:1000px;margin:0 auto;padding:7vh 20px}</style></noscript>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
-</script>
 </head>
 <body>
 
-<main id="fallback">
-  <div class="eyebrow">For gamers · editors · creators · users</div>
-  <h1>Everything<br>in one place.</h1>
-  <p class="lead">Welcome to the OpenInv project. We make life easier for gamers, editors, creators and everyday users: check video copyright before you post, search memes and audio, and find every game mod link in one place, built for accuracy.</p>
-  <a class="cta" href="https://github.com/opjayostu-max/openinventory">Get started on GitHub</a>
-  <div class="grid">
-    <div class="card"><h3>Video copyright check</h3><p>Scan a video or audio clip before you publish and see whether it could trigger a claim.</p></div>
-    <div class="card"><h3>Meme search</h3><p>Find the template or clip you have in mind from one search box.</p></div>
-    <div class="card"><h3>Audio search</h3><p>Look up sounds, effects and music with the licence details beside every result.</p></div>
-    <div class="card"><h3>Game mod links</h3><p>Every mod link for the games you play, collected in one place and pointing at the original source.</p></div>
-    <div class="card"><h3>Built for accuracy</h3><p>Results show where they came from so you can verify them before you rely on them.</p></div>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in" style="position:relative">
+      <a class="brand" href="#top" aria-label="OpenInv home"><span class="mark"><i></i></span>OpenInv</a>
+      <nav class="links" id="links" aria-label="Main">
+        <a href="#audience">Who it's for</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a href="#legal">Legal</a>
+        <a href="#cookies">Cookies</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary btn-sm" href="https://github.com/opjayostu-max/openinventory" rel="noopener">Star on GitHub</a>
+        <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
-  <footer>© OpenInv · OpenInv is in active development.</footer>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><b>In development</b> Open source · MIT licensed</span>
+        <h1>Welcome to OpenInv.</h1>
+        <p class="lead">Making life easy for gamers, editors, creators and users. Check video copyright before you post, search memes and audio, and find every game mod link in one place, built for accuracy.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/opjayostu-max/openinventory/issues/new?title=Early%20access%20request&body=I%27d%20like%20early%20access%20to%20OpenInv.%0A%0AI%20am%20a%20(gamer%20%2F%20editor%20%2F%20creator%20%2F%20user)%3A%0AWhat%20I%27d%20use%20it%20for%3A" rel="noopener">Request early access</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <div class="trust">
+          <span>No sign-up needed to browse</span>
+          <span>No ads, no tracking</span>
+          <span>Every result shows its source</span>
+        </div>
+      </div>
+
+      <div class="funnel" role="img" aria-label="Funnel: memes, audio, mods and clips go in; search once, copyright check and verified source narrow them down to a result that is ready to post.">
+        <div class="fn fn1"><div>Memes · Audio · Mod links · Clips<small>Everything you hunt for today</small></div></div>
+        <div class="fn fn2"><div>Search once</div></div>
+        <div class="fn fn3"><div>Copyright check</div></div>
+        <div class="fn fn4"><div>Verified source</div></div>
+        <div class="fn-out">Ready to post ✓</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIENCE -->
+  <section class="sec" id="audience">
+    <div class="wrap">
+      <div class="head rv">
+        <div class="eyebrow">Who it's for</div>
+        <h2>Built for people who make and play.</h2>
+        <p class="sub">Four kinds of people lose time to the same scattered tabs. OpenInv is for all of them.</p>
+      </div>
+      <div class="grid g4">
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></div><h3>Gamers</h3><p>All the mod links for the games you play, in one place, pointing at the original source.</p></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></div><h3>Editors</h3><p>Check clips and audio for possible copyright problems before the video goes out.</p></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4 5.8.6-4.4 3.9 1.3 5.7L12 15.6 6.9 18.6l1.3-5.7L3.8 9l5.8-.6z"/></svg></div><h3>Creators</h3><p>Find the meme, the sound, the template, fast, and know where each one came from.</p></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></div><h3>Everyday users</h3><p>One simple search box instead of ten different sites to remember.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="sec" id="features" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head rv">
+        <div class="eyebrow">Features</div>
+        <h2>Everything you need, narrowed to one answer.</h2>
+        <p class="sub">The tools below are the roadmap for OpenInv. They're being built in the open.</p>
+      </div>
+      <div class="grid g3">
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div><h3>Video copyright check</h3><p>Scan a video or audio clip and see whether it could trigger a claim, so you find out before you post.</p><span class="tag">Planned</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></div><h3>Meme search</h3><p>Find the template or clip you have in mind from a single search instead of ten tabs.</p><span class="tag">Planned</span></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>Audio search</h3><p>Look up sounds, effects and music by what they are for, with licence details beside each result.</p><span class="tag">Planned</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><h3>Game mod links</h3><p>Every mod for the games you play, collected in one place and linking to the original source.</p><span class="tag">Planned</span></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><h3>Built for accuracy</h3><p>Every result shows where it came from, so you can verify it before you rely on it.</p><span class="tag">Design principle</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Open source</h3><p>The code is public under the MIT licence. Report issues, suggest sources, or send a pull request.</p><span class="tag">Live on GitHub</span></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="sec" id="how" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head rv">
+        <div class="eyebrow">How it works</div>
+        <h2>From scattered tabs to a ready-to-post result.</h2>
+      </div>
+      <div class="steps">
+        <div class="step rv"><h3>Search once</h3><p>Type what you're after: a meme, a sound, a mod, a clip. OpenInv looks across sources for you.</p></div>
+        <div class="step rv"><h3>Check it</h3><p>Results come with their source and licence details, and clips can be checked for possible copyright issues.</p></div>
+        <div class="step rv"><h3>Use it with confidence</h3><p>Follow the link to the original, grab what you need, and publish knowing where it came from.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head rv"><div class="eyebrow">FAQ</div><h2>Straight answers.</h2></div>
+      <div class="faq rv">
+        <details><summary>Is OpenInv live yet?</summary><p>The website and repository are live. The search and copyright tools are still being built, which is why the features above are marked as planned.</p></details>
+        <details><summary>Is the copyright check a guarantee?</summary><p>No. It will be an aid, not a legal ruling. A clean result can't promise your video won't receive a claim, and nothing here is legal advice. See the <a href="#legal">legal section</a>.</p></details>
+        <details><summary>Does OpenInv host mods, memes or audio?</summary><p>No. OpenInv links to the original sources and shows where each result came from. Everything linked belongs to its owners.</p></details>
+        <details><summary>Do you track me?</summary><p>No analytics, advertising or tracking is in use on this site. The only thing stored is your cookie choice, on your own device. Details are in the <a href="#cookies">cookie section</a>.</p></details>
+        <details><summary>How do I get involved?</summary><p>Star the repository, open an issue with a game or source you'd like covered, or send a pull request.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="sec" style="padding-top:20px">
+    <div class="wrap">
+      <div class="final rv">
+        <h2>Spend less time searching and more time creating.</h2>
+        <p class="sub">Follow OpenInv on GitHub to see new tools as they land, or ask for early access.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/opjayostu-max/openinventory" rel="noopener">Star on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/opjayostu-max/openinventory/issues/new?title=Early%20access%20request" rel="noopener">Request early access</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGAL -->
+  <section class="sec doc" id="legal">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Copyright &amp; legal</div>
+        <h2>Copyright and legal information.</h2>
+        <p class="sub">Plain-language terms for using this site. This is general information, not legal advice.</p>
+      </div>
+      <div class="legal-grid">
+        <article class="card">
+          <h3>Copyright notice</h3>
+          <p>© 2026 OpenInv. The OpenInv website and source code are released under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. That licence covers OpenInv's own code and content only.</p>
+        </article>
+        <article class="card">
+          <h3>Third-party content and trademarks</h3>
+          <p>Game titles, mods, memes, audio, video and brand names mentioned or linked on OpenInv belong to their respective owners. OpenInv does not host them, does not claim ownership of them, and is not affiliated with or endorsed by their owners.</p>
+        </article>
+        <article class="card">
+          <h3>Copyright check disclaimer</h3>
+          <p>Results from the planned copyright check are informational. They can't guarantee that a clip is free of claims, and they are not legal advice. The decision to publish stays with you; speak to a qualified professional about legal questions.</p>
+        </article>
+        <article class="card">
+          <h3>Links to other sites</h3>
+          <p>OpenInv links to third-party websites, including mod pages and media libraries. We don't control those sites and aren't responsible for their content, availability or terms. Check each source's licence before you use what you find.</p>
+        </article>
+        <article class="card">
+          <h3>Report a copyright concern</h3>
+          <p>If you own content that appears or is linked on OpenInv and want it removed or corrected, open an issue on our <a href="https://github.com/opjayostu-max/openinventory/issues/new?title=Copyright%20concern" rel="noopener">GitHub repository</a> with links to the content and proof that you own it. We'll review every report.</p>
+          <p>If you believe a result on OpenInv is wrong, report that the same way.</p>
+        </article>
+        <article class="card">
+          <h3>No warranty</h3>
+          <p>OpenInv is provided "as is", without warranty of any kind, as set out in the MIT License. The project is in active development and features, content and these terms may change.</p>
+          <p>The visual style of this page takes inspiration from design prompts on <a href="https://motionsites.ai" rel="noopener">MotionSites</a>.</p>
+        </article>
+      </div>
+      <p class="updated">Last updated: 29 November 2026</p>
+    </div>
+  </section>
+
+  <!-- COOKIES -->
+  <section class="sec doc" id="cookies" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Cookies &amp; privacy</div>
+        <h2>Cookie policy.</h2>
+        <p class="sub">OpenInv doesn't use advertising or analytics cookies. Here is exactly what the site stores and why.</p>
+      </div>
+      <div class="legal-grid" style="margin-bottom:14px">
+        <article class="card"><h3>What we store</h3><p>This website sets no cookies. To remember your cookie choice it saves one small item in your browser's local storage, shown in the table below. It stays on your device and is never sent to us.</p></article>
+        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, no embedded video, and no third-party fonts or scripts. This page asks for no personal details, and you don't need an account.</p></article>
+        <article class="card"><h3>Hosting</h3><p>The site is hosted on GitHub Pages. As host, GitHub may log technical information such as your IP address when you visit; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p></article>
+        <article class="card"><h3>Your choices</h3><p>You can accept or decline optional categories at any time. If we add analytics later, it will stay off until you switch it on here, and this page will say so before it ships.</p><p><button class="btn btn-ghost btn-sm" type="button" data-open-cookies style="margin-top:14px">Change cookie settings</button></p></article>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Kept for</th></tr></thead>
+          <tbody>
+            <tr><td><code>openinv-consent</code></td><td>Local storage · essential</td><td>Remembers your cookie choices so we don't ask on every visit.</td><td>12 months, or until you clear site data</td></tr>
+            <tr><td colspan="4" style="color:var(--faint)">Analytics and marketing: none in use. Optional categories are off by default.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="updated">Last updated: 29 November 2026</p>
+    </div>
+  </section>
 </main>
 
-<section id="defs" aria-hidden="true">
-  <div class="col">
-    <h2>Everything OpenInv does, in five parts.</h2>
-    <p><b>Copyright check</b> — Scan a video or audio clip before you post, so editors and creators catch possible claims early.</p>
-    <p><b>Meme search</b> — Find the template or clip you have in mind from a single search instead of ten tabs.</p>
-    <p><b>Audio search</b> — Look up sounds, effects and music by what they are for, with licence details beside each result.</p>
-    <p><b>Game mod links</b> — Every mod for the games you play, collected in one place and linking to the original source.</p>
-    <p><b>Built for accuracy</b> — Every result shows where it came from, so you can verify it before you rely on it.</p>
-    <p class="note">OpenInv is in active development. Follow along on GitHub.</p>
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 OpenInv · MIT licensed</span>
+    <nav aria-label="Footer">
+      <a href="#legal">Copyright &amp; legal</a>
+      <a href="#cookies">Cookie policy</a>
+      <button type="button" data-open-cookies>Cookie settings</button>
+      <a href="https://github.com/opjayostu-max/openinventory" rel="noopener">GitHub</a>
+    </nav>
   </div>
-</section>
+</footer>
 
-<script type="module">
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+<!-- cookie banner -->
+<div id="cc" role="dialog" aria-labelledby="cc-t" aria-describedby="cc-d">
+  <h2 id="cc-t">Your cookie choices</h2>
+  <p id="cc-d">OpenInv uses no advertising or analytics cookies today. We save only your choice here. Optional categories stay off unless you turn them on. <a href="#cookies">Read the policy</a>.</p>
+  <div class="row">
+    <button class="btn btn-ghost" type="button" id="cc-prefs">Preferences</button>
+    <button class="btn btn-ghost" type="button" id="cc-reject">Necessary only</button>
+    <button class="btn btn-primary" type="button" id="cc-accept">Accept all</button>
+  </div>
+</div>
 
-const REPO = 'https://github.com/opjayostu-max/openinventory';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
+<dialog id="cc-dlg" aria-labelledby="dlg-t">
+  <form method="dialog" class="dlg" id="cc-form">
+    <h2 id="dlg-t">Cookie preferences</h2>
+    <p>Choose which optional categories OpenInv may use. Your choice is saved on this device.</p>
+    <div class="opt">
+      <div><h3>Necessary</h3><p>Remembers your cookie choice. Always on.</p></div>
+      <label class="sw"><span class="sr">Necessary, always on</span><input type="checkbox" checked disabled><span></span></label>
+    </div>
+    <div class="opt">
+      <div><h3>Analytics</h3><p>Not in use yet. If we add it, it will only run when this is on.</p></div>
+      <label class="sw"><span class="sr">Analytics</span><input type="checkbox" id="opt-analytics"><span></span></label>
+    </div>
+    <div class="opt">
+      <div><h3>Marketing</h3><p>Not in use. OpenInv has no ads and does not plan any.</p></div>
+      <label class="sw"><span class="sr">Marketing</span><input type="checkbox" id="opt-marketing"><span></span></label>
+    </div>
+    <div class="row">
+      <button class="btn btn-ghost" type="button" id="dlg-cancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="dlg-save">Save preferences</button>
+    </div>
+  </form>
+</dialog>
 
-if (reduced || !hasWebGL()) {
-  document.documentElement.classList.add('static');
-} else {
-  Promise.race([
-    Promise.all([document.fonts.load('500 20px Inter'), document.fonts.load('650 20px Inter'), document.fonts.load('400 16px Inter')]),
-    new Promise(r => setTimeout(r, 1800))
-  ]).then(start).catch(() => document.documentElement.classList.add('static'));
-}
+<script>
+(function(){
+  /* mobile menu */
+  var menu=document.getElementById('menu'), links=document.getElementById('links');
+  menu.addEventListener('click',function(){ var o=links.classList.toggle('open'); menu.setAttribute('aria-expanded',o); });
+  links.addEventListener('click',function(e){ if(e.target.tagName==='A'){ links.classList.remove('open'); menu.setAttribute('aria-expanded','false'); } });
 
-function start(){
-  const DEG = Math.PI/180;
-  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
-  const easeOutBack = x => { const c1=1.70158, c3=c1+1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+  /* reveal on scroll */
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12});
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('in'); });
 
-  let W = innerWidth, H = innerHeight;
-  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
-  renderer.domElement.id = 'gl';
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.setClearColor(0x000000, 0);
-  document.body.appendChild(renderer.domElement);
+  /* cookie consent */
+  var KEY='openinv-consent', MAX=365*24*3600*1000;
+  var banner=document.getElementById('cc'), dlg=document.getElementById('cc-dlg');
+  var oa=document.getElementById('opt-analytics'), om=document.getElementById('opt-marketing');
 
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.42;
-
-  const camera = new THREE.PerspectiveCamera(30, W/H, 10, 8000);
-  const key = new THREE.DirectionalLight(0xdfe9ff, 1.15);
-  scene.add(key);
-  const block = new THREE.Group();
-  scene.add(block);
-
-  const U = { uPtr:{value:new THREE.Vector3()}, uGlow:{value:0}, uR:{value:300} };
-
-  function glassMat(iri, glow=true){
-    const m = new THREE.MeshPhysicalMaterial({
-      color:0x17171b, roughness:.36, clearcoat:.7, clearcoatRoughness:.12, specularIntensity:.7,
-      iridescence:iri, iridescenceIOR:1.3, iridescenceThicknessRange:[250,650], envMapIntensity:1
-    });
-    if (glow) m.onBeforeCompile = sh => {
-      sh.uniforms.uPtr = U.uPtr; sh.uniforms.uGlow = U.uGlow; sh.uniforms.uR = U.uR;
-      sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader = 'varying vec3 vWP;\nuniform vec3 uPtr;uniform float uGlow;uniform float uR;\n' +
-        sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float gd=distance(vWP.xy,uPtr.xy)/uR; totalEmissiveRadiance+=vec3(.42,.37,.62)*.24*uGlow*exp(-1.6*gd*gd);');
-    };
-    return m;
+  function read(){
+    try{ var v=JSON.parse(localStorage.getItem(KEY)); if(v && v.t && Date.now()-v.t<MAX) return v; }catch(e){}
+    return null;
   }
-
-  /* ---------- geometry helpers ---------- */
-  function insetPoly(P, d){
-    const n=P.length; let A=0;
-    for(let i=0;i<n;i++){ const q=P[(i+1)%n]; A+=P[i].x*q.y-q.x*P[i].y; }
-    const sg = A>0?1:-1, L=[];
-    for(let i=0;i<n;i++){
-      const a=P[i], b=P[(i+1)%n], dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
-      const nx=-dy/len*sg, ny=dx/len*sg;
-      L.push({px:a.x+nx*d, py:a.y+ny*d, dx:dx/len, dy:dy/len});
-    }
-    const out=[];
-    for(let i=0;i<n;i++){
-      const l1=L[(i+n-1)%n], l2=L[i];
-      const det = -l1.dx*l2.dy + l2.dx*l1.dy;
-      const rx=l2.px-l1.px, ry=l2.py-l1.py;
-      const t = (-rx*l2.dy + ry*l2.dx)/det;
-      out.push({x:l1.px+t*l1.dx, y:l1.py+t*l1.dy});
-    }
-    return out;
+  function save(analytics,marketing){
+    var v={v:1,t:Date.now(),necessary:true,analytics:!!analytics,marketing:!!marketing};
+    try{ localStorage.setItem(KEY,JSON.stringify(v)); }catch(e){}
+    window.openinvConsent=v;
+    document.dispatchEvent(new CustomEvent('openinv:consent',{detail:v}));
+    hide();
   }
-  function roundedShape(Q, R){
-    const n=Q.length, cs=[];
-    for(let i=0;i<n;i++){
-      const p=Q[(i+n-1)%n], c=Q[i], nx=Q[(i+1)%n];
-      const l1=Math.hypot(c.x-p.x,c.y-p.y), l2=Math.hypot(nx.x-c.x,nx.y-c.y);
-      const r=Math.min(R,l1*.4,l2*.4);
-      cs.push({a:{x:c.x+(p.x-c.x)/l1*r,y:c.y+(p.y-c.y)/l1*r}, c, b:{x:c.x+(nx.x-c.x)/l2*r,y:c.y+(nx.y-c.y)/l2*r}});
-    }
-    const sh=new THREE.Shape();
-    sh.moveTo(cs[0].a.x,cs[0].a.y); sh.quadraticCurveTo(cs[0].c.x,cs[0].c.y,cs[0].b.x,cs[0].b.y);
-    for(let i=1;i<n;i++){ sh.lineTo(cs[i].a.x,cs[i].a.y); sh.quadraticCurveTo(cs[i].c.x,cs[i].c.y,cs[i].b.x,cs[i].b.y); }
-    sh.closePath();
-    return sh;
+  function show(){ banner.classList.add('show'); }
+  function hide(){ banner.classList.remove('show'); }
+
+  var cur=read();
+  window.openinvConsent=cur||{necessary:true,analytics:false,marketing:false};
+  if(!cur) setTimeout(show,600);
+
+  document.getElementById('cc-accept').addEventListener('click',function(){ save(true,true); });
+  document.getElementById('cc-reject').addEventListener('click',function(){ save(false,false); });
+  function openPrefs(){
+    var c=read()||window.openinvConsent; oa.checked=!!c.analytics; om.checked=!!c.marketing;
+    hide(); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
   }
-
-  /* ---------- page canvases ---------- */
-  function mkCanvas(w,h){
-    const c=document.createElement('canvas'), d=Math.max(1.5,Math.min(devicePixelRatio,2));
-    c.width=Math.max(2,Math.ceil(w*d)); c.height=Math.max(2,Math.ceil(h*d));
-    const g=c.getContext('2d'); g.scale(d,d);
-    const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
-    return {c,g,w,h,tex};
-  }
-  const labelMatFor = tex => new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const setLS = (g,v)=>{ if('letterSpacing' in g) g.letterSpacing=v; };
-  function wrap(g,text,maxW){
-    const words=text.split(' '), lines=[]; let cur='';
-    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; }
-    if(cur) lines.push(cur); return lines;
-  }
-
-  /* ---------- layout state ---------- */
-  let S=1, gap=14, portrait=false, nav={x:0,y:0,w:0,h:0}, panel={x:0,y:0,w:0,h:0};
-  let PC=null, NC=null, BC=null;               // canvases
-  const R = { panel:[], nav:[] };              // click regions
-  let hoverId=null;
-
-  const FEATURES = [
-    ['Copyright check','Scan a clip before you post.'],
-    ['Memes & audio','One search for both.'],
-    ['Mod links','Every game, one place.']
-  ];
-
-  function drawPanel(){
-    const {g,w,h}=PC; g.clearRect(0,0,w,h); R.panel.length=0;
-    const L=!portrait, px=L?w*.055:w*.08, white=a=>`rgba(255,255,255,${a})`;
-    g.textBaseline='alphabetic';
-    // eyebrow
-    const fE=L?Math.max(11,w*.0085):11;
-    g.font=`500 ${fE}px Inter,system-ui,sans-serif`; setLS(g,'.2em'); g.fillStyle=white(.38);
-    let y = L ? h*.135 : h*.06;
-    g.fillText(L?'FOR GAMERS · EDITORS · CREATORS · USERS':'GAMERS · EDITORS · CREATORS',px,y);
-    // headline
-    const hs = L?Math.min(w*.078,h*.2):Math.min(w*.16,h*.095);
-    g.font=`500 ${hs}px Inter,system-ui,sans-serif`; setLS(g,`${-.045*hs}px`);
-    const lh=hs*.97; y += hs*1.05;
-    const grad=g.createLinearGradient(0,y-hs,0,y+lh); grad.addColorStop(0,'#dcdce0'); grad.addColorStop(1,'#bdbdc3');
-    g.fillStyle=grad;
-    g.fillText('Everything',px,y); g.fillText('in one place.',px,y+lh);
-    y += lh + (L?h*.075:h*.035);
-    // sub
-    const fS=L?Math.max(14,w*.0118):Math.max(14,w*.037);
-    g.font=`400 ${fS}px Inter,system-ui,sans-serif`; setLS(g,'0px'); g.fillStyle=white(.55);
-    const sub='Check video copyright, search memes and audio, and find every game mod link in one place, built for accuracy.';
-    const lines=wrap(g,sub,L?w*.42:w-px*2);
-    lines.forEach((t,i)=>g.fillText(t,px,y+i*fS*1.55));
-    y += lines.length*fS*1.55 + (L?h*.04:h*.03);
-    // pill + link
-    const ph=L?Math.max(42,h*.062):46, pw=L?Math.max(140,w*.105):156;
-    const hp=hoverId==='cta';
-    g.fillStyle=hp?'#36d67e':'#f2f2f4';
-    g.beginPath(); g.roundRect(px,y,pw,ph,Math.min(12,ph*.3)); g.fill();
-    g.fillStyle='#0b0b0d'; g.font=`500 ${fS*.98}px Inter,system-ui,sans-serif`;
-    const t1='Get started', tw=g.measureText(t1).width; g.fillText(t1,px+(pw-tw)/2,y+ph/2+fS*.34);
-    R.panel.push({id:'cta',x:px,y:y,w:pw,h:ph,href:REPO});
-    const lx=px+pw+(L?w*.022:18), t2='See what it does →';
-    g.fillStyle=white(hoverId==='more'?.95:.72); g.fillText(t2,lx,y+ph/2+fS*.34);
-    const t2w=g.measureText(t2).width;
-    if(hoverId==='more'){ g.fillRect(lx,y+ph/2+fS*.34+4,t2w,1.2); }
-    R.panel.push({id:'more',x:lx-6,y:y,w:t2w+12,h:ph,act:'defs'});
-    y += ph;
-    // features
-    g.textBaseline='alphabetic';
-    const fT=L?Math.max(16,w*.0135):17, fD=L?Math.max(13,w*.0098):14;
-    let fx=w*.805, fy=h*.36, step=h*.15;
-    if(L) FEATURES.forEach(([a,b],i)=>{
-      const yy=fy+i*step;
-      g.fillStyle='#36d67e'; g.fillRect(fx,yy-fT*.82,2,fT*1.9+fD*.3);
-      g.font=`500 ${fT}px Inter,system-ui,sans-serif`; g.fillStyle='#e6e6ea'; g.fillText(a,fx+14,yy);
-      g.font=`400 ${fD}px Inter,system-ui,sans-serif`; g.fillStyle=white(.45); g.fillText(b,fx+14,yy+fT*1.2);
-    });
-    // footer
-    const fF=Math.max(11,w*.0072);
-    g.font=`400 ${fF}px Inter,system-ui,sans-serif`; g.fillStyle=white(.34);
-    g.fillText('© OpenInv',px,h-h*.05);
-    const ft='Made for creators', fw=g.measureText(ft).width; g.fillText(ft,w-px-fw,h-h*.05);
-    PC.tex.needsUpdate=true;
-  }
-
-  function drawNav(){
-    const {g,w,h}=NC; g.clearRect(0,0,w,h); R.nav.length=0;
-    const px=Math.max(18,w*.025), cy=h/2, fs=Math.max(13,Math.min(16,w*.0095+3));
-    g.textBaseline='middle'; setLS(g,'0px');
-    const m=Math.min(h*.36,22); g.fillStyle='#f2f2f4'; g.beginPath(); g.roundRect(px,cy-m/2,m,m,m*.28); g.fill();
-    g.fillStyle='#050507'; g.beginPath(); g.roundRect(px+m*.28,cy-m*.22,m*.44,m*.44,m*.12); g.fill();
-    g.font=`600 ${fs+1}px Inter,system-ui,sans-serif`; g.fillStyle='#fff'; g.fillText('OpenInv',px+m+10,cy);
-    if(!portrait){
-      const items=[['Copyright','defs'],['Memes & Audio','defs'],['Mods','defs']];
-      g.font=`400 ${fs}px Inter,system-ui,sans-serif`;
-      const gp=w*.032; let tot=0; const ws=items.map(i=>g.measureText(i[0]).width); tot=ws.reduce((a,b)=>a+b,0)+gp*(items.length-1);
-      let x=w/2-tot/2;
-      items.forEach((it,i)=>{ const id='n'+i; g.fillStyle=hoverId===id?'#fff':'rgba(255,255,255,.6)'; g.fillText(it[0],x,cy); R.nav.push({id,x:x-8,y:0,w:ws[i]+16,h,act:'defs'}); x+=ws[i]+gp; });
-    }
-    g.font=`500 ${fs}px Inter,system-ui,sans-serif`; const t='GitHub', tw=g.measureText(t).width, x=w-px-tw;
-    g.fillStyle=hoverId==='gh'?'#fff':'rgba(255,255,255,.8)'; g.fillText(t,x,cy);
-    R.nav.push({id:'gh',x:x-10,y:0,w:tw+20,h,href:REPO});
-    NC.tex.needsUpdate=true;
-  }
-
-  function drawBack(){
-    const {g,w,h}=BC; g.clearRect(0,0,w,h);
-    const cx=BC.tx, cy=BC.ty;
-    const fs=Math.max(13,innerWidth*.0066*(portrait?2.2:1));
-    g.font=`500 ${fs}px Inter,system-ui,sans-serif`; g.textBaseline='middle'; g.textAlign='center';
-    g.fillStyle=hoverId==='back'?'#b9abff':'#fff'; g.fillText('← Back',cx,cy);
-    BC.tex.needsUpdate=true;
-  }
-
-  /* ---------- pieces ---------- */
-  const pieces=[]; const pieceOf=new Map();
-  function makePiece(kind, mat, labelMat){
-    const pivot=new THREE.Group(), glass=new THREE.Mesh(new THREE.BufferGeometry(),mat), label=new THREE.Mesh(new THREE.BufferGeometry(),labelMat);
-    pivot.add(glass,label); block.add(pivot);
-    const p={kind,pivot,glass,label,mat,base:new THREE.Vector2(),rad:100,z:0,vz:0,rx:0,vrx:0,ry:0,vry:0,hov:0,s:1,dir:new THREE.Vector2(),dist:0,zUp:0,axis:new THREE.Vector3(),ang:0,lift:50};
-    pieceOf.set(glass,p); return p;
-  }
-  function setGeo(p, pts, uvFn, o){
-    let cx=0,cy=0; pts.forEach(q=>{cx+=q.x;cy+=q.y}); cx/=pts.length; cy/=pts.length;
-    const rel=pts.map(q=>({x:q.x-cx,y:q.y-cy}));
-    const ins=o.gap>0 ? insetPoly(rel,o.gap/2+o.bevel) : rel;
-    const shape=roundedShape(ins,o.radius);
-    const g=new THREE.ExtrudeGeometry(shape,{depth:o.depth,bevelEnabled:true,bevelThickness:o.bevel,bevelSize:o.bevel,bevelSegments:3,curveSegments:5});
-    g.translate(0,0,-o.depth/2);
-    const lg=new THREE.ShapeGeometry(shape,5), pos=lg.attributes.position, uv=lg.attributes.uv;
-    for(let i=0;i<pos.count;i++){ const u=uvFn(pos.getX(i)+cx,pos.getY(i)+cy); uv.setXY(i,u[0],u[1]); }
-    p.glass.geometry.dispose(); p.label.geometry.dispose();
-    p.glass.geometry=g; p.label.geometry=lg; p.label.position.z=o.depth/2+o.bevel+.5;
-    p.base.set(cx,cy);
-    let rad=0; rel.forEach(q=>{rad=Math.max(rad,Math.hypot(q.x,q.y))}); p.rad=rad;
-  }
-
-  let navP, cells=[], backP, all=[];
-  let panelLabelMat=null, navLabelMat=null, backLabelMat=null;
-
-  // cell geometry in landscape-normalised panel space
-  const BASE={TL:[0,0],TR:[1,0],BL:[0,1],BR:[1,1],tAB:[.22,0],tBC:[.515,0],tCE:[.84,0],bAD:[.34,1],bDE:[.865,1],J0:[.385,.72],J1:[.48,.62],J2:[.716,.49]};
-  const MOVE={ tAB:{ax:.03,per:13,ph:0}, tBC:{ax:.03,per:17,ph:1.7}, tCE:{ax:.03,per:11,ph:3.1}, bAD:{ax:.03,per:15,ph:2.2}, bDE:{ax:.03,per:19,ph:.6},
-               J0:{ax:.03,ay:.05,per:12,ph:4.1}, J1:{ax:.03,ay:.05,per:16,ph:5.3}, J2:{ax:.03,ay:.05,per:20,ph:.9} };
-  const CELLS=[['TL','tAB','J0','bAD','BL'],['tAB','tBC','J1','J0'],['tBC','tCE','J2','J1'],['J0','J1','J2','bDE','bAD'],['tCE','TR','BR','bDE','J2']];
-  const pointerN={x:-9,y:-9};
-
-  function cellPoints(t){
-    const P={};
-    const pn = portrait ? {x:pointerN.y,y:pointerN.x} : pointerN;
-    for(const k in BASE){
-      let [x,y]=BASE[k]; const m=MOVE[k];
-      if(m){
-        x+=Math.sin(t*2*Math.PI/m.per+m.ph)*m.ax;
-        if(m.ay) y+=Math.sin(t*2*Math.PI/(m.per*.83)+m.ph*1.3)*m.ay;
-        const dx=x-pn.x, dy=y-pn.y, d=Math.hypot(dx,dy);
-        if(d<.6 && d>1e-4){ const f=(1-d/.6)*.05; x+=dx/d*f*(m.ay?1:1); if(m.ay) y+=dy/d*f; else y+=0; }
-      }
-      P[k]=portrait?[y,x]:[x,y];
-    }
-    return CELLS.map(c=>c.map(k=>({x:panel.x+P[k][0]*panel.w-W/2, y:H/2-(panel.y+P[k][1]*panel.h)})));
-  }
-
-  function layout(){
-    W=innerWidth; H=innerHeight; portrait=H>W*1.02 || W<700;
-    renderer.setSize(W,H,false); renderer.domElement.style.width=W+'px'; renderer.domElement.style.height=H+'px';
-    camera.aspect=W/H; camera.position.z=(H/2)/Math.tan(15*DEG); camera.updateProjectionMatrix();
-    key.position.set(-W*.45,H*.6,700);
-    const mx=W<700?16:W*.055, my=W<700?16:H*.085;
-    const bw=W-2*mx, bh=H-2*my;
-    S = portrait ? clamp(bw/760,.42,1) : bw/1730;
-    gap = Math.max(5,14*S); U.uR.value=300*S+80;
-    const navH=bh*(portrait?.085:.108);
-    nav={x:mx,y:my,w:bw,h:navH}; panel={x:mx,y:my+navH+gap,w:bw,h:bh-navH-gap};
-
-    // canvases / textures
-    [PC,NC,BC].forEach(c=>c&&c.tex.dispose());
-    PC=mkCanvas(panel.w,panel.h); NC=mkCanvas(nav.w,nav.h);
-    const bp=backPts(); const bb=bounds(bp); BC=mkCanvas(bb.w,bb.h);
-    const lab=portrait?{x:.2,y:.063}:{x:.219,y:.238}; BC.tx=lab.x*W-W/2-bb.x0; BC.ty=bb.y1-(H/2-lab.y*H);
-    [panelLabelMat,navLabelMat,backLabelMat].forEach(m=>m&&m.dispose());
-    panelLabelMat=labelMatFor(PC.tex); navLabelMat=labelMatFor(NC.tex); backLabelMat=labelMatFor(BC.tex);
-    drawPanel(); drawNav(); drawBack();
-
-    // pieces
-    if(!pieces.length){
-      navP=makePiece('nav',glassMat(.55),navLabelMat); navP.lift=32;
-      for(let i=0;i<5;i++) cells.push(makePiece('cell',glassMat(.55),panelLabelMat));
-      backP=makePiece('back',glassMat(.35,false),backLabelMat); backP.pivot.visible=false;
-      all=[navP,...cells]; pieces.push(navP,...cells,backP);
-    }
-    navP.label.material=navLabelMat; cells.forEach(c=>c.label.material=panelLabelMat); backP.label.material=backLabelMat;
-    navP.lift=32*S; cells.forEach(c=>c.lift=50*S);
-    const o={gap,bevel:2.6*S,depth:13*S,radius:20*S};
-    const navPts=[{x:nav.x-W/2,y:H/2-nav.y},{x:nav.x+nav.w-W/2,y:H/2-nav.y},{x:nav.x+nav.w-W/2,y:H/2-nav.y-nav.h},{x:nav.x-W/2,y:H/2-nav.y-nav.h}];
-    setGeo(navP,navPts,(x,y)=>[(x+W/2-nav.x)/nav.w,1-(H/2-y-nav.y)/nav.h],o);
-    const k=W/1918, ob={gap:0,bevel:3*Math.max(k,.5),depth:11*Math.max(k,.5),radius:6};
-    setGeo(backP,bp,(x,y)=>[(x-bb.x0)/bb.w,(y-bb.y0)/bb.h],ob);
-    backP.pivot.position.set(backP.base.x,backP.base.y,0);
-    rebuildCells(performance.now()/1000);
-    // shatter parameters
-    all.forEach((p,i)=>{
-      const cx=p.base.x, cy=p.base.y, l=Math.hypot(cx,cy)||1;
-      p.dir.set(cx/l,cy/l-.35).normalize(); p.dist=(.55+Math.random()*.5)*Math.max(W,H)*.85;
-      p.zUp=(420+Math.random()*380)*S; p.ang=2+Math.random()*1.6;
-      p.axis.set(Math.random()-.5,Math.random()-.5,Math.random()-.2).normalize();
-    });
-  }
-  function backPts(){
-    const f = portrait ? [[.06,.05],[.34,.03],[.37,.075],[.07,.09]] : [[.147,.243],[.252,.169],[.287,.277],[.151,.258]];
-    return f.map(([a,b])=>({x:a*W-W/2,y:H/2-b*H}));
-  }
-  function bounds(P){
-    const xs=P.map(q=>q.x), ys=P.map(q=>q.y), x0=Math.min(...xs)-20,x1=Math.max(...xs)+20,y0=Math.min(...ys)-20,y1=Math.max(...ys)+20;
-    return {w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2,x0,x1,y0,y1};
-  }
-
-  function rebuildCells(t){
-    const pts=cellPoints(t), o={gap,bevel:2.6*S,depth:13*S,radius:20*S};
-    cells.forEach((c,i)=> setGeo(c,pts[i],(x,y)=>[(x+W/2-panel.x)/panel.w,1-(H/2-y-panel.y)/panel.h],o));
-  }
-
-  /* ---------- state ---------- */
-  let mode='back', et=0, tiltX=0,tiltY=0, hasPtr=false, ptrX=W/2, ptrY=H/2, ndcX=0, ndcY=0, glow=0, hoverPiece=null, hoverReg=null;
-  const defs=document.getElementById('defs');
-  const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
-  const qA=new THREE.Quaternion(), qB=new THREE.Quaternion(), eu=new THREE.Euler();
-
-  function find(list,x,y){ for(const r of list) if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h) return r; return null; }
-  function pick(){
-    v2.set(ndcX,ndcY); ray.setFromCamera(v2,camera);
-    const targets = mode==='home' ? all.map(p=>p.glass) : (mode==='out'&&backP.pivot.visible&&et>.55?[backP.glass]:[]);
-    if(!targets.length) return null;
-    const hit=ray.intersectObjects(targets,false)[0]; if(!hit) return null;
-    const piece=pieceOf.get(hit.object), lp=block.worldToLocal(hit.point.clone());
-    let reg=null;
-    if(piece.kind==='cell') reg=find(R.panel,lp.x+W/2-panel.x,H/2-lp.y-panel.y);
-    else if(piece.kind==='nav') reg=find(R.nav,lp.x+W/2-nav.x,H/2-lp.y-nav.y);
-    else if(piece.kind==='back') reg={id:'back',act:'back'};
-    return {piece,lp,reg};
-  }
-  function setHoverId(id){
-    if(id===hoverId) return; const before=hoverId; hoverId=id;
-    if(['cta','more'].includes(before)||['cta','more'].includes(id)) drawPanel();
-    if(['gh','n0','n1','n2'].includes(before)||['gh','n0','n1','n2'].includes(id)) drawNav();
-    if(before==='back'||id==='back') drawBack();
-  }
-  function act(reg){
-    if(!reg) return;
-    if(reg.href) window.open(reg.href,'_blank','noopener');
-    else if(reg.act==='defs' && mode==='home') startOut();
-    else if(reg.act==='back' && mode==='out') startBack();
-  }
-  const animating = () => et < 0.72 + 6*.035 + .05;
-  function startOut(){ if(animating()) return; mode='out'; et=0; backP.pivot.visible=true; setHoverId(null); }
-  function startBack(){ if(animating()) return; mode='back'; et=0; setHoverId(null); }
-
-  function setPtr(e){ hasPtr=true; ptrX=e.clientX; ptrY=e.clientY; ndcX=ptrX/W*2-1; ndcY=-(ptrY/H*2-1);
-    pointerN.x=(ptrX-panel.x)/panel.w; pointerN.y=(ptrY-panel.y)/panel.h; }
-  addEventListener('pointermove',e=>{ setPtr(e); });
-  addEventListener('pointerdown',e=>{ setPtr(e); const h=pick(); if(h&&h.reg) act(h.reg); });
-  document.addEventListener('pointerleave',()=>{ hasPtr=false; pointerN.x=pointerN.y=-9; });
-  addEventListener('blur',()=>{ hasPtr=false; });
-  let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ layout(); },120); });
-
-  layout();
-
-  /* ---------- loop ---------- */
-  let last=performance.now(), acc=0;
-  function frame(now){
-    requestAnimationFrame(frame);
-    const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000; et+=dt; acc+=dt;
-
-    // global tilt
-    const tx=hasPtr?ndcX:0, ty=hasPtr?ndcY:0, k=1-Math.exp(-dt/.3);
-    tiltY+=((tx*7-1.2)*DEG-tiltY)*k; tiltX+=((-ty*5.5-.8)*DEG-tiltX)*k;
-    block.rotation.set(tiltX,tiltY,0);
-    U.uPtr.value.set(ptrX-W/2,H/2-ptrY,0); glow+=((hasPtr&&mode==='home'?1:0)-glow)*(1-Math.exp(-dt/.18)); U.uGlow.value=glow;
-
-    if(acc>1/45){ acc=0; rebuildCells(t); }
-
-    // hover
-    let hit=pick();
-    hoverPiece = hit?hit.piece:null; hoverReg = hit?hit.reg:null;
-    setHoverId(hit&&hit.reg?hit.reg.id:null);
-    document.body.style.cursor = hit&&hit.reg ? 'pointer':'default';
-
-    // shatter progress
-    let animDone = et>0.72+6*.035+.02;
-    if(mode==='back' && animDone) mode='home';
-    pieces.forEach((p,i)=>{
-      if(p.kind==='back') return;
-      const idx=all.indexOf(p), prog=clamp((et-idx*.035)/.72,0,1);
-      let s=0;
-      if(mode==='out') s=prog*prog*prog; else if(mode==='back') s=1-easeOutBack(prog);
-      p.s=s;
-      // springs
-      const hovering = p===hoverPiece && mode==='home';
-      const tz=hovering?p.lift:0; let trx=0,try_=0;
-      if(hovering){ const dx=clamp((hit.lp.x-p.base.x)/Math.max(p.rad*.6,1),-1,1), dy=clamp((hit.lp.y-p.base.y)/Math.max(p.rad*.6,1),-1,1); try_=.24*dx; trx=-.24*dy; }
-      const sp=(x,v,tgt)=>{ const a=170*(tgt-x)-19*v; v+=a*dt; return [x+v*dt,v]; };
-      [p.z,p.vz]=sp(p.z,p.vz,tz); [p.rx,p.vrx]=sp(p.rx,p.vrx,trx); [p.ry,p.vry]=sp(p.ry,p.vry,try_);
-      p.hov+=((hovering?1:0)-p.hov)*(1-Math.exp(-dt/.12));
-      p.mat.iridescence=.55+.45*p.hov; p.mat.envMapIntensity=1+.9*p.hov;
-      // transform
-      const g=.5*1700*Math.pow(.72*s,2)*(H/960);
-      p.pivot.position.set(p.base.x+p.dir.x*p.dist*s, p.base.y+p.dir.y*p.dist*s-g, p.z+p.zUp*s);
-      eu.set(p.rx,p.ry,0,'XYZ'); qA.setFromEuler(eu); qB.setFromAxisAngle(p.axis,p.ang*s); p.pivot.quaternion.copy(qB).multiply(qA);
-      p.pivot.visible = !(Math.abs(s)>.995 && mode==='out' && et>1.2);
-    });
-
-    // definitions view + back sliver
-    let dop=0, bs=0;
-    if(mode==='out'){ dop=clamp((et-.28)/.4,0,1); bs=clamp((et-.3)/.35,0,1); bs=1-Math.pow(1-bs,3); }
-    else if(mode==='back'){ dop=clamp(1-et/.25,0,1); bs=clamp(1-et/.25,0,1); }
-    defs.style.opacity=dop; defs.style.visibility=dop>0?'visible':'hidden'; defs.setAttribute('aria-hidden',dop>.5?'false':'true');
-    if(bs<=.002){ backP.pivot.visible=false; }
-    else {
-      backP.pivot.visible=true; backP.pivot.scale.setScalar(bs);
-      const hb = hoverPiece===backP && mode==='out';
-      let trx=0,try_=0;
-      if(hb){ const dx=clamp((hit.lp.x-backP.base.x)/Math.max(backP.rad*.6,1),-1,1), dy=clamp((hit.lp.y-backP.base.y)/Math.max(backP.rad*.6,1),-1,1); try_=.14*dx; trx=-.14*dy; }
-      const wob=Math.sin(t*6.3)*.035, wob2=Math.sin(t*5.1+1)*.03;
-      const sp=(x,v,tgt)=>{ const a=170*(tgt-x)-19*v; v+=a*dt; return [x+v*dt,v]; };
-      [backP.rx,backP.vrx]=sp(backP.rx,backP.vrx,.08+wob+trx); [backP.ry,backP.vry]=sp(backP.ry,backP.vry,-.16+wob2+try_);
-      backP.pivot.position.set(backP.base.x,backP.base.y,0);
-      eu.set(backP.rx,backP.ry,0,'XYZ'); backP.pivot.quaternion.setFromEuler(eu);
-    }
-    renderer.render(scene,camera);
-  }
-  requestAnimationFrame(frame);
-  window.__openinv={ get mode(){return mode}, startOut, startBack };
-}
+  document.getElementById('cc-prefs').addEventListener('click',openPrefs);
+  [].forEach.call(document.querySelectorAll('[data-open-cookies]'),function(b){ b.addEventListener('click',openPrefs); });
+  document.getElementById('cc-form').addEventListener('submit',function(e){ e.preventDefault(); save(oa.checked,om.checked); dlg.close(); });
+  document.getElementById('dlg-cancel').addEventListener('click',function(){ dlg.close(); if(!read()) show(); });
+  dlg.addEventListener('click',function(e){ if(e.target===dlg){ dlg.close(); if(!read()) show(); } });
+})();
 </script>
 </body>
 </html>

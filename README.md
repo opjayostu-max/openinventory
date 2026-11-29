@@ -25,11 +25,16 @@ Welcome to the OpenInv project. Creators lose hours hopping between tabs: checki
 
 ## The website
 
-The site is a single static page (`index.html`) with a real-time WebGL hero: the page is cut into thick smoked-glass shards that tilt toward your cursor, lift and glow under the pointer, and shatter to reveal a short "what OpenInv does" view. It respects `prefers-reduced-motion` and falls back to a plain, accessible HTML page when WebGL is unavailable.
+The site is a single static page (`index.html`) laid out as a lead funnel: a hero that explains the idea and shows the search → check → verify funnel, then who it's for, the features, how it works, an FAQ and a final call to action. It also includes:
 
-- Built with plain HTML, CSS and JavaScript plus [three.js](https://threejs.org/) 0.169.0 (loaded from jsDelivr). No build step.
-- Works on desktop and mobile; the shard layout rotates to a portrait arrangement on phones.
-- Live at: https://opjayostu-max.github.io/openinventory/
+- **Copyright & legal section** – copyright notice, third-party content and trademarks, a disclaimer for the planned copyright check, links to other sites, how to report a copyright concern, and the no-warranty terms.
+- **Cookie section and consent banner** – a plain-language cookie policy with a table of what is stored, plus a banner and preferences dialog (necessary / analytics / marketing). Optional categories are off by default, and the choice is remembered for 12 months in `localStorage` under `openinv-consent`. Other scripts can listen for the `openinv:consent` event.
+
+Technical notes:
+
+- Plain HTML, CSS and a little JavaScript. No build step and no third-party requests: the Inter font is self-hosted in `assets/fonts/`.
+- Responsive, keyboard accessible, and respects `prefers-reduced-motion`.
+- Live at: https://opjayostu-max.github.io/openinventory/ (enable it under **Settings → Pages**: deploy from `main`, root folder).
 
 ### Run it locally
 
@@ -40,11 +45,11 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Any static file server works. Opening `index.html` straight from disk will not load the ES module imports in most browsers, so use a local server.
+Any static file server works, and you can also open `index.html` directly in a browser.
 
 ## Roadmap
 
-- [x] Landing page with the glass-shard hero
+- [x] Lead-funnel landing page with copyright/legal and cookie sections
 - [ ] Mod link index with source attribution
 - [ ] Meme and audio search
 - [ ] Copyright check for video and audio clips
@@ -56,7 +61,7 @@ Ideas, issues and pull requests are welcome. If you have a game, a mod source or
 
 ## Credits
 
-The landing page's visual theme is based on the "Facet — Designed in glass" hero prompt from [MotionSites](https://motionsites.ai), rebuilt here with OpenInv's own content.
+The landing page's lead-funnel layout is OpenInv's own design, inspired by conversion-focused pages in the [MotionSites](https://motionsites.ai) library. The Inter typeface is used under the SIL Open Font License (see `assets/fonts/Inter-LICENSE.txt`).
 
 ## License
 
