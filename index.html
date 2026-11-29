@@ -135,9 +135,15 @@
 
   footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:34px 0 46px;font-size:14px;color:var(--faint)}
   .foot{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+  .foot-left{display:flex;flex-direction:column;gap:6px}
+  .credits{font-size:12.5px;color:var(--faint)}
+  .credits a{color:var(--muted);text-decoration:underline;text-decoration-color:rgba(255,255,255,.22);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+  .credits a:hover{color:#fff;text-decoration-color:rgba(255,255,255,.65)}
   .foot nav{display:flex;flex-wrap:wrap;gap:8px 22px}
   .foot a,.foot button{color:var(--muted);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:0}
   .foot a:hover,.foot button:hover{color:#fff}
+  .foot .credits a{color:var(--muted);text-decoration:underline;text-decoration-color:rgba(255,255,255,.22)}
+  .foot .credits a:hover{color:#fff;text-decoration-color:rgba(255,255,255,.65)}
 
   /* cookie banner + dialog */
   #cc{position:fixed;left:16px;bottom:16px;z-index:60;width:min(440px,100% - 32px);background:rgba(17,17,23,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transform:translateY(24px);opacity:0;visibility:hidden;transition:opacity .3s,transform .3s,visibility .3s}
@@ -147,6 +153,11 @@
   #cc .row{display:flex;flex-wrap:wrap;gap:8px}
   #cc .btn{flex:1 1 auto;padding:10px 14px;font-size:14px;border-radius:12px}
   dialog{border:1px solid rgba(255,255,255,.14);background:#111117;color:var(--text);border-radius:24px;padding:0;width:min(520px,100% - 32px)}
+  #legal-dlg{width:min(820px,100% - 32px);max-height:85vh;overflow-y:auto}
+  .dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+  .dlg-head h2{margin:0 0 6px}
+  .dlg-head p{margin:0;color:var(--muted);font-size:14.5px}
+  @media (max-width:720px){#legal-dlg .legal-grid{grid-template-columns:1fr}}
   dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
   .dlg{padding:26px}
   .dlg h2{font-size:22px;margin:0 0 6px}
@@ -326,46 +337,6 @@
     </div>
   </section>
 
-  <!-- LEGAL -->
-  <section class="sec doc" id="legal">
-    <div class="wrap">
-      <div class="head">
-        <div class="eyebrow">Copyright &amp; legal</div>
-        <h2>Copyright and legal information.</h2>
-        <p class="sub">Plain-language terms for using this site. This is general information, not legal advice.</p>
-      </div>
-      <div class="legal-grid">
-        <article class="card">
-          <h3>Copyright notice</h3>
-          <p>© 2026 OpenInv. The OpenInv website and source code are released under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. That licence covers OpenInv's own code and content only.</p>
-        </article>
-        <article class="card">
-          <h3>Third-party content and trademarks</h3>
-          <p>Game titles, mods, memes, audio, video and brand names mentioned or linked on OpenInv belong to their respective owners. OpenInv does not host them, does not claim ownership of them, and is not affiliated with or endorsed by their owners.</p>
-        </article>
-        <article class="card">
-          <h3>Copyright check disclaimer</h3>
-          <p>Results from the planned copyright check are informational. They can't guarantee that a clip is free of claims, and they are not legal advice. The decision to publish stays with you; speak to a qualified professional about legal questions.</p>
-        </article>
-        <article class="card">
-          <h3>Links to other sites</h3>
-          <p>OpenInv links to third-party websites, including mod pages and media libraries. We don't control those sites and aren't responsible for their content, availability or terms. Check each source's licence before you use what you find.</p>
-        </article>
-        <article class="card">
-          <h3>Report a copyright concern</h3>
-          <p>If you own content that appears or is linked on OpenInv and want it removed or corrected, open an issue on our <a href="https://github.com/opjayostu-max/openinventory/issues/new?title=Copyright%20concern" rel="noopener">GitHub repository</a> with links to the content and proof that you own it. We'll review every report.</p>
-          <p>If you believe a result on OpenInv is wrong, report that the same way.</p>
-        </article>
-        <article class="card">
-          <h3>No warranty</h3>
-          <p>OpenInv is provided "as is", without warranty of any kind, as set out in the MIT License. The project is in active development and features, content and these terms may change.</p>
-          <p>The visual style of this page takes inspiration from design prompts on <a href="https://motionsites.ai" rel="noopener">MotionSites</a>.</p>
-        </article>
-      </div>
-      <p class="updated">Last updated: 29 November 2026</p>
-    </div>
-  </section>
-
   <!-- COOKIES -->
   <section class="sec doc" id="cookies" style="border-top:1px solid var(--line)">
     <div class="wrap">
@@ -396,9 +367,12 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© 2026 OpenInv · MIT licensed</span>
+    <div class="foot-left">
+      <span>© 2026 OpenInv · MIT licensed</span>
+      <div class="credits">Built by <a href="https://github.com/opjayostu-max" rel="noopener">Jayostu Patil</a> · <a href="https://github.com/180Mall" rel="noopener">Sanksar Patil</a></div>
+    </div>
     <nav aria-label="Footer">
-      <a href="#legal">Copyright &amp; legal</a>
+      <button type="button" data-open-legal>Copyright &amp; legal</button>
       <a href="#cookies">Cookie policy</a>
       <button type="button" data-open-cookies>Cookie settings</button>
       <a href="https://github.com/opjayostu-max/openinventory" rel="noopener">GitHub</a>
@@ -438,6 +412,48 @@
       <button class="btn btn-primary" type="submit" id="dlg-save">Save preferences</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="legal-dlg" aria-labelledby="legal-dlg-t">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div>
+        <div class="eyebrow">Copyright &amp; legal</div>
+        <h2 id="legal-dlg-t">Copyright and legal information.</h2>
+        <p>Plain-language terms for using this site. This is general information, not legal advice.</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" id="legal-close" aria-label="Close legal information">Close</button>
+    </div>
+    <div class="legal-grid">
+      <article class="card">
+        <h3>Copyright notice</h3>
+        <p>© 2026 OpenInv. The OpenInv website and source code are released under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. That licence covers OpenInv's own code and content only.</p>
+      </article>
+      <article class="card">
+        <h3>Third-party content and trademarks</h3>
+        <p>Game titles, mods, memes, audio, video and brand names mentioned or linked on OpenInv belong to their respective owners. OpenInv does not host them, does not claim ownership of them, and is not affiliated with or endorsed by their owners.</p>
+      </article>
+      <article class="card">
+        <h3>Copyright check disclaimer</h3>
+        <p>Results from the planned copyright check are informational. They can't guarantee that a clip is free of claims, and they are not legal advice. The decision to publish stays with you; speak to a qualified professional about legal questions.</p>
+      </article>
+      <article class="card">
+        <h3>Links to other sites</h3>
+        <p>OpenInv links to third-party websites, including mod pages and media libraries. We don't control those sites and aren't responsible for their content, availability or terms. Check each source's licence before you use what you find.</p>
+      </article>
+      <article class="card">
+        <h3>Report a copyright concern</h3>
+        <p>If you own content that appears or is linked on OpenInv and want it removed or corrected, open an issue on our <a href="https://github.com/opjayostu-max/openinventory/issues/new?title=Copyright%20concern" rel="noopener">GitHub repository</a> with links to the content and proof that you own it. We'll review every report.</p>
+        <p>If you believe a result on OpenInv is wrong, report that the same way.</p>
+      </article>
+      <article class="card">
+        <h3>No warranty</h3>
+        <p>OpenInv is provided "as is", without warranty of any kind, as set out in the MIT License. The project is in active development and features, content and these terms may change.</p>
+        <p>The visual style of this page takes inspiration from design prompts on <a href="https://motionsites.ai" rel="noopener">MotionSites</a>.</p>
+      </article>
+    </div>
+    <p class="updated">Last updated: 29 November 2026</p>
+  </div>
 </dialog>
 
 <script>
@@ -488,6 +504,13 @@
   document.getElementById('cc-form').addEventListener('submit',function(e){ e.preventDefault(); save(oa.checked,om.checked); dlg.close(); });
   document.getElementById('dlg-cancel').addEventListener('click',function(){ dlg.close(); if(!read()) show(); });
   dlg.addEventListener('click',function(e){ if(e.target===dlg){ dlg.close(); if(!read()) show(); } });
+
+  /* legal modal */
+  var legalDlg=document.getElementById('legal-dlg');
+  function openLegal(e){ if(e) e.preventDefault(); if(legalDlg.showModal) legalDlg.showModal(); else legalDlg.setAttribute('open',''); }
+  [].forEach.call(document.querySelectorAll('[data-open-legal], a[href="#legal"]'),function(el){ el.addEventListener('click',openLegal); });
+  document.getElementById('legal-close').addEventListener('click',function(){ legalDlg.close(); });
+  legalDlg.addEventListener('click',function(e){ if(e.target===legalDlg) legalDlg.close(); });
 })();
 </script>
 </body>
