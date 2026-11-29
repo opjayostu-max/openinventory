@@ -90,7 +90,7 @@ Ideas, issues and pull requests are welcome. If you have a game, a mod source or
 
 ## Credits
 
-The landing page's lead-funnel layout is OpenInv's own design, inspired by conversion-focused pages in the [MotionSites](https://motionsites.ai) library. The Inter typeface is used under the SIL Open Font License (see `assets/fonts/Inter-LICENSE.txt`).
+Smooth scrolling is powered by [Lenis](https://github.com/darkroomengineering/lenis) (MIT, self-hosted in `assets/js/`). The landing page's lead-funnel layout is OpenInv's own design, inspired by conversion-focused pages in the [MotionSites](https://motionsites.ai) library. The Inter typeface is used under the SIL Open Font License (see `assets/fonts/Inter-LICENSE.txt`).
 
 ## License
 
