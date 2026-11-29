@@ -34,6 +34,10 @@
   .glow::before{width:560px;height:560px;left:-120px;top:-160px;background:radial-gradient(circle,#3a2f7a,transparent 70%)}
   .glow::after{width:520px;height:520px;right:-100px;top:60px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.35}
 
+  /* flux lines background */
+  .flux-lines-container{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0}
+  .flux-lines-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+
   /* nav */
   header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
@@ -206,6 +210,7 @@
 <body>
 
 <div class="glow" aria-hidden="true"></div>
+<div class="flux-lines-container" id="flux-bg" aria-hidden="true"><canvas class="flux-lines-canvas" id="flux-canvas"></canvas></div>
 
 <header class="nav">
   <div class="wrap">
@@ -511,6 +516,298 @@
   [].forEach.call(document.querySelectorAll('[data-open-legal], a[href="#legal"]'),function(el){ el.addEventListener('click',openLegal); });
   document.getElementById('legal-close').addEventListener('click',function(){ legalDlg.close(); });
   legalDlg.addEventListener('click',function(e){ if(e.target===legalDlg) legalDlg.close(); });
+})();
+</script>
+<script>
+(function(){
+  /* React Bits FluxLines background (phone-optimized) */
+  var container = document.getElementById('flux-bg');
+  var canvas = document.getElementById('flux-canvas');
+  if (!container || !canvas) return;
+
+  var gl = canvas.getContext('webgl2', {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'low-power'
+  });
+  if (!gl) return;
+
+  var MAX_COLORS = 8;
+  var INTRO_SECONDS = 1.8;
+  var VERTEX = '#version 300 es\nin vec2 aPosition;\nvoid main(){gl_Position=vec4(aPosition,0.0,1.0);}';
+  var FRAGMENT = [
+    '#version 300 es',
+    'precision highp float;',
+    'precision highp int;',
+    'uniform vec2 uResolution;',
+    'uniform float uTime;',
+    'uniform vec2 uFlow;',
+    'uniform float uSpeed;',
+    'uniform float uScale;',
+    'uniform float uTurbulence;',
+    'uniform float uFluidity;',
+    'uniform float uRimWidth;',
+    'uniform float uSharpness;',
+    'uniform float uShimmer;',
+    'uniform float uGlow;',
+    'uniform float uLine;',
+    'uniform float uMaxHalf;',
+    'uniform vec3 uColors[' + MAX_COLORS + '];',
+    'uniform int uColorCount;',
+    'uniform vec4 uMagnet;',
+    'uniform vec4 uSwirl;',
+    'uniform float uReveal;',
+    'uniform float uLight;',
+    'uniform float uOpaque;',
+    'uniform vec3 uBackground;',
+    'uniform float uOpacity;',
+    'out vec4 outColor;',
+    'float hash(vec3 p3){p3=fract(p3*0.1031);p3+=dot(p3,p3.zyx+33.33);return fract((p3.x+p3.y)*p3.z);}',
+    'float smin(float a,float b,float k){float r=exp2(-a/k)+exp2(-b/k);return -k*log2(r);}',
+    'float sinlerp(float a,float b,float w){return mix(a,b,(sin(w*3.14159265-3.14159265/2.0)+1.0)/2.0);}',
+    'float vn(vec2 p,float s,float seed){vec2 cellp=floor(p/s);vec2 relp=mod(p,s);float g1=hash(vec3(cellp,seed));float g2=hash(vec3(cellp.x+1.0,cellp.y,seed));float g3=hash(vec3(cellp.x+1.0,cellp.y+1.0,seed));float g4=hash(vec3(cellp.x,cellp.y+1.0,seed));float bx=sinlerp(g1,g2,relp.x/s);float tx=sinlerp(g4,g3,relp.x/s);return sinlerp(bx,tx,relp.y/s);}',
+    'float dbn(vec2 p,float s,float seed){float o=s/2.0;float n0=vn(p,s,seed);float n1=vn(p+vec2(o,o),s,seed+0.1);float n2=vn(p+vec2(-o,o),s,seed+0.2);float n3=vn(p+vec2(o,-o),s,seed+0.3);float n4=vn(p+vec2(-o,-o),s,seed+0.4);return (2.0*n0+1.5*n1+1.25*n2+1.125*n3+n4)/7.0;}',
+    'vec3 palette(float h){float x=clamp(h,0.0,1.0)*float(uColorCount-1);int i=int(floor(x));int j=min(i+1,uColorCount-1);return mix(uColors[i],uColors[j],smoothstep(0.0,1.0,x-float(i)));}',
+    'void main(){',
+    '  float ref=700.0/max(uScale,0.05);',
+    '  vec2 frag=gl_FragCoord.xy;',
+    '  vec2 toMagnet=(frag-uMagnet.xy)/uResolution.y;',
+    '  float pull=uMagnet.z*exp(-dot(toMagnet,toMagnet)/(uMagnet.w*uMagnet.w));',
+    '  if(pull>0.001){float angle=pull*0.55;float c=cos(angle);float s=sin(angle);frag=uMagnet.xy+mat2(c,s,-s,c)*(frag-uMagnet.xy);}',
+    '  if(uSwirl.w>0.0){vec2 d=frag-uSwirl.xy;float reach=uSwirl.z;float angle=uSwirl.w*exp(-dot(d,d)/(reach*reach));float c=cos(angle);float s=sin(angle);frag=uSwirl.xy+mat2(c,s,-s,c)*d;}',
+    '  vec2 p=frag/uResolution.y*ref;',
+    '  float spd=200.0*uSpeed;',
+    '  float t=uTime;',
+    '  vec2 dir=uFlow;',
+    '  vec2 perp=vec2(-dir.y,dir.x);',
+    '  float distort1=vn(p+perp*(t*spd),60.0,10.0)*50.0*uTurbulence;',
+    '  float distort2=vn(p-perp*(t*spd),120.0,15.0)*100.0*uTurbulence;',
+    '  float peaks=dbn(p+distort1+dir*(t*spd*0.5),40.0,1.0);',
+    '  float peaks2=dbn(p+distort2-dir*(t*spd*0.5),40.0,0.0);',
+    '  float field=smin(peaks,peaks2,max(uFluidity,0.001));',
+    '  float slope=length(vec2(dFdx(field),dFdy(field)));',
+    '  float gap=abs(field-0.4);',
+    '  float pixels=gap/max(slope,1e-6);',
+    '  float halfBand=max(uRimWidth,0.001)*0.5;',
+    '  float across=max(gap/halfBand,pixels/uMaxHalf);',
+    '  float band=5.0*uRimWidth*(1.0-across);',
+    '  float reveal=smoothstep(0.2,0.85,pull);',
+    '  float shimmer=vn(p+dir*(t*spd*0.5),60.0,12.0)*uShimmer*(1.0-reveal*0.75);',
+    '  float lit=clamp(band-shimmer,0.0,1.0);',
+    '  float glow=pow(lit,uSharpness)*uGlow*(1.0+reveal*0.25);',
+    '  float core=uLine>0.0?smoothstep(uLine+0.75,uLine-0.75,pixels)*max(smoothstep(0.08,0.6,glow),reveal):0.0;',
+    '  float shine=clamp(glow,0.0,1.0);',
+    '  float energy=max(shine*shine,core*0.85)*uReveal;',
+    '  float h=clamp(0.5+(peaks-peaks2)*0.8,0.0,1.0);',
+    '  vec3 tint=palette(h);',
+    '  if(uLight>0.5){float chroma=max(tint.r,max(tint.g,tint.b))-min(tint.r,min(tint.g,tint.b));vec3 ink=mix(vec3(0.07,0.07,0.08),tint*0.55,clamp(chroma*1.6,0.0,1.0));float cover=energy*uOpacity;outColor=uOpaque>0.5?vec4(mix(uBackground,ink,cover),1.0):vec4(ink*cover,cover);return;}',
+    '  vec3 light=tint*energy*uOpacity;',
+    '  outColor=uOpaque>0.5?vec4(uBackground+light,1.0):vec4(light,max(light.r,max(light.g,light.b)));',
+    '}'
+  ].join('\n');
+
+  function compile(type, source) {
+    var shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+    gl.deleteShader(shader);
+    return null;
+  }
+
+  var vs = compile(gl.VERTEX_SHADER, VERTEX);
+  var fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+  var program = gl.createProgram();
+  if (!vs || !fs || !program) return;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.bindAttribLocation(program, 0, 'aPosition');
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return;
+  }
+
+  var u = {};
+  var uCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (var i = 0; i < uCount; i++) {
+    var info = gl.getActiveUniform(program, i);
+    if (info) u[info.name.replace('[0]', '')] = gl.getUniformLocation(program, info.name);
+  }
+
+  var buffer = gl.createBuffer();
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  var palette = new Float32Array(MAX_COLORS * 3);
+  /* OpenInv palette: lavender (#b9abff), green (#36d67e), lavender (#b9abff) */
+  var colors = [
+    [185 / 255, 171 / 255, 255 / 255],
+    [54 / 255, 214 / 255, 126 / 255],
+    [185 / 255, 171 / 255, 255 / 255]
+  ];
+  colors.forEach(function(c, idx) { palette.set(c, idx * 3); });
+
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var isPhone = isCoarse || window.innerWidth <= 760;
+
+  var pointer = { x: 0, y: 0, inside: false };
+  var magnet = { x: 0, y: 0, active: 0 };
+  var swirl = { x: 0, y: 0, age: 10 };
+  var time = 0;
+  var reveal = reduce ? 1 : 0;
+  var raf = 0;
+  var last = 0;
+  var lastRender = 0;
+  var visible = true;
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function render() {
+    var ratio = canvas.width / Math.max(1, container.clientWidth);
+    var intro = Math.min(1, reveal);
+    var scale = isPhone ? 1.25 : 1.6;
+    var opacity = isPhone ? 0.28 : 0.35;
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(program);
+    gl.bindVertexArray(vao);
+    gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+    gl.uniform1f(u.uTime, time);
+    gl.uniform2f(u.uFlow, 0, -1);
+    gl.uniform1f(u.uSpeed, 0.45);
+    gl.uniform1f(u.uScale, scale);
+    gl.uniform1f(u.uTurbulence, 1.0);
+    gl.uniform1f(u.uFluidity, 0.1);
+    gl.uniform1f(u.uRimWidth, 0.2);
+    gl.uniform1f(u.uSharpness, 2.5);
+    gl.uniform1f(u.uShimmer, 1.5);
+    gl.uniform1f(u.uGlow, 2.0);
+    gl.uniform1f(u.uLine, 1.0 * ratio * 0.5);
+    gl.uniform1f(u.uMaxHalf, 28 * ratio);
+    gl.uniform3fv(u.uColors, palette);
+    gl.uniform1i(u.uColorCount, colors.length);
+    gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active, 0.35);
+    var age = swirl.age;
+    var twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
+    gl.uniform4f(u.uSwirl, swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
+    gl.uniform1f(u.uReveal, intro * intro * (3 - 2 * intro));
+    gl.uniform1f(u.uLight, 0);
+    gl.uniform1f(u.uOpaque, 0);
+    gl.uniform3f(u.uBackground, 0.0275, 0.0275, 0.0392);
+    gl.uniform1f(u.uOpacity, opacity);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    var minFrameMs = isPhone ? 33 : 0;
+    if (minFrameMs && lastRender && (now - lastRender) < minFrameMs) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastRender = now;
+
+    var dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+    last = now;
+    var motion = reduce ? 0 : 1;
+    time += dt * motion;
+    swirl.age += dt;
+    if (!reduce && reveal < 1) reveal = Math.min(1, reveal + dt / INTRO_SECONDS);
+    else if (reduce) reveal = 1;
+
+    var engaged = !isCoarse && pointer.inside;
+    var follow = 1 - Math.exp(-dt / 0.15);
+    if (engaged) {
+      magnet.x += (pointer.x - magnet.x) * follow;
+      magnet.y += (pointer.y - magnet.y) * follow;
+    }
+    var target = engaged ? 1 : 0;
+    magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / 0.3));
+    if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
+
+    render();
+    if (motion > 0 || magnet.active !== target || reveal < 1 || swirl.age < 6) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      last = 0;
+    }
+  }
+
+  function wake() {
+    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    isPhone = isCoarse || window.innerWidth <= 760;
+    var width = Math.max(1, container.clientWidth);
+    var height = Math.max(1, container.clientHeight);
+    var dprCap = isPhone ? 1 : 1.5;
+    var ratio = Math.min(window.devicePixelRatio || 1, dprCap);
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    render();
+    wake();
+  }
+
+  function locate(event) {
+    var rect = container.getBoundingClientRect();
+    var x = event.clientX - rect.left;
+    var y = event.clientY - rect.top;
+    var ratio = canvas.width / Math.max(1, rect.width);
+    pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+    pointer.x = x * ratio;
+    pointer.y = (rect.height - y) * ratio;
+  }
+
+  if (!isCoarse) {
+    window.addEventListener('pointermove', function(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var wasInside = pointer.inside;
+      locate(e);
+      if (pointer.inside && !wasInside && magnet.active < 0.05) {
+        magnet.x = pointer.x;
+        magnet.y = pointer.y;
+      }
+      wake();
+    }, { passive: true });
+    window.addEventListener('pointerdown', function(e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      locate(e);
+      if (!pointer.inside || reduce) return;
+      swirl.x = pointer.x;
+      swirl.y = pointer.y;
+      swirl.age = 0;
+      wake();
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', function() {
+      pointer.inside = false;
+    });
+  }
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(container);
+  } else {
+    window.addEventListener('resize', resize, { passive: true });
+  }
+  document.addEventListener('visibilitychange', function() {
+    last = 0;
+    lastRender = 0;
+    wake();
+  });
+  resize();
 })();
 </script>
 </body>
