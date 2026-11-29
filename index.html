@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpenInv — one place for gamers, editors and creators</title>
+<meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
+<meta name="theme-color" content="#050507">
+<meta property="og:title" content="OpenInv">
+<meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..650&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#050507;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;touch-action:manipulation}
+  /* five-parts view, sits behind the glass */
+  #defs{position:fixed;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+  #defs .col{position:absolute;left:32.4%;width:33.9%;top:35.9%;transform:translateY(-1.2em)}
+  #defs h2{margin:0 0 1.9vw;font-weight:650;font-size:1.36vw;letter-spacing:-.022em;line-height:1.2}
+  #defs p{margin:0 0 1.05vw;font-size:.73vw;line-height:1.72;color:rgba(255,255,255,.6)}
+  #defs p b{color:#fff;font-weight:500}
+  #defs p.note{margin-top:1.8vw;color:rgba(255,255,255,.38)}
+  @media (max-width:900px),(orientation:portrait){
+    #defs .col{left:8%;width:84%;top:19%;transform:none}
+    #defs h2{font-size:clamp(20px,5.6vw,30px);margin-bottom:18px}
+    #defs p{font-size:clamp(13px,3.5vw,15px);margin-bottom:12px}
+  }
+  /* accessible / no-WebGL version */
+  #fallback{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html.static,html.static body{overflow:auto;height:auto}
+  html.static canvas#gl,html.static #defs{display:none}
+  html.static #fallback{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;max-width:1000px;margin:0 auto;padding:7vh 20px 10vh}
+  #fallback .eyebrow{font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.4);text-transform:uppercase}
+  #fallback h1{font-weight:500;font-size:clamp(40px,8vw,84px);letter-spacing:-.045em;line-height:.98;margin:14px 0 18px;background:linear-gradient(#dcdce0,#bdbdc3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #fallback p.lead{color:rgba(255,255,255,.58);font-size:18px;line-height:1.6;max-width:640px}
+  #fallback .cta{display:inline-block;margin:10px 14px 0 0;padding:12px 22px;border-radius:14px;background:#f2f2f4;color:#0b0b0d;text-decoration:none;font-weight:500}
+  #fallback .cta:hover{background:#36d67e}
+  #fallback .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:48px}
+  #fallback .card{background:#121216;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:22px}
+  #fallback .card h3{margin:0 0 8px;font-weight:500;font-size:18px}
+  #fallback .card p{margin:0;color:rgba(255,255,255,.55);line-height:1.6;font-size:15px}
+  #fallback footer{margin-top:48px;color:rgba(255,255,255,.35);font-size:13px}
+</style>
+<noscript><style>html,body{overflow:auto;height:auto}#fallback{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;max-width:1000px;margin:0 auto;padding:7vh 20px}</style></noscript>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<main id="fallback">
+  <div class="eyebrow">For gamers · editors · creators · users</div>
+  <h1>Everything<br>in one place.</h1>
+  <p class="lead">Welcome to the OpenInv project. We make life easier for gamers, editors, creators and everyday users: check video copyright before you post, search memes and audio, and find every game mod link in one place, built for accuracy.</p>
+  <a class="cta" href="https://github.com/opjayostu-max/openinventory">Get started on GitHub</a>
+  <div class="grid">
+    <div class="card"><h3>Video copyright check</h3><p>Scan a video or audio clip before you publish and see whether it could trigger a claim.</p></div>
+    <div class="card"><h3>Meme search</h3><p>Find the template or clip you have in mind from one search box.</p></div>
+    <div class="card"><h3>Audio search</h3><p>Look up sounds, effects and music with the licence details beside every result.</p></div>
+    <div class="card"><h3>Game mod links</h3><p>Every mod link for the games you play, collected in one place and pointing at the original source.</p></div>
+    <div class="card"><h3>Built for accuracy</h3><p>Results show where they came from so you can verify them before you rely on them.</p></div>
+  </div>
+  <footer>© OpenInv · OpenInv is in active development.</footer>
+</main>
+
+<section id="defs" aria-hidden="true">
+  <div class="col">
+    <h2>Everything OpenInv does, in five parts.</h2>
+    <p><b>Copyright check</b> — Scan a video or audio clip before you post, so editors and creators catch possible claims early.</p>
+    <p><b>Meme search</b> — Find the template or clip you have in mind from a single search instead of ten tabs.</p>
+    <p><b>Audio search</b> — Look up sounds, effects and music by what they are for, with licence details beside each result.</p>
+    <p><b>Game mod links</b> — Every mod for the games you play, collected in one place and linking to the original source.</p>
+    <p><b>Built for accuracy</b> — Every result shows where it came from, so you can verify it before you rely on it.</p>
+    <p class="note">OpenInv is in active development. Follow along on GitHub.</p>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const REPO = 'https://github.com/opjayostu-max/openinventory';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
+
+if (reduced || !hasWebGL()) {
+  document.documentElement.classList.add('static');
+} else {
+  Promise.race([
+    Promise.all([document.fonts.load('500 20px Inter'), document.fonts.load('650 20px Inter'), document.fonts.load('400 16px Inter')]),
+    new Promise(r => setTimeout(r, 1800))
+  ]).then(start).catch(() => document.documentElement.classList.add('static'));
+}
+
+function start(){
+  const DEG = Math.PI/180;
+  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+  const easeOutBack = x => { const c1=1.70158, c3=c1+1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+
+  let W = innerWidth, H = innerHeight;
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.domElement.id = 'gl';
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.42;
+
+  const camera = new THREE.PerspectiveCamera(30, W/H, 10, 8000);
+  const key = new THREE.DirectionalLight(0xdfe9ff, 1.15);
+  scene.add(key);
+  const block = new THREE.Group();
+  scene.add(block);
+
+  const U = { uPtr:{value:new THREE.Vector3()}, uGlow:{value:0}, uR:{value:300} };
+
+  function glassMat(iri, glow=true){
+    const m = new THREE.MeshPhysicalMaterial({
+      color:0x17171b, roughness:.36, clearcoat:.7, clearcoatRoughness:.12, specularIntensity:.7,
+      iridescence:iri, iridescenceIOR:1.3, iridescenceThicknessRange:[250,650], envMapIntensity:1
+    });
+    if (glow) m.onBeforeCompile = sh => {
+      sh.uniforms.uPtr = U.uPtr; sh.uniforms.uGlow = U.uGlow; sh.uniforms.uR = U.uR;
+      sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vWP;\nuniform vec3 uPtr;uniform float uGlow;uniform float uR;\n' +
+        sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float gd=distance(vWP.xy,uPtr.xy)/uR; totalEmissiveRadiance+=vec3(.42,.37,.62)*.24*uGlow*exp(-1.6*gd*gd);');
+    };
+    return m;
+  }
+
+  /* ---------- geometry helpers ---------- */
+  function insetPoly(P, d){
+    const n=P.length; let A=0;
+    for(let i=0;i<n;i++){ const q=P[(i+1)%n]; A+=P[i].x*q.y-q.x*P[i].y; }
+    const sg = A>0?1:-1, L=[];
+    for(let i=0;i<n;i++){
+      const a=P[i], b=P[(i+1)%n], dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
+      const nx=-dy/len*sg, ny=dx/len*sg;
+      L.push({px:a.x+nx*d, py:a.y+ny*d, dx:dx/len, dy:dy/len});
+    }
+    const out=[];
+    for(let i=0;i<n;i++){
+      const l1=L[(i+n-1)%n], l2=L[i];
+      const det = -l1.dx*l2.dy + l2.dx*l1.dy;
+      const rx=l2.px-l1.px, ry=l2.py-l1.py;
+      const t = (-rx*l2.dy + ry*l2.dx)/det;
+      out.push({x:l1.px+t*l1.dx, y:l1.py+t*l1.dy});
+    }
+    return out;
+  }
+  function roundedShape(Q, R){
+    const n=Q.length, cs=[];
+    for(let i=0;i<n;i++){
+      const p=Q[(i+n-1)%n], c=Q[i], nx=Q[(i+1)%n];
+      const l1=Math.hypot(c.x-p.x,c.y-p.y), l2=Math.hypot(nx.x-c.x,nx.y-c.y);
+      const r=Math.min(R,l1*.4,l2*.4);
+      cs.push({a:{x:c.x+(p.x-c.x)/l1*r,y:c.y+(p.y-c.y)/l1*r}, c, b:{x:c.x+(nx.x-c.x)/l2*r,y:c.y+(nx.y-c.y)/l2*r}});
+    }
+    const sh=new THREE.Shape();
+    sh.moveTo(cs[0].a.x,cs[0].a.y); sh.quadraticCurveTo(cs[0].c.x,cs[0].c.y,cs[0].b.x,cs[0].b.y);
+    for(let i=1;i<n;i++){ sh.lineTo(cs[i].a.x,cs[i].a.y); sh.quadraticCurveTo(cs[i].c.x,cs[i].c.y,cs[i].b.x,cs[i].b.y); }
+    sh.closePath();
+    return sh;
+  }
+
+  /* ---------- page canvases ---------- */
+  function mkCanvas(w,h){
+    const c=document.createElement('canvas'), d=Math.max(1.5,Math.min(devicePixelRatio,2));
+    c.width=Math.max(2,Math.ceil(w*d)); c.height=Math.max(2,Math.ceil(h*d));
+    const g=c.getContext('2d'); g.scale(d,d);
+    const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+    return {c,g,w,h,tex};
+  }
+  const labelMatFor = tex => new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const setLS = (g,v)=>{ if('letterSpacing' in g) g.letterSpacing=v; };
+  function wrap(g,text,maxW){
+    const words=text.split(' '), lines=[]; let cur='';
+    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; }
+    if(cur) lines.push(cur); return lines;
+  }
+
+  /* ---------- layout state ---------- */
+  let S=1, gap=14, portrait=false, nav={x:0,y:0,w:0,h:0}, panel={x:0,y:0,w:0,h:0};
+  let PC=null, NC=null, BC=null;               // canvases
+  const R = { panel:[], nav:[] };              // click regions
+  let hoverId=null;
+
+  const FEATURES = [
+    ['Copyright check','Scan a clip before you post.'],
+    ['Memes & audio','One search for both.'],
+    ['Mod links','Every game, one place.']
+  ];
+
+  function drawPanel(){
+    const {g,w,h}=PC; g.clearRect(0,0,w,h); R.panel.length=0;
+    const L=!portrait, px=L?w*.055:w*.08, white=a=>`rgba(255,255,255,${a})`;
+    g.textBaseline='alphabetic';
+    // eyebrow
+    const fE=L?Math.max(11,w*.0085):11;
+    g.font=`500 ${fE}px Inter,system-ui,sans-serif`; setLS(g,'.2em'); g.fillStyle=white(.38);
+    let y = L ? h*.135 : h*.06;
+    g.fillText(L?'FOR GAMERS · EDITORS · CREATORS · USERS':'GAMERS · EDITORS · CREATORS',px,y);
+    // headline
+    const hs = L?Math.min(w*.078,h*.2):Math.min(w*.16,h*.095);
+    g.font=`500 ${hs}px Inter,system-ui,sans-serif`; setLS(g,`${-.045*hs}px`);
+    const lh=hs*.97; y += hs*1.05;
+    const grad=g.createLinearGradient(0,y-hs,0,y+lh); grad.addColorStop(0,'#dcdce0'); grad.addColorStop(1,'#bdbdc3');
+    g.fillStyle=grad;
+    g.fillText('Everything',px,y); g.fillText('in one place.',px,y+lh);
+    y += lh + (L?h*.075:h*.035);
+    // sub
+    const fS=L?Math.max(14,w*.0118):Math.max(14,w*.037);
+    g.font=`400 ${fS}px Inter,system-ui,sans-serif`; setLS(g,'0px'); g.fillStyle=white(.55);
+    const sub='Check video copyright, search memes and audio, and find every game mod link in one place, built for accuracy.';
+    const lines=wrap(g,sub,L?w*.42:w-px*2);
+    lines.forEach((t,i)=>g.fillText(t,px,y+i*fS*1.55));
+    y += lines.length*fS*1.55 + (L?h*.04:h*.03);
+    // pill + link
+    const ph=L?Math.max(42,h*.062):46, pw=L?Math.max(140,w*.105):156;
+    const hp=hoverId==='cta';
+    g.fillStyle=hp?'#36d67e':'#f2f2f4';
+    g.beginPath(); g.roundRect(px,y,pw,ph,Math.min(12,ph*.3)); g.fill();
+    g.fillStyle='#0b0b0d'; g.font=`500 ${fS*.98}px Inter,system-ui,sans-serif`;
+    const t1='Get started', tw=g.measureText(t1).width; g.fillText(t1,px+(pw-tw)/2,y+ph/2+fS*.34);
+    R.panel.push({id:'cta',x:px,y:y,w:pw,h:ph,href:REPO});
+    const lx=px+pw+(L?w*.022:18), t2='See what it does →';
+    g.fillStyle=white(hoverId==='more'?.95:.72); g.fillText(t2,lx,y+ph/2+fS*.34);
+    const t2w=g.measureText(t2).width;
+    if(hoverId==='more'){ g.fillRect(lx,y+ph/2+fS*.34+4,t2w,1.2); }
+    R.panel.push({id:'more',x:lx-6,y:y,w:t2w+12,h:ph,act:'defs'});
+    y += ph;
+    // features
+    g.textBaseline='alphabetic';
+    const fT=L?Math.max(16,w*.0135):17, fD=L?Math.max(13,w*.0098):14;
+    let fx=w*.805, fy=h*.36, step=h*.15;
+    if(L) FEATURES.forEach(([a,b],i)=>{
+      const yy=fy+i*step;
+      g.fillStyle='#36d67e'; g.fillRect(fx,yy-fT*.82,2,fT*1.9+fD*.3);
+      g.font=`500 ${fT}px Inter,system-ui,sans-serif`; g.fillStyle='#e6e6ea'; g.fillText(a,fx+14,yy);
+      g.font=`400 ${fD}px Inter,system-ui,sans-serif`; g.fillStyle=white(.45); g.fillText(b,fx+14,yy+fT*1.2);
+    });
+    // footer
+    const fF=Math.max(11,w*.0072);
+    g.font=`400 ${fF}px Inter,system-ui,sans-serif`; g.fillStyle=white(.34);
+    g.fillText('© OpenInv',px,h-h*.05);
+    const ft='Made for creators', fw=g.measureText(ft).width; g.fillText(ft,w-px-fw,h-h*.05);
+    PC.tex.needsUpdate=true;
+  }
+
+  function drawNav(){
+    const {g,w,h}=NC; g.clearRect(0,0,w,h); R.nav.length=0;
+    const px=Math.max(18,w*.025), cy=h/2, fs=Math.max(13,Math.min(16,w*.0095+3));
+    g.textBaseline='middle'; setLS(g,'0px');
+    const m=Math.min(h*.36,22); g.fillStyle='#f2f2f4'; g.beginPath(); g.roundRect(px,cy-m/2,m,m,m*.28); g.fill();
+    g.fillStyle='#050507'; g.beginPath(); g.roundRect(px+m*.28,cy-m*.22,m*.44,m*.44,m*.12); g.fill();
+    g.font=`600 ${fs+1}px Inter,system-ui,sans-serif`; g.fillStyle='#fff'; g.fillText('OpenInv',px+m+10,cy);
+    if(!portrait){
+      const items=[['Copyright','defs'],['Memes & Audio','defs'],['Mods','defs']];
+      g.font=`400 ${fs}px Inter,system-ui,sans-serif`;
+      const gp=w*.032; let tot=0; const ws=items.map(i=>g.measureText(i[0]).width); tot=ws.reduce((a,b)=>a+b,0)+gp*(items.length-1);
+      let x=w/2-tot/2;
+      items.forEach((it,i)=>{ const id='n'+i; g.fillStyle=hoverId===id?'#fff':'rgba(255,255,255,.6)'; g.fillText(it[0],x,cy); R.nav.push({id,x:x-8,y:0,w:ws[i]+16,h,act:'defs'}); x+=ws[i]+gp; });
+    }
+    g.font=`500 ${fs}px Inter,system-ui,sans-serif`; const t='GitHub', tw=g.measureText(t).width, x=w-px-tw;
+    g.fillStyle=hoverId==='gh'?'#fff':'rgba(255,255,255,.8)'; g.fillText(t,x,cy);
+    R.nav.push({id:'gh',x:x-10,y:0,w:tw+20,h,href:REPO});
+    NC.tex.needsUpdate=true;
+  }
+
+  function drawBack(){
+    const {g,w,h}=BC; g.clearRect(0,0,w,h);
+    const cx=BC.tx, cy=BC.ty;
+    const fs=Math.max(13,innerWidth*.0066*(portrait?2.2:1));
+    g.font=`500 ${fs}px Inter,system-ui,sans-serif`; g.textBaseline='middle'; g.textAlign='center';
+    g.fillStyle=hoverId==='back'?'#b9abff':'#fff'; g.fillText('← Back',cx,cy);
+    BC.tex.needsUpdate=true;
+  }
+
+  /* ---------- pieces ---------- */
+  const pieces=[]; const pieceOf=new Map();
+  function makePiece(kind, mat, labelMat){
+    const pivot=new THREE.Group(), glass=new THREE.Mesh(new THREE.BufferGeometry(),mat), label=new THREE.Mesh(new THREE.BufferGeometry(),labelMat);
+    pivot.add(glass,label); block.add(pivot);
+    const p={kind,pivot,glass,label,mat,base:new THREE.Vector2(),rad:100,z:0,vz:0,rx:0,vrx:0,ry:0,vry:0,hov:0,s:1,dir:new THREE.Vector2(),dist:0,zUp:0,axis:new THREE.Vector3(),ang:0,lift:50};
+    pieceOf.set(glass,p); return p;
+  }
+  function setGeo(p, pts, uvFn, o){
+    let cx=0,cy=0; pts.forEach(q=>{cx+=q.x;cy+=q.y}); cx/=pts.length; cy/=pts.length;
+    const rel=pts.map(q=>({x:q.x-cx,y:q.y-cy}));
+    const ins=o.gap>0 ? insetPoly(rel,o.gap/2+o.bevel) : rel;
+    const shape=roundedShape(ins,o.radius);
+    const g=new THREE.ExtrudeGeometry(shape,{depth:o.depth,bevelEnabled:true,bevelThickness:o.bevel,bevelSize:o.bevel,bevelSegments:3,curveSegments:5});
+    g.translate(0,0,-o.depth/2);
+    const lg=new THREE.ShapeGeometry(shape,5), pos=lg.attributes.position, uv=lg.attributes.uv;
+    for(let i=0;i<pos.count;i++){ const u=uvFn(pos.getX(i)+cx,pos.getY(i)+cy); uv.setXY(i,u[0],u[1]); }
+    p.glass.geometry.dispose(); p.label.geometry.dispose();
+    p.glass.geometry=g; p.label.geometry=lg; p.label.position.z=o.depth/2+o.bevel+.5;
+    p.base.set(cx,cy);
+    let rad=0; rel.forEach(q=>{rad=Math.max(rad,Math.hypot(q.x,q.y))}); p.rad=rad;
+  }
+
+  let navP, cells=[], backP, all=[];
+  let panelLabelMat=null, navLabelMat=null, backLabelMat=null;
+
+  // cell geometry in landscape-normalised panel space
+  const BASE={TL:[0,0],TR:[1,0],BL:[0,1],BR:[1,1],tAB:[.22,0],tBC:[.515,0],tCE:[.84,0],bAD:[.34,1],bDE:[.865,1],J0:[.385,.72],J1:[.48,.62],J2:[.716,.49]};
+  const MOVE={ tAB:{ax:.03,per:13,ph:0}, tBC:{ax:.03,per:17,ph:1.7}, tCE:{ax:.03,per:11,ph:3.1}, bAD:{ax:.03,per:15,ph:2.2}, bDE:{ax:.03,per:19,ph:.6},
+               J0:{ax:.03,ay:.05,per:12,ph:4.1}, J1:{ax:.03,ay:.05,per:16,ph:5.3}, J2:{ax:.03,ay:.05,per:20,ph:.9} };
+  const CELLS=[['TL','tAB','J0','bAD','BL'],['tAB','tBC','J1','J0'],['tBC','tCE','J2','J1'],['J0','J1','J2','bDE','bAD'],['tCE','TR','BR','bDE','J2']];
+  const pointerN={x:-9,y:-9};
+
+  function cellPoints(t){
+    const P={};
+    const pn = portrait ? {x:pointerN.y,y:pointerN.x} : pointerN;
+    for(const k in BASE){
+      let [x,y]=BASE[k]; const m=MOVE[k];
+      if(m){
+        x+=Math.sin(t*2*Math.PI/m.per+m.ph)*m.ax;
+        if(m.ay) y+=Math.sin(t*2*Math.PI/(m.per*.83)+m.ph*1.3)*m.ay;
+        const dx=x-pn.x, dy=y-pn.y, d=Math.hypot(dx,dy);
+        if(d<.6 && d>1e-4){ const f=(1-d/.6)*.05; x+=dx/d*f*(m.ay?1:1); if(m.ay) y+=dy/d*f; else y+=0; }
+      }
+      P[k]=portrait?[y,x]:[x,y];
+    }
+    return CELLS.map(c=>c.map(k=>({x:panel.x+P[k][0]*panel.w-W/2, y:H/2-(panel.y+P[k][1]*panel.h)})));
+  }
+
+  function layout(){
+    W=innerWidth; H=innerHeight; portrait=H>W*1.02 || W<700;
+    renderer.setSize(W,H,false); renderer.domElement.style.width=W+'px'; renderer.domElement.style.height=H+'px';
+    camera.aspect=W/H; camera.position.z=(H/2)/Math.tan(15*DEG); camera.updateProjectionMatrix();
+    key.position.set(-W*.45,H*.6,700);
+    const mx=W<700?16:W*.055, my=W<700?16:H*.085;
+    const bw=W-2*mx, bh=H-2*my;
+    S = portrait ? clamp(bw/760,.42,1) : bw/1730;
+    gap = Math.max(5,14*S); U.uR.value=300*S+80;
+    const navH=bh*(portrait?.085:.108);
+    nav={x:mx,y:my,w:bw,h:navH}; panel={x:mx,y:my+navH+gap,w:bw,h:bh-navH-gap};
+
+    // canvases / textures
+    [PC,NC,BC].forEach(c=>c&&c.tex.dispose());
+    PC=mkCanvas(panel.w,panel.h); NC=mkCanvas(nav.w,nav.h);
+    const bp=backPts(); const bb=bounds(bp); BC=mkCanvas(bb.w,bb.h);
+    const lab=portrait?{x:.2,y:.063}:{x:.219,y:.238}; BC.tx=lab.x*W-W/2-bb.x0; BC.ty=bb.y1-(H/2-lab.y*H);
+    [panelLabelMat,navLabelMat,backLabelMat].forEach(m=>m&&m.dispose());
+    panelLabelMat=labelMatFor(PC.tex); navLabelMat=labelMatFor(NC.tex); backLabelMat=labelMatFor(BC.tex);
+    drawPanel(); drawNav(); drawBack();
+
+    // pieces
+    if(!pieces.length){
+      navP=makePiece('nav',glassMat(.55),navLabelMat); navP.lift=32;
+      for(let i=0;i<5;i++) cells.push(makePiece('cell',glassMat(.55),panelLabelMat));
+      backP=makePiece('back',glassMat(.35,false),backLabelMat); backP.pivot.visible=false;
+      all=[navP,...cells]; pieces.push(navP,...cells,backP);
+    }
+    navP.label.material=navLabelMat; cells.forEach(c=>c.label.material=panelLabelMat); backP.label.material=backLabelMat;
+    navP.lift=32*S; cells.forEach(c=>c.lift=50*S);
+    const o={gap,bevel:2.6*S,depth:13*S,radius:20*S};
+    const navPts=[{x:nav.x-W/2,y:H/2-nav.y},{x:nav.x+nav.w-W/2,y:H/2-nav.y},{x:nav.x+nav.w-W/2,y:H/2-nav.y-nav.h},{x:nav.x-W/2,y:H/2-nav.y-nav.h}];
+    setGeo(navP,navPts,(x,y)=>[(x+W/2-nav.x)/nav.w,1-(H/2-y-nav.y)/nav.h],o);
+    const k=W/1918, ob={gap:0,bevel:3*Math.max(k,.5),depth:11*Math.max(k,.5),radius:6};
+    setGeo(backP,bp,(x,y)=>[(x-bb.x0)/bb.w,(y-bb.y0)/bb.h],ob);
+    backP.pivot.position.set(backP.base.x,backP.base.y,0);
+    rebuildCells(performance.now()/1000);
+    // shatter parameters
+    all.forEach((p,i)=>{
+      const cx=p.base.x, cy=p.base.y, l=Math.hypot(cx,cy)||1;
+      p.dir.set(cx/l,cy/l-.35).normalize(); p.dist=(.55+Math.random()*.5)*Math.max(W,H)*.85;
+      p.zUp=(420+Math.random()*380)*S; p.ang=2+Math.random()*1.6;
+      p.axis.set(Math.random()-.5,Math.random()-.5,Math.random()-.2).normalize();
+    });
+  }
+  function backPts(){
+    const f = portrait ? [[.06,.05],[.34,.03],[.37,.075],[.07,.09]] : [[.147,.243],[.252,.169],[.287,.277],[.151,.258]];
+    return f.map(([a,b])=>({x:a*W-W/2,y:H/2-b*H}));
+  }
+  function bounds(P){
+    const xs=P.map(q=>q.x), ys=P.map(q=>q.y), x0=Math.min(...xs)-20,x1=Math.max(...xs)+20,y0=Math.min(...ys)-20,y1=Math.max(...ys)+20;
+    return {w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2,x0,x1,y0,y1};
+  }
+
+  function rebuildCells(t){
+    const pts=cellPoints(t), o={gap,bevel:2.6*S,depth:13*S,radius:20*S};
+    cells.forEach((c,i)=> setGeo(c,pts[i],(x,y)=>[(x+W/2-panel.x)/panel.w,1-(H/2-y-panel.y)/panel.h],o));
+  }
+
+  /* ---------- state ---------- */
+  let mode='back', et=0, tiltX=0,tiltY=0, hasPtr=false, ptrX=W/2, ptrY=H/2, ndcX=0, ndcY=0, glow=0, hoverPiece=null, hoverReg=null;
+  const defs=document.getElementById('defs');
+  const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
+  const qA=new THREE.Quaternion(), qB=new THREE.Quaternion(), eu=new THREE.Euler();
+
+  function find(list,x,y){ for(const r of list) if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h) return r; return null; }
+  function pick(){
+    v2.set(ndcX,ndcY); ray.setFromCamera(v2,camera);
+    const targets = mode==='home' ? all.map(p=>p.glass) : (mode==='out'&&backP.pivot.visible&&et>.55?[backP.glass]:[]);
+    if(!targets.length) return null;
+    const hit=ray.intersectObjects(targets,false)[0]; if(!hit) return null;
+    const piece=pieceOf.get(hit.object), lp=block.worldToLocal(hit.point.clone());
+    let reg=null;
+    if(piece.kind==='cell') reg=find(R.panel,lp.x+W/2-panel.x,H/2-lp.y-panel.y);
+    else if(piece.kind==='nav') reg=find(R.nav,lp.x+W/2-nav.x,H/2-lp.y-nav.y);
+    else if(piece.kind==='back') reg={id:'back',act:'back'};
+    return {piece,lp,reg};
+  }
+  function setHoverId(id){
+    if(id===hoverId) return; const before=hoverId; hoverId=id;
+    if(['cta','more'].includes(before)||['cta','more'].includes(id)) drawPanel();
+    if(['gh','n0','n1','n2'].includes(before)||['gh','n0','n1','n2'].includes(id)) drawNav();
+    if(before==='back'||id==='back') drawBack();
+  }
+  function act(reg){
+    if(!reg) return;
+    if(reg.href) window.open(reg.href,'_blank','noopener');
+    else if(reg.act==='defs' && mode==='home') startOut();
+    else if(reg.act==='back' && mode==='out') startBack();
+  }
+  const animating = () => et < 0.72 + 6*.035 + .05;
+  function startOut(){ if(animating()) return; mode='out'; et=0; backP.pivot.visible=true; setHoverId(null); }
+  function startBack(){ if(animating()) return; mode='back'; et=0; setHoverId(null); }
+
+  function setPtr(e){ hasPtr=true; ptrX=e.clientX; ptrY=e.clientY; ndcX=ptrX/W*2-1; ndcY=-(ptrY/H*2-1);
+    pointerN.x=(ptrX-panel.x)/panel.w; pointerN.y=(ptrY-panel.y)/panel.h; }
+  addEventListener('pointermove',e=>{ setPtr(e); });
+  addEventListener('pointerdown',e=>{ setPtr(e); const h=pick(); if(h&&h.reg) act(h.reg); });
+  document.addEventListener('pointerleave',()=>{ hasPtr=false; pointerN.x=pointerN.y=-9; });
+  addEventListener('blur',()=>{ hasPtr=false; });
+  let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ layout(); },120); });
+
+  layout();
+
+  /* ---------- loop ---------- */
+  let last=performance.now(), acc=0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000; et+=dt; acc+=dt;
+
+    // global tilt
+    const tx=hasPtr?ndcX:0, ty=hasPtr?ndcY:0, k=1-Math.exp(-dt/.3);
+    tiltY+=((tx*7-1.2)*DEG-tiltY)*k; tiltX+=((-ty*5.5-.8)*DEG-tiltX)*k;
+    block.rotation.set(tiltX,tiltY,0);
+    U.uPtr.value.set(ptrX-W/2,H/2-ptrY,0); glow+=((hasPtr&&mode==='home'?1:0)-glow)*(1-Math.exp(-dt/.18)); U.uGlow.value=glow;
+
+    if(acc>1/45){ acc=0; rebuildCells(t); }
+
+    // hover
+    let hit=pick();
+    hoverPiece = hit?hit.piece:null; hoverReg = hit?hit.reg:null;
+    setHoverId(hit&&hit.reg?hit.reg.id:null);
+    document.body.style.cursor = hit&&hit.reg ? 'pointer':'default';
+
+    // shatter progress
+    let animDone = et>0.72+6*.035+.02;
+    if(mode==='back' && animDone) mode='home';
+    pieces.forEach((p,i)=>{
+      if(p.kind==='back') return;
+      const idx=all.indexOf(p), prog=clamp((et-idx*.035)/.72,0,1);
+      let s=0;
+      if(mode==='out') s=prog*prog*prog; else if(mode==='back') s=1-easeOutBack(prog);
+      p.s=s;
+      // springs
+      const hovering = p===hoverPiece && mode==='home';
+      const tz=hovering?p.lift:0; let trx=0,try_=0;
+      if(hovering){ const dx=clamp((hit.lp.x-p.base.x)/Math.max(p.rad*.6,1),-1,1), dy=clamp((hit.lp.y-p.base.y)/Math.max(p.rad*.6,1),-1,1); try_=.24*dx; trx=-.24*dy; }
+      const sp=(x,v,tgt)=>{ const a=170*(tgt-x)-19*v; v+=a*dt; return [x+v*dt,v]; };
+      [p.z,p.vz]=sp(p.z,p.vz,tz); [p.rx,p.vrx]=sp(p.rx,p.vrx,trx); [p.ry,p.vry]=sp(p.ry,p.vry,try_);
+      p.hov+=((hovering?1:0)-p.hov)*(1-Math.exp(-dt/.12));
+      p.mat.iridescence=.55+.45*p.hov; p.mat.envMapIntensity=1+.9*p.hov;
+      // transform
+      const g=.5*1700*Math.pow(.72*s,2)*(H/960);
+      p.pivot.position.set(p.base.x+p.dir.x*p.dist*s, p.base.y+p.dir.y*p.dist*s-g, p.z+p.zUp*s);
+      eu.set(p.rx,p.ry,0,'XYZ'); qA.setFromEuler(eu); qB.setFromAxisAngle(p.axis,p.ang*s); p.pivot.quaternion.copy(qB).multiply(qA);
+      p.pivot.visible = !(Math.abs(s)>.995 && mode==='out' && et>1.2);
+    });
+
+    // definitions view + back sliver
+    let dop=0, bs=0;
+    if(mode==='out'){ dop=clamp((et-.28)/.4,0,1); bs=clamp((et-.3)/.35,0,1); bs=1-Math.pow(1-bs,3); }
+    else if(mode==='back'){ dop=clamp(1-et/.25,0,1); bs=clamp(1-et/.25,0,1); }
+    defs.style.opacity=dop; defs.style.visibility=dop>0?'visible':'hidden'; defs.setAttribute('aria-hidden',dop>.5?'false':'true');
+    if(bs<=.002){ backP.pivot.visible=false; }
+    else {
+      backP.pivot.visible=true; backP.pivot.scale.setScalar(bs);
+      const hb = hoverPiece===backP && mode==='out';
+      let trx=0,try_=0;
+      if(hb){ const dx=clamp((hit.lp.x-backP.base.x)/Math.max(backP.rad*.6,1),-1,1), dy=clamp((hit.lp.y-backP.base.y)/Math.max(backP.rad*.6,1),-1,1); try_=.14*dx; trx=-.14*dy; }
+      const wob=Math.sin(t*6.3)*.035, wob2=Math.sin(t*5.1+1)*.03;
+      const sp=(x,v,tgt)=>{ const a=170*(tgt-x)-19*v; v+=a*dt; return [x+v*dt,v]; };
+      [backP.rx,backP.vrx]=sp(backP.rx,backP.vrx,.08+wob+trx); [backP.ry,backP.vry]=sp(backP.ry,backP.vry,-.16+wob2+try_);
+      backP.pivot.position.set(backP.base.x,backP.base.y,0);
+      eu.set(backP.rx,backP.ry,0,'XYZ'); backP.pivot.quaternion.setFromEuler(eu);
+    }
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(frame);
+  window.__openinv={ get mode(){return mode}, startOut, startBack };
+}
+</script>
+</body>
+</html>
