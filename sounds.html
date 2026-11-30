@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects — OpenInv</title>
-<meta name="description" content="Search, preview and save sound effects from Freesound and Pixabay. Free for logged-in OpenInv users.">
+<meta name="description" content="Search, preview and save sound effects from Jamendo. Free for logged-in OpenInv users.">
 <meta name="theme-color" content="#07070a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org https://cdn.pixabay.com; connect-src 'self' https://*.supabase.co https://freesound.org https://pixabay.com; media-src https://*.freesound.org https://cdn.pixabay.com blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.jamendo.com; connect-src 'self' https://*.supabase.co https://api.jamendo.com; media-src https://*.jamendo.com blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
@@ -87,8 +87,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
 .filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer}
 .source-badge{font-size:11px;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
-.badge-fs{background:rgba(185,171,255,.15);color:var(--lav)}
-.badge-px{background:rgba(54,214,126,.12);color:var(--green)}
+.badge-jm{background:rgba(54,214,126,.12);color:var(--green)}
 .result-count{font-size:13.5px;color:var(--faint);margin-left:auto}
 
 /* sound cards grid */
@@ -185,7 +184,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
       </div>
       <h2>Sound Effect Search</h2>
-      <p>Sign in to search, preview and save sound effects from Freesound and Pixabay — all in one place.</p>
+      <p>Sign in to search, preview and save sound effects from Jamendo — all in one place.</p>
       <div class="cta">
         <button class="btn btn-primary" id="wall-signin">Sign in</button>
         <a class="btn btn-ghost" href="index.html">Back to home</a>
@@ -199,7 +198,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div style="text-align:center;margin-bottom:36px">
         <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
         <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
-        <p style="color:var(--muted);font-size:17px;margin:0">Freesound + Pixabay. Preview, pick, save.</p>
+        <p style="color:var(--muted);font-size:17px;margin:0">Jamendo. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
@@ -232,8 +231,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <label class="sr" for="source-select">Source</label>
           <select id="source-select">
             <option value="all">Source: All</option>
-            <option value="freesound">Freesound only</option>
-            <option value="pixabay">Pixabay only</option>
+            <option value="jamendo">Jamendo only</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -288,11 +286,8 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 var SUPABASE_URL      = 'https://lyytexyeumzibgzywzhh.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
 
-/* Get API keys from https://freesound.org/apiv2/apply/ (free) */
-var FREESOUND_KEY = 'YOUR_FREESOUND_API_KEY';
-
-/* Get API key from https://pixabay.com/api/docs/ (free) */
-var PIXABAY_KEY   = 'YOUR_PIXABAY_API_KEY';
+/* Jamendo free ClientID — https://devportal.jamendo.com/ */
+var JAMENDO_CLIENT_ID = '3ce6d40e';
 
 /* ================================================================
    SECURITY UTILS
@@ -482,26 +477,12 @@ function doSearch(q){
   resultsGrid.innerHTML='';
   filterBar.hidden=true;
   resultCount.textContent='';
-  resultsState.innerHTML='<div class="spinner"></div><p>Searching Freesound + Pixabay…</p>';
+  resultsState.innerHTML='<div class="spinner"></div><p>Searching Jamendo…</p>';
   resultsState.style.display='flex';
   switchTab('search');
 
-  var fsKey=FREESOUND_KEY!=='YOUR_FREESOUND_API_KEY';
-  var pxKey=PIXABAY_KEY!=='YOUR_PIXABAY_API_KEY';
-
-  var promises=[];
-  if(fsKey) promises.push(fetchFreesound(q));
-  else promises.push(Promise.resolve([]));
-  if(pxKey) promises.push(fetchPixabay(q));
-  else promises.push(Promise.resolve([]));
-
-  if(!fsKey&&!pxKey){
-    resultsState.innerHTML='<div class="error-box" style="text-align:left;max-width:520px"><strong>API keys not configured.</strong><br><br>Add your free API keys in sounds.html:<br><code style="color:var(--lav)">var FREESOUND_KEY = \'your-key\'</code><br><code style="color:var(--green)">var PIXABAY_KEY = \'your-key\'</code><br><br>Get keys free at <a href="https://freesound.org/apiv2/apply/" rel="noopener" style="color:var(--lav)">freesound.org</a> and <a href="https://pixabay.com/api/docs/" rel="noopener" style="color:var(--green)">pixabay.com</a>.</div>';
-    return;
-  }
-
-  Promise.all(promises).then(function(arrs){
-    allResults=arrs[0].concat(arrs[1]);
+  fetchJamendo(q).then(function(results){
+    allResults=results;
     if(allResults.length===0){
       resultsState.innerHTML='<p>No results for <strong>'+escText(q)+'</strong>. Try a different term.</p>';
       resultsState.style.display='flex';
@@ -535,54 +516,32 @@ function renderResults(){
 }
 
 /* ================================================================
-   API: FREESOUND
+   API: JAMENDO
    ================================================================ */
-function fetchFreesound(q){
-  var url='https://freesound.org/apiv2/search/text/?query='+encodeURIComponent(q)+'&fields=id,name,duration,tags,previews,license&page_size=15&token='+encodeURIComponent(FREESOUND_KEY);
+function fetchJamendo(q){
+  var url='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(JAMENDO_CLIENT_ID)
+    +'&format=json&limit=20&search='+encodeURIComponent(q)
+    +'&audioformat=mp32&include=musicinfo&groupby=artist_id';
   return fetch(url).then(function(r){
-    if(!r.ok) throw new Error('Freesound '+r.status);
+    if(!r.ok) throw new Error('Jamendo '+r.status);
     return r.json();
   }).then(function(d){
     return (d.results||[]).map(function(s){
       return {
-        source:'freesound',
-        id:'fs_'+s.id,
+        source:'jamendo',
+        id:'jm_'+s.id,
         raw_id:String(s.id),
         name:s.name||'Untitled',
+        artist:s.artist_name||'',
         duration:Math.round(s.duration||0),
-        tags:(s.tags||[]).slice(0,5),
-        preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
-        licence:s.license||'',
-        licence_url:s.license||'',
-        page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
-      };
-    }).filter(function(s){ return s.preview_url; });
-  }).catch(function(){ return []; });
-}
-
-/* ================================================================
-   API: PIXABAY
-   ================================================================ */
-function fetchPixabay(q){
-  var url='https://pixabay.com/api/videos/?key='+encodeURIComponent(PIXABAY_KEY)+'&q='+encodeURIComponent(q)+'&per_page=15&media_type=music';
-  /* Pixabay Sound Effects endpoint */
-  var urlSounds='https://pixabay.com/api/sounds/?key='+encodeURIComponent(PIXABAY_KEY)+'&q='+encodeURIComponent(q)+'&per_page=15';
-  return fetch(urlSounds).then(function(r){
-    if(!r.ok) throw new Error('Pixabay '+r.status);
-    return r.json();
-  }).then(function(d){
-    return (d.hits||[]).map(function(s){
-      return {
-        source:'pixabay',
-        id:'px_'+s.id,
-        raw_id:String(s.id),
-        name:s.name||s.tags||'Sound '+s.id,
-        duration:Math.round(s.duration||0),
-        tags:(s.tags||'').split(',').map(function(t){ return t.trim(); }).filter(Boolean).slice(0,5),
-        preview_url:s.audio||s.url||'',
-        licence:'Pixabay Licence',
-        licence_url:'https://pixabay.com/service/license-summary/',
-        page_url:'https://pixabay.com/sound-effects/id-'+s.id+'/'
+        tags:(s.musicinfo&&s.musicinfo.tags&&s.musicinfo.tags.genres||[]).concat(
+              s.musicinfo&&s.musicinfo.tags&&s.musicinfo.tags.instruments||[]
+             ).slice(0,5),
+        preview_url:s.audio||s.audiodownload||'',
+        licence:'CC BY',
+        licence_url:'https://creativecommons.org/licenses/by/3.0/',
+        page_url:s.shareurl||('https://www.jamendo.com/track/'+s.id),
+        image:s.image||''
       };
     }).filter(function(s){ return s.preview_url; });
   }).catch(function(){ return []; });
@@ -604,10 +563,18 @@ function buildCard(r, isSaved){
   titleEl.className='card-title';
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
-  badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-px');
-  badge.textContent=r.source==='freesound'?'Freesound':'Pixabay';
+  badge.className='source-badge badge-jm';
+  badge.textContent='Jamendo';
   top.appendChild(titleEl);
   top.appendChild(badge);
+
+  /* artist */
+  if(r.artist){
+    var artistEl=document.createElement('div');
+    artistEl.style.cssText='font-size:12.5px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    artistEl.textContent=r.artist;
+    top.appendChild(artistEl);
+  }
 
   /* meta */
   var meta=document.createElement('div');
@@ -850,13 +817,12 @@ function formatDur(s){
   return m+':'+(sec<10?'0':'')+sec;
 }
 function shortenLicence(l){
-  if(!l) return 'Licence';
+  if(!l) return 'CC BY';
   if(l.indexOf('creativecommons')!==-1){
     var m=l.match(/licenses\/([^/]+)/);
-    return m?'CC '+m[1].toUpperCase():'CC';
+    return m?'CC '+m[1].toUpperCase():'CC BY';
   }
-  if(l.indexOf('Pixabay')!==-1) return 'Pixabay Licence';
-  return 'Licence';
+  return 'CC BY';
 }
 
 })();
