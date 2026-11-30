@@ -1078,6 +1078,7 @@
     try{ if(!configured) return false; return !!localStorage.getItem('sb-'+SUPABASE_URL.split('//')[1].split('.')[0]+'-auth-token'); }catch(e){ return false; }
   }
   var fromEmailLink=/access_token|refresh_token|type=recovery|type=signup|[?&]code=/.test(location.hash+location.search);
+  if(!configured) renderUser(null); /* no keys: nobody can be signed in, so always show Create account */
   if(configured && (hasSession() || fromEmailLink)){
     if(window.requestIdleCallback) requestIdleCallback(loadSb,{timeout:1500}); else setTimeout(loadSb,300);
   }
