@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OpenInv — one place for gamers, editors and creators</title>
 <meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
-<meta name="theme-color" content="#07070a">
+<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
@@ -25,8 +26,12 @@
 <meta property="og:title" content="OpenInv — one place for gamers, editors and creators">
 <meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
+<meta property="og:image" content="assets/img/openinv-logo-dark.png">
+<link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
+<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
 <link rel="stylesheet" href="assets/js/lenis.css">
 <style>
   @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
@@ -34,7 +39,14 @@
     --bg:#07070a; --bg2:#0d0d12; --card:#111117; --line:rgba(255,255,255,.08);
     --text:#f2f2f5; --muted:rgba(255,255,255,.62); --faint:rgba(255,255,255,.38);
     --green:#36d67e; --lav:#b9abff; --r:22px; --r-sm:14px;
-    color-scheme:dark;
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f2f2f4; --bg2:#e8e8ec; --card:#ffffff; --line:rgba(0,0,0,.1);
+      --text:#07070a; --muted:rgba(7,7,10,.6); --faint:rgba(7,7,10,.38);
+      --green:#2aa85e; --lav:#6b5cff;
+    }
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -100,8 +112,14 @@
   header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
-  .mark{width:24px;height:24px;border-radius:7px;background:#f2f2f4;display:grid;place-items:center}
-  .mark i{width:10px;height:10px;border-radius:3px;background:#07070a;display:block}
+  .brand-mark{display:block;width:28px;height:28px}
+  .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+  @media (prefers-color-scheme: dark){
+    .brand-mark .light-logo{display:none}
+  }
+  @media (prefers-color-scheme: light){
+    .brand-mark .dark-logo{display:none}
+  }
   .links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
   .links a{text-decoration:none;transition:color .2s}
   .links a:hover{color:#fff}
@@ -307,7 +325,7 @@
 <header class="nav">
   <div class="wrap">
     <div class="nav-in" style="position:relative">
-      <a class="brand" href="#top" aria-label="OpenInv home"><span class="mark"><i></i></span><span class="bt">OpenInv</span></a>
+      <a class="brand" href="#top" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span><span class="bt">OpenInv</span></a>
       <nav class="links" id="links" aria-label="Main">
         <a href="#audience">Who it's for</a>
         <a href="#features">Features</a>
