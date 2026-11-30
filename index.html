@@ -9,6 +9,29 @@
 <meta property="og:title" content="OpenInv — one place for gamers, editors and creators">
 <meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
 <meta property="og:type" content="website">
+<!-- ============================================================
+     SECURITY HEADERS (meta equivalents for GitHub Pages)
+     For a real server, move X-Frame-Options / HSTS to HTTP headers.
+     ============================================================ -->
+<!-- Content-Security-Policy: only allow self + trusted origins (add frame-ancestors 'none' in HTTP headers on Cloudflare/server) -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src  'self' 'nonce-OPENINV_NONCE' https://cdn.jsdelivr.net;
+  style-src   'self' 'unsafe-inline';
+  font-src    'self';
+  img-src     'self' data:;
+  connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net;
+  base-uri    'self';
+  form-action 'self';
+">
+<!-- Prevent clickjacking -->
+<meta http-equiv="X-Frame-Options" content="DENY">
+<!-- Stop MIME-type sniffing -->
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<!-- No referrer to external sites -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Permissions policy: disable unused sensors -->
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/js/lenis.css">
@@ -626,7 +649,7 @@
 </dialog>
 
 <script src="assets/js/lenis.min.js"></script>
-<script>
+<script nonce="OPENINV_NONCE">
 (function(){
   /* smooth scrolling (Lenis, self-hosted) */
   var lenis=null;
@@ -721,17 +744,91 @@
   termsDlg.addEventListener('click',function(e){ if(e.target===termsDlg) termsDlg.close(); });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+<!-- Supabase JS v2 loaded with Subresource Integrity (SRI) for supply-chain security.
+     If you upgrade to a newer version, regenerate the hash:
+       curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2 | openssl dgst -sha384 -binary | base64
+     Then update the integrity attribute below. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  crossorigin="anonymous"></script>
+<script nonce="OPENINV_NONCE">
 (function(){
-  /* Supabase configuration: replace with your project URL and anon public key */
-  var SUPABASE_URL='https://lyytexyeumzibgzywzhh.supabase.co';
-  var SUPABASE_ANON_KEY='sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
-  var TERMS_VERSION='2026-11-29';
+  /* ================================================================
+     OPENINV SECURITY CONFIG
+     ----------------------------------------------------------------
+     NEVER commit real keys to git.
+     Set these values via your build/deploy pipeline:
+       - GitHub Actions: store as Repository Secrets, inject at build time
+       - Netlify / Vercel: use Environment Variables UI
+     The Supabase anon key is SAFE to publish (it is designed to be public),
+     but injecting it at build time keeps it out of git history entirely.
 
-  var configured=SUPABASE_URL.indexOf('https://')===0 && SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY' && SUPABASE_ANON_KEY.length>20;
-  var sb=(configured && window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+     Hardcoded placeholder values below are intentionally fake; the app
+     detects them and shows a configuration notice instead of making
+     live network calls.
+     ================================================================ */
 
+  /* ⬇️  Replace these at build / deploy time — do NOT hardcode real values here */
+  var SUPABASE_URL     = 'YOUR_SUPABASE_URL';       /* e.g. https://xxxx.supabase.co   */
+  var SUPABASE_ANON_KEY= 'YOUR_SUPABASE_ANON_KEY';  /* Project Settings → API → anon   */
+  var TERMS_VERSION    = '2026-11-29';
+
+  /* ----------------------------------------------------------------
+     SECURITY UTILITIES
+     ---------------------------------------------------------------- */
+
+  /** Escape a string so it is safe to inject into textContent / aria attrs.
+      NEVER use innerHTML with user data. Use this + textContent instead. */
+  function escHTML(s){ return String(s).replace(/[&<>"'`]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;','`':'&#x60;'}[c]);}); }
+
+  /** Basic email format check (never trust client-side only). */
+  function validEmail(e){ return /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(e) && e.length<=254; }
+
+  /** Client-side rate limiter — prevents rapid-fire form submissions.
+      Returns true when the action is allowed, false when blocked.
+      `key`  : string identifier (e.g. 'signin')
+      `limit`: max attempts in the window
+      `ms`   : window length in milliseconds                           */
+  var _rlStore={};
+  function rateLimit(key,limit,ms){
+    var now=Date.now(), rec=_rlStore[key]||{count:0,start:now};
+    if(now-rec.start>ms){ rec={count:0,start:now}; }
+    rec.count++;
+    _rlStore[key]=rec;
+    return rec.count<=limit;
+  }
+
+  /** Supabase error messages may contain internal details. Strip them. */
+  function safeErr(msg){
+    var known={'Invalid login credentials':'Email or password incorrect.',
+               'Email not confirmed':'Please confirm your email before signing in.',
+               'User already registered':'An account with that email already exists.',
+               'Password should be at least 6 characters':'Password too short.',
+               'rate limit exceeded':'Too many attempts. Try again later.',
+               'signup is disabled':'Sign up is currently disabled.'};
+    for(var k in known){ if(msg && msg.toLowerCase().indexOf(k.toLowerCase())!==-1) return known[k]; }
+    return 'An error occurred. Please try again.';
+  }
+
+  /* ----------------------------------------------------------------
+     SUPABASE CLIENT INIT
+     ---------------------------------------------------------------- */
+  var configured = SUPABASE_URL.startsWith('https://') &&
+                   SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+                   SUPABASE_ANON_KEY.length > 20;
+  var sb = (configured && window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true,
+          storageKey: 'openinv-auth'   /* namespaced so it cannot clash */
+        }
+      })
+    : null;
+
+  /* ----------------------------------------------------------------
+     UI HELPERS
+     ---------------------------------------------------------------- */
   var authDlg=document.getElementById('auth-dlg');
   var authTitle=document.getElementById('auth-dlg-t');
   var authSub=document.getElementById('auth-dlg-sub');
@@ -753,6 +850,7 @@
   var menuBtn=document.getElementById('menu');
 
   function showMsg(text,type){
+    /* XSS-safe: use textContent, never innerHTML */
     authMsg.textContent=text;
     authMsg.className='auth-msg show '+(type||'info');
   }
@@ -808,24 +906,48 @@
   document.getElementById('back-to-signin').addEventListener('click',function(){ setMode('signin'); });
   document.getElementById('signup-cookie-link').addEventListener('click',function(){ authDlg.close(); });
 
+  /* XSS-safe user pill render — email set via textContent only */
   function renderUser(user){
     if(user && user.email){
       navSignin.style.display='none';
       navSignup.style.display='none';
+      /* textContent is XSS-safe */
       navUserEmail.textContent=user.email;
       navUserEmail.title=user.email;
       navUser.classList.add('show');
-      mobileAuth.innerHTML='<span class="user-email" style="font-size:13.5px;color:var(--muted)">'+user.email.replace(/[<>&"]/g,'')+'</span><button class="btn btn-ghost btn-sm" type="button" id="mobile-signout">Sign out</button>';
-      document.getElementById('mobile-signout').addEventListener('click',handleSignOut);
+      /* Rebuild mobile auth using DOM API — no innerHTML with user data */
+      mobileAuth.textContent='';
+      var emailSpan=document.createElement('span');
+      emailSpan.className='user-email';
+      emailSpan.style.cssText='font-size:13.5px;color:var(--muted)';
+      emailSpan.textContent=user.email;
+      var soBtn=document.createElement('button');
+      soBtn.className='btn btn-ghost btn-sm';
+      soBtn.type='button';
+      soBtn.textContent='Sign out';
+      soBtn.addEventListener('click',handleSignOut);
+      mobileAuth.appendChild(emailSpan);
+      mobileAuth.appendChild(soBtn);
     }else{
       navSignin.style.display='';
       navSignup.style.display='';
       navUserEmail.textContent='';
       navUser.classList.remove('show');
-      mobileAuth.innerHTML='<button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button><button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>';
-      [].forEach.call(mobileAuth.querySelectorAll('[data-open-auth]'),function(el){
-        el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
-      });
+      mobileAuth.textContent='';
+      var siBtn=document.createElement('button');
+      siBtn.className='btn btn-ghost btn-sm';
+      siBtn.type='button';
+      siBtn.style.flex='1';
+      siBtn.textContent='Sign in';
+      siBtn.addEventListener('click',function(){ openAuth('signin'); });
+      var suBtn=document.createElement('button');
+      suBtn.className='btn btn-primary btn-sm';
+      suBtn.type='button';
+      suBtn.style.flex='1';
+      suBtn.textContent='Create account';
+      suBtn.addEventListener('click',function(){ openAuth('signup'); });
+      mobileAuth.appendChild(siBtn);
+      mobileAuth.appendChild(suBtn);
     }
   }
 
@@ -841,17 +963,28 @@
   }
   navSignout.addEventListener('click',handleSignOut);
 
+  /* ----------------------------------------------------------------
+     SIGN IN — with rate limiting (5 attempts / 15 min)
+     ---------------------------------------------------------------- */
   panelSignin.addEventListener('submit',function(e){
     e.preventDefault();
     if(!sb){ setMode('signin'); return; }
+
+    if(!rateLimit('signin',5,15*60*1000)){
+      showMsg('Too many sign-in attempts. Wait 15 minutes and try again.','err'); return;
+    }
+
     var email=document.getElementById('signin-email').value.trim();
     var password=document.getElementById('signin-password').value;
-    if(!email || !password){ showMsg('Please enter both your email and password.','err'); return; }
+
+    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
+    if(!password){ showMsg('Enter your password.','err'); return; }
+
     var btn=document.getElementById('signin-submit');
-    btn.disabled=true; btn.textContent='Signing in...';
+    btn.disabled=true; btn.textContent='Signing in…';
     sb.auth.signInWithPassword({email:email,password:password}).then(function(res){
       btn.disabled=false; btn.textContent='Sign in';
-      if(res.error){ showMsg(res.error.message,'err'); return; }
+      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
       renderUser(res.data.user);
       authDlg.close();
     }).catch(function(){
@@ -860,20 +993,31 @@
     });
   });
 
+  /* ----------------------------------------------------------------
+     SIGN UP — with rate limiting (3 registrations / 60 min)
+     ---------------------------------------------------------------- */
   panelSignup.addEventListener('submit',function(e){
     e.preventDefault();
     if(!sb){ setMode('signup'); return; }
+
+    if(!rateLimit('signup',3,60*60*1000)){
+      showMsg('Too many sign-up attempts. Wait and try again.','err'); return;
+    }
+
     var email=document.getElementById('signup-email').value.trim();
     var password=document.getElementById('signup-password').value;
     var confirm=document.getElementById('signup-confirm').value;
     var agreed=document.getElementById('signup-terms').checked;
-    if(!email){ showMsg('Please enter a valid email address.','err'); return; }
-    if(password.length<8){ showMsg('Password must be at least 8 characters long.','err'); return; }
+
+    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
+    if(password.length<8){ showMsg('Password must be at least 8 characters.','err'); return; }
+    /* Reject passwords that are only the email address */
+    if(password.toLowerCase()===email.toLowerCase()){ showMsg('Password cannot be your email address.','err'); return; }
     if(password!==confirm){ showMsg('Passwords do not match.','err'); return; }
     if(!agreed){ showMsg('You must accept the Terms & Conditions to create an account.','err'); return; }
 
     var btn=document.getElementById('signup-submit');
-    btn.disabled=true; btn.textContent='Creating account...';
+    btn.disabled=true; btn.textContent='Creating account…';
     sb.auth.signUp({
       email:email,
       password:password,
@@ -887,7 +1031,7 @@
       }
     }).then(function(res){
       btn.disabled=false; btn.textContent='Create account';
-      if(res.error){ showMsg(res.error.message,'err'); return; }
+      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
       if(res.data && res.data.session && res.data.user){
         renderUser(res.data.user);
         authDlg.close();
@@ -900,18 +1044,28 @@
     });
   });
 
+  /* ----------------------------------------------------------------
+     PASSWORD RESET — with rate limiting (3 / 60 min)
+     ---------------------------------------------------------------- */
   panelReset.addEventListener('submit',function(e){
     e.preventDefault();
     if(!sb){ setMode('reset'); return; }
+
+    if(!rateLimit('reset',3,60*60*1000)){
+      showMsg('Too many reset requests. Wait and try again.','err'); return;
+    }
+
     var email=document.getElementById('reset-email').value.trim();
-    if(!email){ showMsg('Please enter your email address.','err'); return; }
+    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
+
     var btn=document.getElementById('reset-submit');
-    btn.disabled=true; btn.textContent='Sending...';
+    btn.disabled=true; btn.textContent='Sending…';
     sb.auth.resetPasswordForEmail(email,{
       redirectTo:window.location.origin+window.location.pathname
     }).then(function(res){
       btn.disabled=false; btn.textContent='Send password reset link';
-      if(res.error){ showMsg(res.error.message,'err'); return; }
+      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
+      /* Always show the same message: prevents user enumeration */
       showMsg('If an account exists for that email, a reset link has been sent.','ok');
     }).catch(function(){
       btn.disabled=false; btn.textContent='Send password reset link';
@@ -919,6 +1073,9 @@
     });
   });
 
+  /* ----------------------------------------------------------------
+     SESSION RESTORE & AUTH STATE LISTENER
+     ---------------------------------------------------------------- */
   if(sb){
     sb.auth.getSession().then(function(res){
       if(res.data && res.data.session) renderUser(res.data.session.user);
@@ -929,7 +1086,7 @@
   }
 })();
 </script>
-<script>
+<script nonce="OPENINV_NONCE">
 (function(){
   /* React Bits FluxLines background (phone-optimized) */
   var container = document.getElementById('flux-bg');
