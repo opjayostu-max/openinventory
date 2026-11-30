@@ -16,7 +16,7 @@
 <!-- Content-Security-Policy: only allow self + trusted origins (add frame-ancestors 'none' in HTTP headers on Cloudflare/server) -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
-  script-src  'self' 'nonce-OPENINV_NONCE' https://cdn.jsdelivr.net;
+  script-src  'self' 'unsafe-inline' https://cdn.jsdelivr.net;
   style-src   'self' 'unsafe-inline';
   font-src    'self';
   img-src     'self' data:;
