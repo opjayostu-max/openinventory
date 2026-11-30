@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects — OpenInv</title>
-<meta name="description" content="Search, preview and save sound effects from Jamendo. Free for logged-in OpenInv users.">
+<meta name="description" content="Search, preview and save sound effects from Wikimedia Commons. Free for logged-in OpenInv users.">
 <meta name="theme-color" content="#07070a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.jamendo.com; connect-src 'self' https://*.supabase.co https://api.jamendo.com; media-src https://*.jamendo.com blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
@@ -185,7 +185,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
       </div>
       <h2>Sound Effect Search</h2>
-      <p>Sign in to search, preview and save sound effects from Jamendo — all in one place.</p>
+      <p>Sign in to search, preview and save free sound effects — all in one place.</p>
       <div class="cta">
         <button class="btn btn-primary" id="wall-signin">Sign in</button>
         <a class="btn btn-ghost" href="index.html">Back to home</a>
@@ -199,7 +199,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div style="text-align:center;margin-bottom:36px">
         <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
         <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
-        <p style="color:var(--muted);font-size:17px;margin:0">Jamendo. Preview, pick, save.</p>
+        <p style="color:var(--muted);font-size:17px;margin:0">Free Creative Commons &amp; Public Domain audio. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
@@ -232,7 +232,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <label class="sr" for="source-select">Source</label>
           <select id="source-select">
             <option value="all">Source: All</option>
-            <option value="jamendo">Jamendo only</option>
+            <option value="wikimedia">Wikimedia Commons</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -286,9 +286,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
    ================================================================ */
 var SUPABASE_URL      = 'https://lyytexyeumzibgzywzhh.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
-
-/* Jamendo free ClientID — https://devportal.jamendo.com/ */
-var JAMENDO_CLIENT_ID = '3ce6d40e';
 
 /* ================================================================
    SECURITY UTILS
@@ -478,20 +475,27 @@ function doSearch(q){
   resultsGrid.innerHTML='';
   filterBar.hidden=true;
   resultCount.textContent='';
-  resultsState.innerHTML='<div class="spinner"></div><p>Searching Jamendo…</p>';
+  resultsState.innerHTML='<div class="spinner"></div><p>Searching sound effects…</p>';
   resultsState.style.display='flex';
   switchTab('search');
 
-  fetchJamendo(q).then(function(results){
+  fetchWikimedia(q).then(function(results){
     allResults=results;
     if(allResults.length===0){
-      resultsState.innerHTML='<p>No results for <strong>'+escText(q)+'</strong>. Try a different term.</p>';
+      resultsState.innerHTML='';
+      var p=document.createElement('p');
+      p.textContent='No results for "'+q+'". Try a different term.';
+      resultsState.appendChild(p);
       resultsState.style.display='flex';
       return;
     }
     renderResults();
   }).catch(function(err){
-    resultsState.innerHTML='<div class="error-box">Search failed: '+escText(err&&err.message||'Network error')+'</div>';
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Search failed: '+(err&&err.message||'Network error');
+    resultsState.appendChild(box);
   });
 }
 
@@ -517,35 +521,45 @@ function renderResults(){
 }
 
 /* ================================================================
-   API: JAMENDO
+   API: WIKIMEDIA COMMONS (FREE, NO KEY, CORS)
    ================================================================ */
-function fetchJamendo(q){
-  var url='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(JAMENDO_CLIENT_ID)
-    +'&format=json&limit=20&search='+encodeURIComponent(q)
-    +'&audioformat=mp32&include=musicinfo&groupby=artist_id';
+function stripHtml(s){ return String(s||'').replace(/<[^>]*>/g,'').trim(); }
+function fetchWikimedia(q){
+  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+    +'&gsrsearch='+encodeURIComponent(q+' filetype:audio')
+    +'&gsrnamespace=6&gsrlimit=24&prop=imageinfo'
+    +'&iiprop=url|size|mime|extmetadata&format=json&origin=*';
   return fetch(url).then(function(r){
-    if(!r.ok) throw new Error('Jamendo '+r.status);
+    if(!r.ok) throw new Error('Wikimedia '+r.status);
     return r.json();
   }).then(function(d){
-    return (d.results||[]).map(function(s){
+    var pages=(d.query&&d.query.pages)||{};
+    return Object.keys(pages).map(function(pid){
+      var p=pages[pid];
+      var ii=(p.imageinfo&&p.imageinfo[0])||{};
+      var mime=ii.mime||'';
+      if(!ii.url||mime.indexOf('midi')!==-1||/\.mid$/i.test(ii.url)) return null;
+      var meta=ii.extmetadata||{};
+      var cleanName=(p.title||'Sound').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      var ext=(p.title||'').split('.').pop().toUpperCase();
+      var lic=(meta.LicenseShortName&&stripHtml(meta.LicenseShortName.value))||'CC / PD';
+      var licUrl=(meta.LicenseUrl&&meta.LicenseUrl.value)||'https://commons.wikimedia.org/';
+      var artist=(meta.Artist&&stripHtml(meta.Artist.value))||'';
       return {
-        source:'jamendo',
-        id:'jm_'+s.id,
-        raw_id:String(s.id),
-        name:s.name||'Untitled',
-        artist:s.artist_name||'',
-        duration:Math.round(s.duration||0),
-        tags:(s.musicinfo&&s.musicinfo.tags&&s.musicinfo.tags.genres||[]).concat(
-              s.musicinfo&&s.musicinfo.tags&&s.musicinfo.tags.instruments||[]
-             ).slice(0,5),
-        preview_url:s.audio||s.audiodownload||'',
-        licence:'CC BY',
-        licence_url:'https://creativecommons.org/licenses/by/3.0/',
-        page_url:s.shareurl||('https://www.jamendo.com/track/'+s.id),
-        image:s.image||''
+        source:'wikimedia',
+        id:'wm_'+pid,
+        raw_id:String(pid),
+        name:cleanName,
+        artist:artist.slice(0,60),
+        duration:0,
+        tags:[ext||'AUDIO', lic].filter(Boolean),
+        preview_url:ii.url,
+        licence:lic,
+        licence_url:licUrl,
+        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_'))
       };
-    }).filter(function(s){ return s.preview_url; });
-  }).catch(function(){ return []; });
+    }).filter(Boolean);
+  });
 }
 
 /* ================================================================
@@ -565,7 +579,7 @@ function buildCard(r, isSaved){
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
   badge.className='source-badge badge-jm';
-  badge.textContent='Jamendo';
+  badge.textContent='Wikimedia';
   top.appendChild(titleEl);
   top.appendChild(badge);
 
@@ -814,6 +828,7 @@ function stopAudio(){
   document.querySelectorAll('.progress-fill').forEach(function(f){ f.style.width='0%'; });
 }
 function formatDur(s){
+  if(!s||s<=0) return 'Audio';
   var m=Math.floor(s/60),sec=s%60;
   return m+':'+(sec<10?'0':'')+sec;
 }
