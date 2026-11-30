@@ -34,8 +34,9 @@ The site is a single static page (`index.html`) laid out as a lead funnel: a her
 
 Technical notes:
 
-- Plain HTML, CSS and a little JavaScript. No build step; the Inter font is self-hosted in `assets/fonts/`, and Supabase JS v2 is loaded for authentication.
+- Plain HTML, CSS and a little JavaScript. No build step; the Inter font is self-hosted in `assets/fonts/`, and Supabase JS v2 is self-hosted in `assets/js/` and only loaded when someone opens Sign in / Create account, so the first load stays light on low-end phones.
 - To enable live accounts, replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` in `index.html` with your Supabase project's URL and anon public key, and add `https://opjayostu-max.github.io/openinventory/` to **Authentication → URL Configuration** in Supabase.
+- Free-account section and a once-per-14-days prompt (`openinv-prompt` in local storage), mobile sign-in buttons in the header and hero, and lite mode for low-end phones.
 - Responsive, keyboard accessible, and respects `prefers-reduced-motion`.
 - Live at: https://opjayostu-max.github.io/openinventory/ (enable it under **Settings → Pages**: deploy from `main`, root folder).
 
@@ -78,7 +79,7 @@ The sign-in and sign-up UI is wired to Supabase Auth. Until you add your keys, t
 - [x] Terms & Conditions modal (liability, indemnification, acceptable use)
 - [x] Sign in / Create account / Password reset (Supabase Auth)
 - [x] Terms acceptance checkbox on registration with server-side timestamp
-- [ ] Supabase keys wired in (replace placeholders in `index.html`)
+- [ ] Supabase keys wired in (replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` in `index.html`)
 - [ ] Mod link index with source attribution
 - [ ] Meme and audio search
 - [ ] Copyright check for video and audio clips

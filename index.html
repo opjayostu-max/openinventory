@@ -1,37 +1,30 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OpenInv â€” one place for gamers, editors and creators</title>
+<title>OpenInv — one place for gamers, editors and creators</title>
 <meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
 <meta name="theme-color" content="#07070a">
-<meta property="og:title" content="OpenInv â€” one place for gamers, editors and creators">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+/* device hints: lighter visuals on phones and weaker devices; early signed-in state to avoid a flash */
+(function(){
+  var d=document.documentElement,n=navigator,m=window.matchMedia;
+  var coarse=!!(m&&m('(pointer:coarse)').matches), small=!!(m&&m('(max-width:760px)').matches);
+  var c=n.connection||{};
+  var low=(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||c.saveData===true||/(^|-)2g$/.test(c.effectiveType||'');
+  var lite=coarse||small||low||(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4);
+  window.__perf={lite:!!lite,low:!!low};
+  if(lite) d.classList.add('lite');
+  if(low) d.classList.add('low');
+  try{ for(var i=0;i<localStorage.length;i++){ if(/^sb-.+-auth-token$/.test(localStorage.key(i))){ d.classList.add('authed'); break; } } }catch(e){}
+})();
+</script>
+<meta property="og:title" content="OpenInv — one place for gamers, editors and creators">
 <meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
 <meta property="og:type" content="website">
-<!-- ============================================================
-     SECURITY HEADERS (meta equivalents for GitHub Pages)
-     For a real server, move X-Frame-Options / HSTS to HTTP headers.
-     ============================================================ -->
-<!-- Content-Security-Policy: only allow self + trusted origins (add frame-ancestors 'none' in HTTP headers on Cloudflare/server) -->
-<meta http-equiv="Content-Security-Policy" content="
-  default-src 'self';
-  script-src  'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-  style-src   'self' 'unsafe-inline';
-  font-src    'self';
-  img-src     'self' data:;
-  connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net;
-  base-uri    'self';
-  form-action 'self';
-">
-<!-- Prevent clickjacking -->
-<meta http-equiv="X-Frame-Options" content="DENY">
-<!-- Stop MIME-type sniffing -->
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<!-- No referrer to external sites -->
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<!-- Permissions policy: disable unused sensors -->
-<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/js/lenis.css">
@@ -55,13 +48,52 @@
 
   /* ambient glow */
   .glow{position:absolute;inset:0 0 auto 0;height:900px;pointer-events:none;overflow:hidden;z-index:0}
-  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.5}
+  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%;opacity:.5}
   .glow::before{width:560px;height:560px;left:-120px;top:-160px;background:radial-gradient(circle,#3a2f7a,transparent 70%)}
   .glow::after{width:520px;height:520px;right:-100px;top:60px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.35}
 
   /* flux lines background */
   .flux-lines-container{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0}
   .flux-lines-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+
+  /* signed-in / signed-out helpers */
+  .only-in{display:none}
+  html.authed .only-in{display:block}
+  html.authed a.only-in{display:inline-flex}
+  html.authed .only-out{display:none!important}
+  html.authed #nav-signin,html.authed #nav-signup{display:none!important}
+  #nav-signup .sm{display:none}
+
+  /* lighter rendering on phones and weaker devices: no blur filters, no hover lifts */
+  html.lite .nav-in{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,23,.94)}
+  html.lite #cc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,23,.99)}
+  html.lite dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.82)}
+  html.lite .card:hover{transform:none}
+  html.low .flux-lines-container{display:none}
+
+  /* account benefits */
+  .account{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;background:linear-gradient(135deg,#17142b,#0c1a14);border:1px solid var(--line);border-radius:30px;padding:clamp(24px,5vw,56px)}
+  .account .sub{max-width:480px}
+  .benefits{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .benefits li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .benefits .bi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(54,214,126,.12);color:var(--green)}
+  .benefits .bi svg{width:18px;height:18px}
+  .benefits b{display:block;font-weight:550;font-size:15.5px;margin-bottom:2px}
+  .benefits .d{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+  .benefits em{font-style:normal;font-size:11.5px;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap;font-weight:400}
+  .fine{font-size:13px;color:var(--faint);margin:14px 0 0}
+
+  /* gentle account prompt (never covers the screen, easy to dismiss) */
+  #acct-prompt{position:fixed;right:18px;bottom:18px;z-index:55;width:min(380px,100% - 36px);background:rgba(17,17,23,.99);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 20px 18px;box-shadow:0 26px 70px -20px rgba(0,0,0,.85);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .35s,visibility .35s}
+  #acct-prompt.show{opacity:1;visibility:visible;transform:none}
+  #acct-prompt h2{font-size:17px;margin:0 30px 8px 0;letter-spacing:-.01em;line-height:1.25}
+  #acct-prompt ul{margin:0 0 16px;padding:0 0 0 18px;color:var(--muted);font-size:14px;line-height:1.6}
+  #acct-prompt li em{font-style:normal;font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:6px;white-space:nowrap}
+  #acct-prompt .row{display:flex;gap:8px}
+  #acct-prompt .row .btn{flex:1 1 auto;padding:11px 14px;font-size:14px;border-radius:12px}
+  #acct-prompt .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:10px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
+  #acct-prompt .x:hover{color:#fff}
+  @media (max-width:600px){ #acct-prompt{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto} }
 
   /* nav */
   header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
@@ -236,7 +268,7 @@
   @media (max-width:960px){
     .hero-grid{grid-template-columns:1fr;gap:44px}
     .g4{grid-template-columns:repeat(2,1fr)}
-    .g3,.steps,.legal-grid{grid-template-columns:1fr}
+    .g3,.steps,.legal-grid,.account{grid-template-columns:1fr}
     .sec{padding:70px 0}
   }
   @media (max-width:760px){
@@ -245,11 +277,20 @@
     .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px}
     .links.open a,.links.open .mobile-auth{padding:12px 14px;border-radius:12px}
     .links.open .mobile-auth{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
-    .nav-cta .btn,.nav-cta .user-pill{display:none}
+    .nav-cta{gap:6px}
+    .nav-cta .btn{padding:8px 12px;font-size:13.5px}
+    .nav-cta .user-pill{padding:3px}
+    .nav-cta .user-pill .user-email{display:none}
     .nav-cta .menu-btn{display:grid}
     .hero{padding-top:48px}
   }
-  @media (max-width:560px){ .g4{grid-template-columns:1fr} }
+  @media (max-width:560px){
+    .g4{grid-template-columns:1fr}
+    #nav-signup .lg{display:none}
+    #nav-signup .sm{display:inline}
+    .hero .cta-row .btn{flex:1 1 150px}
+  }
+  @media (max-width:400px){ .brand .bt{display:none} .nav-in{padding-left:12px} }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{transition:none!important;animation:none!important}
@@ -265,7 +306,7 @@
 <header class="nav">
   <div class="wrap">
     <div class="nav-in" style="position:relative">
-      <a class="brand" href="#top" aria-label="OpenInv home"><span class="mark"><i></i></span>OpenInv</a>
+      <a class="brand" href="#top" aria-label="OpenInv home"><span class="mark"><i></i></span><span class="bt">OpenInv</span></a>
       <nav class="links" id="links" aria-label="Main">
         <a href="#audience">Who it's for</a>
         <a href="#features">Features</a>
@@ -280,7 +321,7 @@
       </nav>
       <div class="nav-cta">
         <button class="btn btn-ghost btn-sm" type="button" id="nav-signin" data-open-auth="signin">Sign in</button>
-        <button class="btn btn-primary btn-sm" type="button" id="nav-signup" data-open-auth="signup">Create account</button>
+        <button class="btn btn-primary btn-sm" type="button" id="nav-signup" data-open-auth="signup" aria-label="Create account"><span class="lg">Create account</span><span class="sm">Join free</span></button>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
           <button class="btn btn-ghost btn-sm" type="button" id="nav-signout">Sign out</button>
@@ -298,11 +339,13 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill"><b>In development</b> Open source Â· MIT licensed</span>
+        <span class="pill"><b>In development</b> Open source · MIT licensed</span>
         <h1>Welcome to OpenInv.</h1>
         <p class="lead">Making life easy for gamers, editors, creators and users. Check video copyright before you post, search memes and audio, and find every game mod link in one place, built for accuracy.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/opjayostu-max/openinventory/issues/new?title=Early%20access%20request&body=I%27d%20like%20early%20access%20to%20OpenInv.%0A%0AI%20am%20a%20(gamer%20%2F%20editor%20%2F%20creator%20%2F%20user)%3A%0AWhat%20I%27d%20use%20it%20for%3A" rel="noopener">Request early access</a>
+          <button class="btn btn-primary only-out" type="button" data-open-auth="signup">Create free account</button>
+          <button class="btn btn-ghost only-out" type="button" data-open-auth="signin">Sign in</button>
+          <a class="btn btn-primary only-in" href="#account">You're in · see what's coming</a>
           <a class="btn btn-ghost" href="#how">See how it works</a>
         </div>
         <div class="trust">
@@ -313,11 +356,11 @@
       </div>
 
       <div class="funnel" role="img" aria-label="Funnel: memes, audio, mods and clips go in; search once, copyright check and verified source narrow them down to a result that is ready to post.">
-        <div class="fn fn1"><div>Memes Â· Audio Â· Mod links Â· Clips<small>Everything you hunt for today</small></div></div>
+        <div class="fn fn1"><div>Memes · Audio · Mod links · Clips<small>Everything you hunt for today</small></div></div>
         <div class="fn fn2"><div>Search once</div></div>
         <div class="fn fn3"><div>Copyright check</div></div>
         <div class="fn fn4"><div>Verified source</div></div>
-        <div class="fn-out">Ready to post âœ“</div>
+        <div class="fn-out">Ready to post ✓</div>
       </div>
     </div>
   </section>
@@ -358,6 +401,31 @@
     </div>
   </section>
 
+  <!-- ACCOUNT -->
+  <section class="sec" id="account" style="padding-top:20px">
+    <div class="wrap">
+      <div class="account rv">
+        <div>
+          <div class="eyebrow">Free account</div>
+          <h2>Create an account, unlock more.</h2>
+          <p class="sub">Browsing OpenInv is open to everyone. A free account puts you first in line for new tools and keeps your finds with you.</p>
+          <div class="cta-row only-out" style="margin-top:26px">
+            <button class="btn btn-primary" type="button" data-open-auth="signup">Create free account</button>
+            <button class="btn btn-ghost" type="button" data-open-auth="signin">Sign in</button>
+          </div>
+          <p class="only-in" style="color:var(--green);margin:26px 0 0;font-weight:500">You're signed in. New tools will reach you first.</p>
+          <p class="fine">Free, no card needed. We only ask for your email and a password.</p>
+        </div>
+        <ul class="benefits">
+          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Early access<em>As each tool launches</em></b><span class="d">Copyright check, meme and audio search and the mod index open to members first.</span></div></li>
+          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span><div><b>Saved favourites<em>Planned</em></b><span class="d">Keep the memes, sounds and mod links you like in one list.</span></div></li>
+          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Check history<em>Planned</em></b><span class="d">See your past copyright checks without running them again.</span></div></li>
+          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><div><b>One login, any device<em>Planned</em></b><span class="d">Pick up on your phone where you left off on your PC.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- HOW -->
   <section class="sec" id="how" style="padding-top:20px">
     <div class="wrap">
@@ -381,7 +449,8 @@
         <details><summary>Is OpenInv live yet?</summary><p>The website and repository are live. The search and copyright tools are still being built, which is why the features above are marked as planned.</p></details>
         <details><summary>Is the copyright check a guarantee?</summary><p>No. It will be an aid, not a legal ruling. A clean result can't promise your video won't receive a claim, and nothing here is legal advice. See the <a href="#legal">legal section</a>.</p></details>
         <details><summary>Does OpenInv host mods, memes or audio?</summary><p>No. OpenInv links to the original sources and shows where each result came from. Everything linked belongs to its owners.</p></details>
-        <details><summary>Do you track me?</summary><p>No analytics, advertising or tracking is in use on this site. The only thing stored is your cookie choice, on your own device. Details are in the <a href="#cookies">cookie section</a>.</p></details>
+        <details><summary>Do you track me?</summary><p>No analytics, advertising or tracking is in use on this site. It stores your cookie choice on your own device, remembers if you closed the account prompt, and, only if you create an account, keeps you signed in. Details are in the <a href="#cookies">cookie section</a>.</p></details>
+        <details><summary>What do I get with an account?</summary><p>Early access to new tools as they launch, plus saved favourites, check history and one login across your devices. Early access is the plan for every tool; the rest arrive as each tool is built, and we label what's planned. Accounts are free.</p></details>
         <details><summary>How do I get involved?</summary><p>Star the repository, open an issue with a game or source you'd like covered, or send a pull request.</p></details>
       </div>
     </div>
@@ -410,8 +479,8 @@
         <p class="sub">OpenInv doesn't use advertising or analytics cookies. Here is exactly what the site stores and why.</p>
       </div>
       <div class="legal-grid" style="margin-bottom:14px">
-        <article class="card"><h3>What we store</h3><p>This website sets no advertising cookies. It saves your cookie choice in your browser's local storage. If you choose to sign in, Supabase Auth stores an essential session token in local storage to keep you signed in.</p></article>
-        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, and no embedded video. Browsing is public with no account required; if you create an account, only your email and authentication data are processed via <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>.</p></article>
+        <article class="card"><h3>What we store</h3><p>This website sets no cookies. It uses your browser's local storage for the small items in the table below: your cookie choice, whether you closed the account prompt, and, only after you sign in, your sign-in session. All of it stays on your device until you clear it or sign out.</p></article>
+        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, no embedded video, and no scripts or fonts loaded from other sites. Browsing needs no account. When you sign in or create an account, your email, password and Terms acceptance are sent to our sign-in provider, <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>, and only then.</p></article>
         <article class="card"><h3>Hosting</h3><p>The site is hosted on GitHub Pages. As host, GitHub may log technical information such as your IP address when you visit; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p></article>
         <article class="card"><h3>Your choices</h3><p>You can accept or decline optional categories at any time. If we add analytics later, it will stay off until you switch it on here, and this page will say so before it ships.</p><p><button class="btn btn-ghost btn-sm" type="button" data-open-cookies style="margin-top:14px">Change cookie settings</button></p></article>
       </div>
@@ -419,8 +488,9 @@
         <table>
           <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Kept for</th></tr></thead>
           <tbody>
-            <tr><td><code>openinv-consent</code></td><td>Local storage Â· essential</td><td>Remembers your cookie choices so we don't ask on every visit.</td><td>12 months, or until you clear site data</td></tr>
-            <tr><td><code>sb-*-auth-token</code></td><td>Local storage Â· essential (when signed in)</td><td>Stores your Supabase Auth session so you stay signed in across page reloads.</td><td>Until you sign out or clear site data</td></tr>
+            <tr><td><code>openinv-consent</code></td><td>Local storage · essential</td><td>Remembers your cookie choices so we don't ask on every visit.</td><td>12 months, or until you clear site data</td></tr>
+            <tr><td><code>openinv-prompt</code></td><td>Local storage · preference</td><td>Remembers that you closed the account prompt so it doesn't come back straight away.</td><td>14 days, or until you clear site data</td></tr>
+            <tr><td><code>sb-*-auth-token</code></td><td>Local storage · essential (when signed in)</td><td>Stores your Supabase Auth session so you stay signed in across page reloads.</td><td>Until you sign out or clear site data</td></tr>
             <tr><td colspan="4" style="color:var(--faint)">Analytics and marketing: none in use. Optional categories are off by default.</td></tr>
           </tbody>
         </table>
@@ -433,8 +503,8 @@
 <footer>
   <div class="wrap foot">
     <div class="foot-left">
-      <span>Â© 2026 OpenInv Â· MIT licensed</span>
-      <div class="credits">Built by <a href="https://github.com/opjayostu-max" rel="noopener">Jayostu Patil</a> Â· <a href="https://github.com/180Mall" rel="noopener">Sanskar Patil</a></div>
+      <span>© 2026 OpenInv · MIT licensed</span>
+      <div class="credits">Built by <a href="https://github.com/opjayostu-max" rel="noopener">Jayostu Patil</a> · <a href="https://github.com/180Mall" rel="noopener">Sanskar Patil</a></div>
     </div>
     <nav aria-label="Footer">
       <button type="button" data-open-terms>Terms &amp; Conditions</button>
@@ -449,11 +519,25 @@
 <!-- cookie banner -->
 <div id="cc" role="dialog" aria-labelledby="cc-t" aria-describedby="cc-d">
   <h2 id="cc-t">Your cookie choices</h2>
-  <p id="cc-d">OpenInv uses no advertising or analytics cookies today. We save only your choice here. Optional categories stay off unless you turn them on. <a href="#cookies">Read the policy</a>.</p>
+  <p id="cc-d">OpenInv uses no advertising or analytics cookies today. We save your choice here, plus your sign-in if you create an account. Optional categories stay off unless you turn them on. <a href="#cookies">Read the policy</a>.</p>
   <div class="row">
     <button class="btn btn-ghost" type="button" id="cc-prefs">Preferences</button>
     <button class="btn btn-ghost" type="button" id="cc-reject">Necessary only</button>
     <button class="btn btn-primary" type="button" id="cc-accept">Accept all</button>
+  </div>
+</div>
+
+<div id="acct-prompt" role="dialog" aria-modal="false" aria-labelledby="ap-t">
+  <button class="x" type="button" id="ap-x" aria-label="Close">×</button>
+  <h2 id="ap-t">Get more from OpenInv with a free account</h2>
+  <ul>
+    <li>Early access to new tools</li>
+    <li>Saved memes, sounds and mod links <em>planned</em></li>
+    <li>One login on phone and PC <em>planned</em></li>
+  </ul>
+  <div class="row">
+    <button class="btn btn-primary" type="button" data-open-auth="signup" id="ap-go">Create free account</button>
+    <button class="btn btn-ghost" type="button" id="ap-later">Maybe later</button>
   </div>
 </div>
 
@@ -493,7 +577,7 @@
     <div class="legal-grid">
       <article class="card">
         <h3>Copyright notice</h3>
-        <p>Â© 2026 OpenInv. The OpenInv website and source code are released under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. That licence covers OpenInv's own code and content only.</p>
+        <p>© 2026 OpenInv. The OpenInv website and source code are released under the <a href="https://github.com/opjayostu-max/openinventory/blob/main/LICENSE" rel="noopener">MIT License</a>. That licence covers OpenInv's own code and content only.</p>
       </article>
       <article class="card">
         <h3>Third-party content and trademarks</h3>
@@ -612,7 +696,7 @@
         <p>You must be at least 13 years old (or the minimum age required in your country) to create an account. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account.</p>
       </article>
       <article class="card">
-        <h3>3. Informational Aid â€” Not Legal Advice</h3>
+        <h3>3. Informational Aid — Not Legal Advice</h3>
         <p>OpenInv is a search, directory, and informational tool. Any copyright check, licence label, or source attribution is provided strictly as an informational aid and <strong>is not legal advice</strong>. A clean check does not guarantee your video or audio will not receive a copyright claim, strike, or DMCA takedown. You are solely responsible for verifying rights before publishing.</p>
       </article>
       <article class="card">
@@ -644,17 +728,19 @@
         <p>We may suspend or terminate your account at any time if you violate these Terms or if required by law. We may update these Terms from time to time; continued use after changes take effect means you accept the updated Terms.</p>
       </article>
     </div>
-    <p class="updated">Last updated: 29 November 2026 Â· Version 2026-11-29</p>
+    <p class="updated">Last updated: 29 November 2026 · Version 2026-11-29</p>
   </div>
 </dialog>
 
-<script src="assets/js/lenis.min.js"></script>
 <script>
 (function(){
-  /* smooth scrolling (Lenis, self-hosted) */
+  /* smooth scrolling (Lenis, self-hosted): mouse-and-wheel desktops only, loaded after the page is ready */
   var lenis=null;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(window.Lenis && !reduce){
+  var fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var weak=!!(window.__perf && window.__perf.low);
+  function startLenis(){
+    if(lenis || !window.Lenis) return;
     lenis=new Lenis({
       duration:1.25,
       easing:function(t){ return Math.min(1,1.001-Math.pow(2,-10*t)); },
@@ -679,8 +765,13 @@
       new MutationObserver(function(){ if(d.open) lenis.stop(); }).observe(d,{attributes:true,attributeFilter:['open']});
       d.addEventListener('close',function(){ if(!document.querySelector('dialog[open]')) lenis.start(); });
     });
+    window.openinvScroll=lenis;
   }
-  window.openinvScroll=lenis;
+  if(fine && !reduce && !weak){
+    window.addEventListener('load',function(){
+      var s=document.createElement('script'); s.src='assets/js/lenis.min.js'; s.onload=startLenis; document.head.appendChild(s);
+    });
+  }
 
   /* mobile menu */
   var menu=document.getElementById('menu'), links=document.getElementById('links');
@@ -744,91 +835,41 @@
   termsDlg.addEventListener('click',function(e){ if(e.target===termsDlg) termsDlg.close(); });
 })();
 </script>
-<!-- Supabase JS v2 loaded with Subresource Integrity (SRI) for supply-chain security.
-     If you upgrade to a newer version, regenerate the hash:
-       curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2 | openssl dgst -sha384 -binary | base64
-     Then update the integrity attribute below. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-  crossorigin="anonymous"></script>
 <script>
 (function(){
-  /* ================================================================
-     OPENINV SECURITY CONFIG
-     ----------------------------------------------------------------
-     NEVER commit real keys to git.
-     Set these values via your build/deploy pipeline:
-       - GitHub Actions: store as Repository Secrets, inject at build time
-       - Netlify / Vercel: use Environment Variables UI
-     The Supabase anon key is SAFE to publish (it is designed to be public),
-     but injecting it at build time keeps it out of git history entirely.
+  /* Supabase configuration: replace with your project URL and anon public key */
+  var SUPABASE_URL='YOUR_SUPABASE_URL';
+  var SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+  var TERMS_VERSION='2026-11-29';
 
-     Hardcoded placeholder values below are intentionally fake; the app
-     detects them and shows a configuration notice instead of making
-     live network calls.
-     ================================================================ */
-
-  /* â¬‡ï¸  Replace these at build / deploy time â€” do NOT hardcode real values here */
-  var SUPABASE_URL     = 'https://lyytexyeumzibgzywzhh.supabase.co';
-  var SUPABASE_ANON_KEY= 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
-  var TERMS_VERSION    = '2026-11-29';
-
-  /* ----------------------------------------------------------------
-     SECURITY UTILITIES
-     ---------------------------------------------------------------- */
-
-  /** Escape a string so it is safe to inject into textContent / aria attrs.
-      NEVER use innerHTML with user data. Use this + textContent instead. */
-  function escHTML(s){ return String(s).replace(/[&<>"'`]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;','`':'&#x60;'}[c]);}); }
-
-  /** Basic email format check (never trust client-side only). */
-  function validEmail(e){ return /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(e) && e.length<=254; }
-
-  /** Client-side rate limiter â€” prevents rapid-fire form submissions.
-      Returns true when the action is allowed, false when blocked.
-      `key`  : string identifier (e.g. 'signin')
-      `limit`: max attempts in the window
-      `ms`   : window length in milliseconds                           */
-  var _rlStore={};
-  function rateLimit(key,limit,ms){
-    var now=Date.now(), rec=_rlStore[key]||{count:0,start:now};
-    if(now-rec.start>ms){ rec={count:0,start:now}; }
-    rec.count++;
-    _rlStore[key]=rec;
-    return rec.count<=limit;
+  var configured=SUPABASE_URL.indexOf('https://')===0 && SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY' && SUPABASE_ANON_KEY.length>20;
+  /* the sign-in library (self-hosted, ~55 KB gzipped) is only fetched when it is needed:
+     when someone opens the account dialog, or a saved session / email-link return is detected */
+  var sb=null, sbLoading=null;
+  function loadSb(){
+    if(sb) return Promise.resolve(sb);
+    if(sbLoading) return sbLoading;
+    sbLoading=new Promise(function(resolve){
+      if(!configured){ resolve(null); return; }
+      var s=document.createElement('script');
+      s.src='assets/js/supabase.js'; s.async=true;
+      s.onload=function(){
+        try{ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); initSession(); }catch(e){ sb=null; sbLoading=null; }
+        resolve(sb);
+      };
+      s.onerror=function(){ sbLoading=null; resolve(null); };
+      document.head.appendChild(s);
+    });
+    return sbLoading;
+  }
+  function notReady(){
+    showMsg('Loading sign-in…','info');
+    loadSb().then(function(c){
+      if(c) showMsg('Ready. Please press the button again.','ok');
+      else showMsg('Could not reach the sign-in service. Check your connection and try again.','err');
+    });
   }
 
-  /** Supabase error messages may contain internal details. Strip them. */
-  function safeErr(msg){
-    var known={'Invalid login credentials':'Email or password incorrect.',
-               'Email not confirmed':'Please confirm your email before signing in.',
-               'User already registered':'An account with that email already exists.',
-               'Password should be at least 6 characters':'Password too short.',
-               'rate limit exceeded':'Too many attempts. Try again later.',
-               'signup is disabled':'Sign up is currently disabled.'};
-    for(var k in known){ if(msg && msg.toLowerCase().indexOf(k.toLowerCase())!==-1) return known[k]; }
-    return 'An error occurred. Please try again.';
-  }
-
-  /* ----------------------------------------------------------------
-     SUPABASE CLIENT INIT
-     ---------------------------------------------------------------- */
-  var configured = SUPABASE_URL.'https://lyytexyeumzibgzywzhh.supabase.co' &&
-                   SUPABASE_ANON_KEY !== 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO' &&
-                   SUPABASE_ANON_KEY.length > 20;
-  var sb = (configured && window.supabase && window.supabase.createClient)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: {
-          autoRefreshToken: true,
-          persistSession: true,
-          detectSessionInUrl: true,
-          storageKey: 'openinv-auth'   /* namespaced so it cannot clash */
-        }
-      })
-    : null;
-
-  /* ----------------------------------------------------------------
-     UI HELPERS
-     ---------------------------------------------------------------- */
   var authDlg=document.getElementById('auth-dlg');
   var authTitle=document.getElementById('auth-dlg-t');
   var authSub=document.getElementById('auth-dlg-sub');
@@ -850,7 +891,6 @@
   var menuBtn=document.getElementById('menu');
 
   function showMsg(text,type){
-    /* XSS-safe: use textContent, never innerHTML */
     authMsg.textContent=text;
     authMsg.className='auth-msg show '+(type||'info');
   }
@@ -879,12 +919,13 @@
     }
     if(!configured){
       showMsg('Supabase is not configured yet. Add your SUPABASE_URL and SUPABASE_ANON_KEY in index.html to enable live accounts.','info');
-    }else if(!sb){
-      showMsg('Could not load the Supabase client script. Check your connection and try again.','err');
+    }else if(!sb && !sbLoading){
+      showMsg('Could not load the sign-in service. Check your connection and try again.','err');
     }
   }
 
   function openAuth(mode){
+    loadSb();
     setMode(mode||'signin');
     if(mobileMenu.classList.contains('open')){
       mobileMenu.classList.remove('open');
@@ -895,6 +936,9 @@
 
   [].forEach.call(document.querySelectorAll('[data-open-auth]'),function(el){
     el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
+    /* start fetching the sign-in library as soon as someone reaches for the button */
+    el.addEventListener('pointerenter',loadSb,{once:true,passive:true});
+    el.addEventListener('touchstart',loadSb,{once:true,passive:true});
   });
   document.getElementById('auth-close').addEventListener('click',function(){ authDlg.close(); });
   authDlg.addEventListener('click',function(e){ if(e.target===authDlg) authDlg.close(); });
@@ -906,48 +950,25 @@
   document.getElementById('back-to-signin').addEventListener('click',function(){ setMode('signin'); });
   document.getElementById('signup-cookie-link').addEventListener('click',function(){ authDlg.close(); });
 
-  /* XSS-safe user pill render â€” email set via textContent only */
   function renderUser(user){
+    document.documentElement.classList.toggle('authed',!!(user && user.email));
     if(user && user.email){
       navSignin.style.display='none';
       navSignup.style.display='none';
-      /* textContent is XSS-safe */
       navUserEmail.textContent=user.email;
       navUserEmail.title=user.email;
       navUser.classList.add('show');
-      /* Rebuild mobile auth using DOM API â€” no innerHTML with user data */
-      mobileAuth.textContent='';
-      var emailSpan=document.createElement('span');
-      emailSpan.className='user-email';
-      emailSpan.style.cssText='font-size:13.5px;color:var(--muted)';
-      emailSpan.textContent=user.email;
-      var soBtn=document.createElement('button');
-      soBtn.className='btn btn-ghost btn-sm';
-      soBtn.type='button';
-      soBtn.textContent='Sign out';
-      soBtn.addEventListener('click',handleSignOut);
-      mobileAuth.appendChild(emailSpan);
-      mobileAuth.appendChild(soBtn);
+      mobileAuth.innerHTML='<span class="user-email" style="font-size:13.5px;color:var(--muted)">'+user.email.replace(/[<>&"]/g,'')+'</span><button class="btn btn-ghost btn-sm" type="button" id="mobile-signout">Sign out</button>';
+      document.getElementById('mobile-signout').addEventListener('click',handleSignOut);
     }else{
       navSignin.style.display='';
       navSignup.style.display='';
       navUserEmail.textContent='';
       navUser.classList.remove('show');
-      mobileAuth.textContent='';
-      var siBtn=document.createElement('button');
-      siBtn.className='btn btn-ghost btn-sm';
-      siBtn.type='button';
-      siBtn.style.flex='1';
-      siBtn.textContent='Sign in';
-      siBtn.addEventListener('click',function(){ openAuth('signin'); });
-      var suBtn=document.createElement('button');
-      suBtn.className='btn btn-primary btn-sm';
-      suBtn.type='button';
-      suBtn.style.flex='1';
-      suBtn.textContent='Create account';
-      suBtn.addEventListener('click',function(){ openAuth('signup'); });
-      mobileAuth.appendChild(siBtn);
-      mobileAuth.appendChild(suBtn);
+      mobileAuth.innerHTML='<button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button><button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>';
+      [].forEach.call(mobileAuth.querySelectorAll('[data-open-auth]'),function(el){
+        el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
+      });
     }
   }
 
@@ -963,28 +984,17 @@
   }
   navSignout.addEventListener('click',handleSignOut);
 
-  /* ----------------------------------------------------------------
-     SIGN IN â€” with rate limiting (5 attempts / 15 min)
-     ---------------------------------------------------------------- */
   panelSignin.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!sb){ setMode('signin'); return; }
-
-    if(!rateLimit('signin',5,15*60*1000)){
-      showMsg('Too many sign-in attempts. Wait 15 minutes and try again.','err'); return;
-    }
-
+    if(!sb){ notReady(); return; }
     var email=document.getElementById('signin-email').value.trim();
     var password=document.getElementById('signin-password').value;
-
-    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
-    if(!password){ showMsg('Enter your password.','err'); return; }
-
+    if(!email || !password){ showMsg('Please enter both your email and password.','err'); return; }
     var btn=document.getElementById('signin-submit');
-    btn.disabled=true; btn.textContent='Signing inâ€¦';
+    btn.disabled=true; btn.textContent='Signing in...';
     sb.auth.signInWithPassword({email:email,password:password}).then(function(res){
       btn.disabled=false; btn.textContent='Sign in';
-      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
+      if(res.error){ showMsg(res.error.message,'err'); return; }
       renderUser(res.data.user);
       authDlg.close();
     }).catch(function(){
@@ -993,31 +1003,20 @@
     });
   });
 
-  /* ----------------------------------------------------------------
-     SIGN UP â€” with rate limiting (3 registrations / 60 min)
-     ---------------------------------------------------------------- */
   panelSignup.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!sb){ setMode('signup'); return; }
-
-    if(!rateLimit('signup',3,60*60*1000)){
-      showMsg('Too many sign-up attempts. Wait and try again.','err'); return;
-    }
-
+    if(!sb){ notReady(); return; }
     var email=document.getElementById('signup-email').value.trim();
     var password=document.getElementById('signup-password').value;
     var confirm=document.getElementById('signup-confirm').value;
     var agreed=document.getElementById('signup-terms').checked;
-
-    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
-    if(password.length<8){ showMsg('Password must be at least 8 characters.','err'); return; }
-    /* Reject passwords that are only the email address */
-    if(password.toLowerCase()===email.toLowerCase()){ showMsg('Password cannot be your email address.','err'); return; }
+    if(!email){ showMsg('Please enter a valid email address.','err'); return; }
+    if(password.length<8){ showMsg('Password must be at least 8 characters long.','err'); return; }
     if(password!==confirm){ showMsg('Passwords do not match.','err'); return; }
     if(!agreed){ showMsg('You must accept the Terms & Conditions to create an account.','err'); return; }
 
     var btn=document.getElementById('signup-submit');
-    btn.disabled=true; btn.textContent='Creating accountâ€¦';
+    btn.disabled=true; btn.textContent='Creating account...';
     sb.auth.signUp({
       email:email,
       password:password,
@@ -1031,7 +1030,7 @@
       }
     }).then(function(res){
       btn.disabled=false; btn.textContent='Create account';
-      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
+      if(res.error){ showMsg(res.error.message,'err'); return; }
       if(res.data && res.data.session && res.data.user){
         renderUser(res.data.user);
         authDlg.close();
@@ -1044,28 +1043,18 @@
     });
   });
 
-  /* ----------------------------------------------------------------
-     PASSWORD RESET â€” with rate limiting (3 / 60 min)
-     ---------------------------------------------------------------- */
   panelReset.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!sb){ setMode('reset'); return; }
-
-    if(!rateLimit('reset',3,60*60*1000)){
-      showMsg('Too many reset requests. Wait and try again.','err'); return;
-    }
-
+    if(!sb){ notReady(); return; }
     var email=document.getElementById('reset-email').value.trim();
-    if(!validEmail(email)){ showMsg('Enter a valid email address.','err'); return; }
-
+    if(!email){ showMsg('Please enter your email address.','err'); return; }
     var btn=document.getElementById('reset-submit');
-    btn.disabled=true; btn.textContent='Sendingâ€¦';
+    btn.disabled=true; btn.textContent='Sending...';
     sb.auth.resetPasswordForEmail(email,{
       redirectTo:window.location.origin+window.location.pathname
     }).then(function(res){
       btn.disabled=false; btn.textContent='Send password reset link';
-      if(res.error){ showMsg(safeErr(res.error.message),'err'); return; }
-      /* Always show the same message: prevents user enumeration */
+      if(res.error){ showMsg(res.error.message,'err'); return; }
       showMsg('If an account exists for that email, a reset link has been sent.','ok');
     }).catch(function(){
       btn.disabled=false; btn.textContent='Send password reset link';
@@ -1073,16 +1062,24 @@
     });
   });
 
-  /* ----------------------------------------------------------------
-     SESSION RESTORE & AUTH STATE LISTENER
-     ---------------------------------------------------------------- */
-  if(sb){
+  function initSession(){
+    if(!sb) return;
     sb.auth.getSession().then(function(res){
       if(res.data && res.data.session) renderUser(res.data.session.user);
+      else renderUser(null);
     });
     sb.auth.onAuthStateChange(function(_event,session){
       renderUser(session ? session.user : null);
     });
+  }
+
+  /* load the library early only for people who are probably signed in, or returning from an email link */
+  function hasSession(){
+    try{ if(!configured) return false; return !!localStorage.getItem('sb-'+SUPABASE_URL.split('//')[1].split('.')[0]+'-auth-token'); }catch(e){ return false; }
+  }
+  var fromEmailLink=/access_token|refresh_token|type=recovery|type=signup|[?&]code=/.test(location.hash+location.search);
+  if(configured && (hasSession() || fromEmailLink)){
+    if(window.requestIdleCallback) requestIdleCallback(loadSb,{timeout:1500}); else setTimeout(loadSb,300);
   }
 })();
 </script>
@@ -1092,6 +1089,8 @@
   var container = document.getElementById('flux-bg');
   var canvas = document.getElementById('flux-canvas');
   if (!container || !canvas) return;
+  /* very weak or data-saving devices keep the static gradient instead of a live shader */
+  if (window.__perf && window.__perf.low) { container.style.display = 'none'; return; }
 
   var gl = canvas.getContext('webgl2', {
     alpha: true,
@@ -1229,6 +1228,10 @@
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   var isPhone = isCoarse || window.innerWidth <= 760;
+  var perfLite = !!(window.__perf && window.__perf.lite);
+  /* q = render resolution scale; it drops automatically if frames take too long, then animation stops */
+  var q = isPhone ? 0.55 : 1;
+  var sampleSum = 0, sampleCount = 0, stopped = false;
 
   var pointer = { x: 0, y: 0, inside: false };
   var magnet = { x: 0, y: 0, active: 0 };
@@ -1280,13 +1283,28 @@
 
   function frame(now) {
     raf = 0;
-    if (!visible || document.hidden) return;
-    var minFrameMs = isPhone ? 33 : 0;
+    if (!visible || document.hidden || stopped) return;
+    /* nothing to see behind an open dialog: pause until it closes */
+    if (document.querySelector('dialog[open]')) { last = 0; lastRender = 0; return; }
+    var minFrameMs = isPhone ? (perfLite ? 45 : 33) : 0;
     if (minFrameMs && lastRender && (now - lastRender) < minFrameMs) {
       raf = requestAnimationFrame(frame);
       return;
     }
+    var interval = lastRender ? now - lastRender : 0;
     lastRender = now;
+    if (interval && !reduce && reveal >= 1) {
+      sampleSum += interval; sampleCount++;
+      if (sampleCount >= 24) {
+        var avg = sampleSum / sampleCount;
+        sampleSum = 0; sampleCount = 0;
+        var budget = (minFrameMs || 16.7) * 1.6;
+        if (avg > budget) {
+          if (q > 0.36) { q = Math.max(0.35, q * 0.7); applySize(); }
+          else { stopped = true; }
+        }
+      }
+    }
 
     var dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
     last = now;
@@ -1307,7 +1325,7 @@
     if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
 
     render();
-    if (motion > 0 || magnet.active !== target || reveal < 1 || swirl.age < 6) {
+    if (!stopped && (motion > 0 || magnet.active !== target || reveal < 1 || swirl.age < 6)) {
       raf = requestAnimationFrame(frame);
     } else {
       last = 0;
@@ -1315,17 +1333,21 @@
   }
 
   function wake() {
-    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && visible && !document.hidden && !stopped) raf = requestAnimationFrame(frame);
+  }
+
+  function applySize() {
+    var width = Math.max(1, container.clientWidth);
+    var height = Math.max(1, container.clientHeight);
+    var dprCap = isPhone ? 1 : 1.5;
+    var ratio = Math.min(window.devicePixelRatio || 1, dprCap) * q;
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
   }
 
   function resize() {
     isPhone = isCoarse || window.innerWidth <= 760;
-    var width = Math.max(1, container.clientWidth);
-    var height = Math.max(1, container.clientHeight);
-    var dprCap = isPhone ? 1 : 1.5;
-    var ratio = Math.min(window.devicePixelRatio || 1, dprCap);
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
+    applySize();
     render();
     wake();
   }
@@ -1375,7 +1397,45 @@
     lastRender = 0;
     wake();
   });
+  /* dialogs don't bubble 'close'; capture it so the background resumes when one closes */
+  document.addEventListener('close', function() { last = 0; lastRender = 0; wake(); }, true);
   resize();
+})();
+</script>
+<script>
+(function(){
+  /* gentle account prompt: once per visit at most, never while signed in, never on top of the cookie banner or a dialog */
+  var KEY='openinv-prompt', CK='openinv-consent', WAIT=14*24*3600*1000;
+  var el=document.getElementById('acct-prompt'); if(!el) return;
+  var t0=Date.now(), shown=false, ticking=false, timer=0;
+  function get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+  function remember(){ try{ localStorage.setItem(KEY,JSON.stringify({v:1,t:Date.now()})); }catch(e){} }
+  function dismissed(){ var v=get(KEY); return !!(v && v.t && Date.now()-v.t<WAIT); }
+  function consentDone(){ var c=get(CK); return !!(c && c.t); }
+  function blocked(){
+    return document.documentElement.classList.contains('authed') || dismissed() || !consentDone() ||
+      !!document.querySelector('dialog[open]') || document.getElementById('cc').classList.contains('show');
+  }
+  function stop(){ clearInterval(timer); window.removeEventListener('scroll',onScroll); }
+  function hide(){ el.classList.remove('show'); }
+  function check(){
+    if(shown) return;
+    if(dismissed()){ stop(); return; }
+    if(blocked()) return;
+    var h=document.documentElement.scrollHeight-innerHeight;
+    var scrolled=h>0 ? window.scrollY/h : 0;
+    var waited=Date.now()-t0;
+    if((scrolled>.35 && waited>6000) || waited>25000){ shown=true; stop(); el.classList.add('show'); }
+  }
+  function onScroll(){ if(ticking) return; ticking=true; requestAnimationFrame(function(){ ticking=false; check(); }); }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  timer=setInterval(check,4000);
+  document.addEventListener('openinv:consent',function(){ setTimeout(check,1500); });
+  function close(){ hide(); remember(); }
+  document.getElementById('ap-x').addEventListener('click',close);
+  document.getElementById('ap-later').addEventListener('click',close);
+  document.getElementById('ap-go').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && el.classList.contains('show')) close(); });
 })();
 </script>
 </body>
