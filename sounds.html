@@ -6,7 +6,7 @@
 <title>Sound Effects — OpenInv</title>
 <meta name="description" content="Search, preview and save sound effects from Wikimedia Commons. Free for logged-in OpenInv users.">
 <meta name="theme-color" content="#07070a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://*.freesound.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org https://*.freesound.org blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f2f2f4'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3.5' fill='%2307070a'/%3E%3C/svg%3E">
@@ -88,6 +88,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
 .filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer}
 .source-badge{font-size:11px;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
+.badge-fs{background:rgba(185,171,255,.15);color:var(--lav)}
 .badge-jm{background:rgba(54,214,126,.12);color:var(--green)}
 .result-count{font-size:13.5px;color:var(--faint);margin-left:auto}
 
@@ -232,6 +233,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <label class="sr" for="source-select">Source</label>
           <select id="source-select">
             <option value="all">Source: All</option>
+            <option value="freesound">Freesound</option>
             <option value="wikimedia">Wikimedia Commons</option>
           </select>
           <span class="result-count" id="result-count"></span>
@@ -479,8 +481,8 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  fetchWikimedia(q).then(function(results){
-    allResults=results;
+  Promise.all([fetchFreesoundProxy(q), fetchWikimedia(q)]).then(function(arrs){
+    allResults=arrs[0].concat(arrs[1]);
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
@@ -518,6 +520,32 @@ function renderResults(){
   }
 
   list.forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
+}
+
+/* ================================================================
+   API: FREESOUND (via Netlify Function proxy)
+   ================================================================ */
+function fetchFreesoundProxy(q){
+  return fetch('/.netlify/functions/freesound?q='+encodeURIComponent(q)).then(function(r){
+    if(!r.ok) return [];
+    return r.json().then(function(d){
+      return (d.results||[]).map(function(s){
+        return {
+          source:'freesound',
+          id:'fs_'+s.id,
+          raw_id:String(s.id),
+          name:s.name||'Untitled',
+          artist:s.username||'',
+          duration:Math.round(s.duration||0),
+          tags:(s.tags||[]).slice(0,5),
+          preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
+          licence:s.license||'',
+          licence_url:s.license||'',
+          page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
+        };
+      }).filter(function(s){ return s.preview_url; });
+    });
+  }).catch(function(){ return []; });
 }
 
 /* ================================================================
@@ -578,8 +606,8 @@ function buildCard(r, isSaved){
   titleEl.className='card-title';
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
-  badge.className='source-badge badge-jm';
-  badge.textContent='Wikimedia';
+  badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-jm');
+  badge.textContent=r.source==='freesound'?'Freesound':'Wikimedia';
   top.appendChild(titleEl);
   top.appendChild(badge);
 
