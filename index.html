@@ -37,6 +37,7 @@
     color-scheme:dark;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{scroll-behavior:smooth;scroll-padding-top:90px}
   html.lenis,html.lenis body{scroll-behavior:auto}
   body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -1031,7 +1032,15 @@
       }
     }).then(function(res){
       btn.disabled=false; btn.textContent='Create account';
-      if(res.error){ showMsg(res.error.message,'err'); return; }
+      if(res.error){
+        var msg=res.error.message||'';
+        if(msg.toLowerCase().indexOf('already registered')!==-1||msg.toLowerCase().indexOf('already exists')!==-1||msg.toLowerCase().indexOf('email address is already')!==-1){
+          showMsg('An account with this email already exists. Sign in instead.','err');
+        } else {
+          showMsg(msg||'Could not create account.','err');
+        }
+        return;
+      }
       if(res.data && res.data.session && res.data.user){
         renderUser(res.data.user);
         authDlg.close();
