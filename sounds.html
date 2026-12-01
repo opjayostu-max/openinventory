@@ -185,12 +185,12 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
       <nav class="links" aria-label="Main">
         <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
         <a href="sounds.html" class="active">Sound Effects</a>
-        <a href="index.html#features">Features</a>
         <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm mobile-home" href="index.html">Home</a>
+        <a class="btn btn-ghost btn-sm mobile-home" href="dashboard.html">Dashboard</a>
         <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
@@ -401,6 +401,7 @@ function renderNav(user){
   }
 }
 
+var _didInitUrl=false;
 function showApp(user){
   currentUser=user;
   renderNav(user);
@@ -408,6 +409,12 @@ function showApp(user){
     authWall.hidden=true;
     app.hidden=false;
     loadSaved();
+    if(!_didInitUrl){
+      _didInitUrl=true;
+      var qp=new URLSearchParams(location.search).get('q');
+      if(qp && isCleanText(qp)){ qInput.value=qp; doSearch(qp); }
+      else if(location.hash==='#saved'){ switchTab('saved'); }
+    }
   } else {
     authWall.hidden=false;
     app.hidden=true;
