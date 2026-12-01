@@ -469,12 +469,52 @@ function switchTab(t){
 }
 
 /* ================================================================
+   SAFETY FILTER (blocks 18+, sexualization, cuss words)
+   ================================================================ */
+var BLOCKED_RE=/\b(nsfw|xxx|porn|porno|pornography|hentai|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
+function normSafety(s){
+  return String(s||'').toLowerCase()
+    .replace(/18\s*\+/g,' nsfw ')
+    .replace(/[@]/g,'a').replace(/[$]/g,'s').replace(/[0]/g,'o')
+    .replace(/[1!]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5]/g,'s');
+}
+function isCleanText(s){
+  var raw=String(s||'');
+  if(/18\s*\+/i.test(raw)) return false;
+  if(BLOCKED_RE.test(raw)) return false;
+  if(BLOCKED_RE.test(normSafety(raw))) return false;
+  return true;
+}
+function isCleanSound(item){
+  if(!item) return false;
+  if(!isCleanText(item.name)) return false;
+  if(!isCleanText(item.artist)) return false;
+  if(Array.isArray(item.tags)){
+    for(var i=0;i<item.tags.length;i++){ if(!isCleanText(item.tags[i])) return false; }
+  }
+  return true;
+}
+
+/* ================================================================
    SEARCH
    ================================================================ */
 searchForm.addEventListener('submit',function(e){
   e.preventDefault();
   var q=qInput.value.trim();
   if(!q) return;
+  if(!isCleanText(q)){
+    showMsg('Search blocked — 18+, sexual, and cuss words are not allowed.','err');
+    resultsGrid.innerHTML='';
+    filterBar.hidden=true;
+    resultCount.textContent='';
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Keep searches clean — 18+, sexual, and cuss words are blocked on OpenInv.';
+    resultsState.appendChild(box);
+    resultsState.style.display='flex';
+    return;
+  }
   if(!rateLimit('search',20,60*1000)){ showMsg('Too many searches. Wait a moment.','err'); return; }
   doSearch(q);
 });
@@ -502,7 +542,7 @@ function doSearch(q){
     fetchFreesoundProxy(q),
     fetchOpenverse(q).catch(function(){ return []; })
   ]).then(function(arrs){
-    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])));
+    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])).filter(isCleanSound));
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
