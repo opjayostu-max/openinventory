@@ -83,7 +83,7 @@ The sign-in and sign-up UI is wired to Supabase Auth. Until you add your keys, t
 - [ ] Mod link index with source attribution
 - [ ] Meme and audio search
 - [ ] Copyright check for video and audio clips
-- [ ] Accuracy and sourcing pass across all results
+
 
 ## Contributing
 
