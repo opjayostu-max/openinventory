@@ -217,7 +217,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div style="text-align:center;margin-bottom:36px">
         <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
         <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
-        <p style="color:var(--muted);font-size:17px;margin:0">Free Creative Commons &amp; Public Domain audio. Preview, pick, save.</p>
+        <p style="color:var(--muted);font-size:17px;margin:0">Powered by Freesound. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
@@ -540,12 +540,12 @@ function renderResults(){
 }
 
 /* ================================================================
-   API: FREESOUND (via Netlify Function proxy)
+   API: FREESOUND (via Vercel /api/freesound proxy)
    ================================================================ */
 function fetchFreesoundProxy(q){
-  return fetch('/.netlify/functions/freesound?q='+encodeURIComponent(q)).then(function(r){
-    if(!r.ok) return [];
-    return r.json().then(function(d){
+  return fetch('/api/freesound?q='+encodeURIComponent(q)).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if(!r.ok) throw new Error(d.error||('Freesound '+r.status));
       return (d.results||[]).map(function(s){
         return {
           source:'freesound',
