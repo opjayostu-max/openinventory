@@ -330,7 +330,7 @@ function rateLimit(k,n,ms){
 var sb=null;
 if(SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY'&&window.supabase){
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
-    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storageKey:'openinv-auth'}
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}   /* default storage key, same as index.html, so login is shared */
   });
 }
 

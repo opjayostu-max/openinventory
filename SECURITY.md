@@ -31,5 +31,5 @@ We aim to acknowledge reports within **48 hours** and release a fix within **7 d
 - **Error sanitisation** — Supabase error messages are mapped to safe, non-revealing strings before display
 - **CSP meta tag** — restricts scripts to `self` and `cdn.jsdelivr.net`, blocks framing
 - **Supabase RLS** — Row-Level Security must be enabled on every table so users can only access their own data
-- **Session management** — Supabase auto-refreshes tokens; sessions are namespaced under `openinv-auth` in localStorage
+- **Session management** — Supabase auto-refreshes tokens; the session is kept in localStorage under Supabase's default `sb-<project>-auth-token` key, shared by index.html and sounds.html
 - **Password hashing** — handled by Supabase (bcrypt); we never see or store raw passwords
