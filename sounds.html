@@ -498,7 +498,10 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  Promise.all([fetchFreesoundProxy(q), fetchOpenverse(q)]).then(function(arrs){
+  Promise.all([
+    fetchFreesoundProxy(q),
+    fetchOpenverse(q).catch(function(){ return []; })
+  ]).then(function(arrs){
     allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])));
     if(allResults.length===0){
       resultsState.innerHTML='';
@@ -593,7 +596,7 @@ function ovMap(x){
   };
 }
 function ovGet(extra){
-  return fetch('https://api.openverse.org/v1/audio/?page_size=30&mature=false&'+extra,{headers:{'Accept':'application/json'}})
+  return fetch('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}})
     .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
     .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); });
 }
