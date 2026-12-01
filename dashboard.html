@@ -274,7 +274,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   var SUPABASE_URL = 'https://lyytexyeumzibgzywzhh.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
   var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storageKey:'openinv-auth'}
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
   }) : null;
 
   var navSignin = document.getElementById('nav-signin');
