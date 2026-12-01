@@ -855,7 +855,7 @@ function saveSound(r,key,saveBtn){
   if(!sb||!currentUser) return;
   if(!rateLimit('save',30,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
   saveBtn.disabled=true;
-  sb.from('saved_sounds').insert({
+  sb.from('saved_sounds').upsert({
     user_id:currentUser.id,
     source:r.source,
     sound_id:r.raw_id,
@@ -865,9 +865,9 @@ function saveSound(r,key,saveBtn){
     licence:r.licence||'',
     duration:r.duration||0,
     tags:r.tags||[]
-  }).select().then(function(res){
+  },{onConflict:'user_id,source,sound_id'}).select().then(function(res){
     saveBtn.disabled=false;
-    if(res.error){ showMsg('Could not save. '+safeErr(res.error.message),'err'); return; }
+    if(res.error){ showMsg('Could not save: '+(res.error.message||'Try again.'),'err'); return; }
     savedIds[key]=res.data[0].id;
     saveBtn.className='save-btn saved';
     saveBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved';
