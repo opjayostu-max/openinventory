@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects — OpenInv</title>
-<meta name="description" content="Search, preview and save sound effects from Wikimedia Commons. Free for logged-in OpenInv users.">
+<meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
 <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://*.freesound.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org https://*.freesound.org blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
@@ -251,7 +251,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <select id="source-select">
             <option value="all">Source: All</option>
             <option value="freesound">Freesound</option>
-            <option value="wikimedia">Wikimedia Commons</option>
+            <option value="openverse">Other free libraries</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -498,8 +498,8 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  Promise.all([fetchFreesoundProxy(q), fetchWikimedia(q)]).then(function(arrs){
-    allResults=arrs[0].concat(arrs[1]);
+  Promise.all([fetchFreesoundProxy(q), fetchOpenverse(q)]).then(function(arrs){
+    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])));
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
@@ -566,45 +566,73 @@ function fetchFreesoundProxy(q){
 }
 
 /* ================================================================
-   API: WIKIMEDIA COMMONS (FREE, NO KEY, CORS)
+   API: OPENVERSE (free, no key, CORS) - Freesound and other CC libraries
    ================================================================ */
-function stripHtml(s){ return String(s||'').replace(/<[^>]*>/g,'').trim(); }
-function fetchWikimedia(q){
-  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
-    +'&gsrsearch='+encodeURIComponent(q+' filetype:audio')
-    +'&gsrnamespace=6&gsrlimit=24&prop=imageinfo'
-    +'&iiprop=url|size|mime|extmetadata&format=json&origin=*';
-  return fetch(url).then(function(r){
-    if(!r.ok) throw new Error('Wikimedia '+r.status);
-    return r.json();
-  }).then(function(d){
-    var pages=(d.query&&d.query.pages)||{};
-    return Object.keys(pages).map(function(pid){
-      var p=pages[pid];
-      var ii=(p.imageinfo&&p.imageinfo[0])||{};
-      var mime=ii.mime||'';
-      if(!ii.url||mime.indexOf('midi')!==-1||/\.mid$/i.test(ii.url)) return null;
-      var meta=ii.extmetadata||{};
-      var cleanName=(p.title||'Sound').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
-      var ext=(p.title||'').split('.').pop().toUpperCase();
-      var lic=(meta.LicenseShortName&&stripHtml(meta.LicenseShortName.value))||'CC / PD';
-      var licUrl=(meta.LicenseUrl&&meta.LicenseUrl.value)||'https://commons.wikimedia.org/';
-      var artist=(meta.Artist&&stripHtml(meta.Artist.value))||'';
-      return {
-        source:'wikimedia',
-        id:'wm_'+pid,
-        raw_id:String(pid),
-        name:cleanName,
-        artist:artist.slice(0,60),
-        duration:0,
-        tags:[ext||'AUDIO', lic].filter(Boolean),
-        preview_url:ii.url,
-        licence:lic,
-        licence_url:licUrl,
-        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_'))
-      };
-    }).filter(Boolean);
+function ovLicence(x){
+  var l=String(x.license||'').toLowerCase(), v=x.license_version||'';
+  if(l==='cc0') return 'CC0';
+  if(l==='pdm') return 'Public domain';
+  return l ? 'CC '+l.toUpperCase()+(v?' '+v:'') : 'See source';
+}
+function ovMap(x){
+  if(!x||!x.url||String(x.url).indexOf('https://')!==0) return null;
+  var fs=x.source==='freesound';
+  return {
+    source: fs?'freesound':'openverse',
+    badge: fs?'Freesound':String(x.source||'Open library'),
+    id:(fs?'fs_':'ov_')+(fs?(x.foreign_identifier||x.id):x.id),
+    raw_id:String(fs?(x.foreign_identifier||x.id):x.id),
+    name:String(x.title||'Untitled').slice(0,120),
+    artist:String(x.creator||'').slice(0,60),
+    duration:Math.round((x.duration||0)/1000),
+    tags:(x.tags||[]).map(function(t){ return t&&t.name; }).filter(Boolean).slice(0,5),
+    preview_url:x.url,
+    licence:ovLicence(x),
+    licence_url:x.license_url||'',
+    page_url:(x.foreign_landing_url&&String(x.foreign_landing_url).indexOf('https://')===0)?x.foreign_landing_url:''
+  };
+}
+function ovGet(extra){
+  return fetch('https://api.openverse.org/v1/audio/?page_size=30&mature=false&'+extra,{headers:{'Accept':'application/json'}})
+    .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
+    .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); });
+}
+function fetchOpenverse(q){
+  var e=encodeURIComponent(q);
+  /* A: Freesound, the best sound effect library. B: other libraries tagged sound effect (no music, no nature recordings, no Wikimedia). */
+  var jobs=[
+    ovGet('q='+e+'&source=freesound'),
+    ovGet('q='+e+'&category=sound_effect&excluded_source=freesound,wikimedia_audio,inaturalist,jamendo')
+  ].map(function(p){ return p.then(function(v){ return {v:v}; },function(err){ return {err:err}; }); });
+  return Promise.all(jobs).then(function(res){
+    if(res[0].err && res[1].err) throw res[0].err;
+    return (res[0].v||[]).concat(res[1].v||[]);
   });
+}
+
+/* ================================================================
+   ACCURACY: drop duplicates, then rank by how well the title and tags match the search
+   ================================================================ */
+function dedupe(list){
+  var seen={}; return list.filter(function(x){ var k=x.source+':'+x.raw_id; if(seen[k]) return false; seen[k]=1; return true; });
+}
+function rankResults(q,list){
+  var words=String(q).toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length>1; });
+  if(!words.length) return list;
+  var phrase=words.join(' ');
+  var scored=list.map(function(x,i){
+    var name=x.name.toLowerCase(), tags=(x.tags||[]).join(' ').toLowerCase(), sc=0;
+    words.forEach(function(w){ if(name.indexOf(w)!==-1) sc+=3; if(tags.indexOf(w)!==-1) sc+=1.5; });
+    if(words.length>1 && name.indexOf(phrase)!==-1) sc+=2;
+    var hit=sc>0;
+    if(x.duration>60) sc-=1;
+    if(x.source==='freesound') sc+=0.5;
+    return {x:x,sc:sc,i:i,hit:hit};
+  });
+  var hits=scored.filter(function(o){ return o.hit; });
+  var use=hits.length ? hits : scored;
+  use.sort(function(a,b){ return (b.sc-a.sc)||(a.i-b.i); });
+  return use.map(function(o){ return o.x; });
 }
 
 /* ================================================================
@@ -624,7 +652,7 @@ function buildCard(r, isSaved){
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
   badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-jm');
-  badge.textContent=r.source==='freesound'?'Freesound':'Wikimedia';
+  badge.textContent=r.source==='freesound'?'Freesound':(r.badge||'Open library');
   top.appendChild(titleEl);
   top.appendChild(badge);
 
@@ -843,6 +871,7 @@ function loadSaved(){
       savedIds[key]=row.id;
       var r={
         source:row.source,
+        badge:row.source==='wikimedia'?'Wikimedia':'',
         id:key,
         raw_id:row.sound_id,
         name:row.name,
