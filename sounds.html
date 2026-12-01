@@ -140,14 +140,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .dl-btn:hover{border-color:rgba(185,171,255,.45);color:var(--lav)}
 .card-btn-row{display:flex;align-items:center;gap:6px}
 .card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-
-/* saved reels */
-.reel-form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:24px;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:center}
-.reel-form input{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:14px;width:100%}
-.reel-form input:focus{outline:none;border-color:var(--lav)}
-.reel-url{font-size:12.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.reel-note{font-size:13.5px;color:var(--muted);line-height:1.45}
-@media(max-width:760px){.reel-form{grid-template-columns:1fr}}
 .licence-link{font-size:11.5px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
 .licence-link:hover{color:var(--muted)}
 
@@ -247,7 +239,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-search" aria-selected="true">Search Results</button>
         <button class="tab" role="tab" id="tab-saved" aria-selected="false">My Saved Sounds <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
-        <button class="tab" role="tab" id="tab-reels" aria-selected="false">Saved Reels <span id="reels-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
       </div>
 
       <!-- SEARCH RESULTS PANEL -->
@@ -278,24 +269,9 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div id="panel-saved" hidden>
         <div id="saved-state" class="state-box">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <p>No saved sounds yet. Search and hit Save on any result.</p>
+          <p>No saved sounds yet. Search and hit Save — synced across all devices with your account.</p>
         </div>
         <div class="sounds-grid" id="saved-grid"></div>
-      </div>
-
-      <!-- SAVED REELS PANEL -->
-      <div id="panel-reels" hidden>
-        <form id="reel-form" class="reel-form" autocomplete="off">
-          <input id="reel-url" type="url" placeholder="Paste Reel / Short / TikTok link (https://…)" required>
-          <input id="reel-title" type="text" placeholder="Title (optional)" maxlength="100">
-          <input id="reel-note" type="text" placeholder="Note (optional)" maxlength="160">
-          <button class="btn btn-primary btn-sm" id="reel-submit" type="submit">Save Reel</button>
-        </form>
-        <div id="reels-state" class="state-box">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
-          <p>No saved reels yet. Paste any Reel link above to sync across your devices.</p>
-        </div>
-        <div class="sounds-grid" id="reels-grid"></div>
       </div>
 
     </div><!-- /app -->
@@ -391,21 +367,11 @@ var sourceSelect=document.getElementById('source-select');
 var msgBar=document.getElementById('msg-bar');
 var tabSearch=document.getElementById('tab-search');
 var tabSaved=document.getElementById('tab-saved');
-var tabReels=document.getElementById('tab-reels');
 var panelSearch=document.getElementById('panel-search');
 var panelSaved=document.getElementById('panel-saved');
-var panelReels=document.getElementById('panel-reels');
 var savedState=document.getElementById('saved-state');
 var savedGrid=document.getElementById('saved-grid');
 var savedBadge=document.getElementById('saved-count-badge');
-var reelForm=document.getElementById('reel-form');
-var reelUrlInput=document.getElementById('reel-url');
-var reelTitleInput=document.getElementById('reel-title');
-var reelNoteInput=document.getElementById('reel-note');
-var reelSubmitBtn=document.getElementById('reel-submit');
-var reelsState=document.getElementById('reels-state');
-var reelsGrid=document.getElementById('reels-grid');
-var reelsBadge=document.getElementById('reels-count-badge');
 var signinDlg=document.getElementById('signin-dlg');
 var dEmail=document.getElementById('d-email');
 var dPass=document.getElementById('d-pass');
@@ -435,7 +401,6 @@ function showApp(user){
     authWall.hidden=true;
     app.hidden=false;
     loadSaved();
-    loadReels();
   } else {
     authWall.hidden=false;
     app.hidden=true;
@@ -497,16 +462,14 @@ if(sb){
    ================================================================ */
 tabSearch.addEventListener('click',function(){ switchTab('search'); });
 tabSaved.addEventListener('click',function(){ switchTab('saved'); });
-tabReels.addEventListener('click',function(){ switchTab('reels'); });
 function switchTab(t){
   activeTab=t;
   tabSearch.setAttribute('aria-selected',t==='search'?'true':'false');
   tabSaved.setAttribute('aria-selected',t==='saved'?'true':'false');
-  tabReels.setAttribute('aria-selected',t==='reels'?'true':'false');
   panelSearch.hidden=t!=='search';
   panelSaved.hidden=t!=='saved';
-  panelReels.hidden=t!=='reels';
   stopAudio();
+  if(t==='saved') loadSaved();
 }
 
 /* ================================================================
@@ -983,149 +946,6 @@ function loadSaved(){
     updateSavedBadge();
   });
 }
-
-/* ================================================================
-   SAVED REELS (SYNCED ACROSS DEVICES VIA SUPABASE)
-   ================================================================ */
-function detectPlatform(u){
-  var l=String(u||'').toLowerCase();
-  if(l.indexOf('instagram.com')!==-1) return 'Instagram';
-  if(l.indexOf('youtube.com')!==-1||l.indexOf('youtu.be')!==-1) return 'YouTube';
-  if(l.indexOf('tiktok.com')!==-1) return 'TikTok';
-  return 'Reel';
-}
-function isSafeHttpUrl(u){
-  try{
-    var p=new URL(u);
-    return p.protocol==='https:'||p.protocol==='http:';
-  }catch(_e){ return false; }
-}
-function updateReelsBadge(){
-  reelsBadge.textContent=reelsGrid.children.length;
-}
-function buildReelCard(row){
-  var card=document.createElement('div');
-  card.className='sound-card';
-
-  var top=document.createElement('div');
-  top.className='card-top';
-  var titleEl=document.createElement('div');
-  titleEl.className='card-title';
-  titleEl.textContent=row.title||row.url;
-  var badge=document.createElement('span');
-  badge.className='source-badge badge-fs';
-  badge.textContent=row.platform||detectPlatform(row.url);
-  top.appendChild(titleEl);
-  top.appendChild(badge);
-
-  var urlEl=document.createElement('div');
-  urlEl.className='reel-url';
-  urlEl.textContent=row.url;
-
-  card.appendChild(top);
-  card.appendChild(urlEl);
-
-  if(row.note){
-    var noteEl=document.createElement('div');
-    noteEl.className='reel-note';
-    noteEl.textContent=row.note;
-    card.appendChild(noteEl);
-  }
-
-  var actions=document.createElement('div');
-  actions.className='card-actions';
-
-  var openBtn=document.createElement('a');
-  openBtn.className='dl-btn';
-  openBtn.href=isSafeHttpUrl(row.url)?row.url:'#';
-  openBtn.target='_blank';
-  openBtn.rel='noopener noreferrer';
-  openBtn.textContent='Open Reel';
-
-  var btnRow=document.createElement('div');
-  btnRow.className='card-btn-row';
-
-  var copyBtn=document.createElement('button');
-  copyBtn.className='dl-btn';
-  copyBtn.type='button';
-  copyBtn.textContent='Copy';
-  copyBtn.addEventListener('click',function(){
-    if(navigator.clipboard){
-      navigator.clipboard.writeText(row.url).then(function(){
-        showMsg('Reel link copied.','ok');
-      }).catch(function(){});
-    }
-  });
-
-  var delBtn=document.createElement('button');
-  delBtn.className='save-btn saved';
-  delBtn.type='button';
-  delBtn.textContent='Remove';
-  delBtn.addEventListener('click',function(){
-    if(!sb||!currentUser) return;
-    delBtn.disabled=true;
-    sb.from('saved_reels').delete().eq('id',row.id).then(function(res){
-      delBtn.disabled=false;
-      if(res.error){ showMsg('Could not remove reel.','err'); return; }
-      card.remove();
-      if(reelsGrid.children.length===0) reelsState.style.display='flex';
-      updateReelsBadge();
-      showMsg('Reel removed.','ok');
-    });
-  });
-
-  btnRow.appendChild(copyBtn);
-  btnRow.appendChild(delBtn);
-  actions.appendChild(openBtn);
-  actions.appendChild(btnRow);
-  card.appendChild(actions);
-  return card;
-}
-
-function loadReels(){
-  if(!sb||!currentUser) return;
-  sb.from('saved_reels').select('*').eq('user_id',currentUser.id).order('saved_at',{ascending:false}).then(function(res){
-    if(res.error) return;
-    reelsGrid.innerHTML='';
-    var rows=(res.data||[]).filter(function(r){ return isCleanText(r.title)&&isCleanText(r.note)&&isCleanText(r.url); });
-    rows.forEach(function(row){ reelsGrid.appendChild(buildReelCard(row)); });
-    reelsState.style.display=rows.length===0?'flex':'none';
-    updateReelsBadge();
-  });
-}
-
-reelForm.addEventListener('submit',function(e){
-  e.preventDefault();
-  if(!sb||!currentUser) return;
-  var url=reelUrlInput.value.trim();
-  var title=reelTitleInput.value.trim();
-  var note=reelNoteInput.value.trim();
-  if(!isSafeHttpUrl(url)){ showMsg('Enter a valid https:// Reel link.','err'); return; }
-  if(!isCleanText(url)||!isCleanText(title)||!isCleanText(note)){
-    showMsg('Blocked — keep titles, notes, and links clean.','err');
-    return;
-  }
-  if(!rateLimit('reel-save',20,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
-  reelSubmitBtn.disabled=true; reelSubmitBtn.textContent='Saving…';
-  sb.from('saved_reels').insert({
-    user_id:currentUser.id,
-    url:url,
-    title:title,
-    note:note,
-    platform:detectPlatform(url)
-  }).select().then(function(res){
-    reelSubmitBtn.disabled=false; reelSubmitBtn.textContent='Save Reel';
-    if(res.error){
-      showMsg('Could not save reel. Make sure saved_reels table exists in Supabase.','err');
-      return;
-    }
-    reelUrlInput.value=''; reelTitleInput.value=''; reelNoteInput.value='';
-    reelsGrid.insertBefore(buildReelCard(res.data[0]), reelsGrid.firstChild);
-    reelsState.style.display='none';
-    updateReelsBadge();
-    showMsg('Reel saved — synced to your account across devices.','ok');
-  });
-});
 
 /* ================================================================
    HELPERS
