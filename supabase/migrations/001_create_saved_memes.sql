@@ -38,9 +38,20 @@ create policy "Users can insert own saved memes"
   to authenticated
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update own saved memes" on public.saved_memes;
+create policy "Users can update own saved memes"
+  on public.saved_memes
+  for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 drop policy if exists "Users can delete own saved memes" on public.saved_memes;
 create policy "Users can delete own saved memes"
   on public.saved_memes
   for delete
   to authenticated
   using (auth.uid() = user_id);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.saved_memes to authenticated;

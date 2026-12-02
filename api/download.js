@@ -27,14 +27,17 @@ module.exports = async function handler(req, res) {
   const rawUrl = String((req.query && req.query.url) || '').trim();
   const safeUrl = isSafePublicHttps(rawUrl);
   if (!safeUrl) {
-    return res.status(400).json({ error: 'Invalid audio URL' });
+    return res.status(400).json({ error: 'Invalid media URL' });
   }
 
-  const rawName = String((req.query && req.query.name) || 'sound-effect')
+  const reqExt = String((req.query && req.query.ext) || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ext = ['mp3', 'mp4', 'webm', 'ogg', 'gif', 'png', 'jpg', 'jpeg', 'webp'].includes(reqExt) ? reqExt : 'mp3';
+  const rawName = String((req.query && req.query.name) || 'openinv-media')
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'sound-effect';
-  const filename = rawName.toLowerCase().endsWith('.mp3') ? rawName : rawName + '.mp3';
+    .slice(0, 60) || 'openinv-media';
+  const filename = rawName.toLowerCase().endsWith('.' + ext) ? rawName : rawName + '.' + ext;
+  const isRaw = String((req.query && req.query.raw) || '') === '1';
 
   try {
     const upstream = await fetch(safeUrl.toString());
@@ -42,18 +45,23 @@ module.exports = async function handler(req, res) {
       return res.status(upstream.status).json({ error: 'Upstream error ' + upstream.status });
     }
     const ct = (upstream.headers.get('content-type') || '').toLowerCase();
-    if (
-      ct &&
-      !ct.startsWith('audio/') &&
-      ct.indexOf('ogg') === -1 &&
-      ct.indexOf('octet-stream') === -1
-    ) {
-      return res.status(400).json({ error: 'URL is not audio' });
+    const allowed =
+      !ct ||
+      ct.startsWith('audio/') ||
+      ct.startsWith('video/') ||
+      ct.startsWith('image/') ||
+      ct.indexOf('ogg') !== -1 ||
+      ct.indexOf('octet-stream') !== -1;
+
+    if (!allowed) {
+      return res.status(400).json({ error: 'URL is not supported media' });
     }
 
     const buf = Buffer.from(await upstream.arrayBuffer());
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
+    res.setHeader('Content-Type', ct || (ext === 'mp4' ? 'video/mp4' : 'audio/mpeg'));
+    if (!isRaw) {
+      res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
+    }
     res.setHeader('Cache-Control', 'public, max-age=3600');
     return res.status(200).send(buf);
   } catch {

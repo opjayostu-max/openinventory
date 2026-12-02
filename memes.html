@@ -1140,10 +1140,10 @@ function runDiscovery(cat,query){
     var combined=[];
 
     if(currentQuery){
-      var tplMatches=imgflip.filter(function(i){ return matchesQuery(i,currentQuery); }).concat(memegen);
+      var tplMatches=imgflip.filter(function(i){ return matchesQuery(i,currentQuery); }).concat(memegen.filter(function(i){ return matchesQuery(i,currentQuery); }));
       var commMatches=community.filter(function(i){ return matchesQuery(i,currentQuery); });
-      if(commMatches.length===0 && subs[0]!=='memes') commMatches=community;
-      combined=wikiVid.concat(wiki, tplMatches, commMatches);
+      var wikiMatches=wikiVid.concat(wiki).filter(function(i){ return matchesQuery(i,currentQuery); });
+      combined=wikiMatches.concat(tplMatches, commMatches);
     }else if(cat==='trending'){
       combined=wikiVid.concat(community, imgflip.slice(0,24), memegen.slice(0,16));
     }else if(cat==='popular'){
@@ -1161,8 +1161,31 @@ function runDiscovery(cat,query){
       combined=wikiVid.concat(community, catTpls);
     }
 
-    allResults=dedupeItems(combined).filter(isCleanMeme);
-    giphyResults=dedupeItems(gp.items||[]).filter(isCleanMeme);
+function rankMemes(q,list){
+  var words=String(q||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length>1; });
+  if(!words.length) return list;
+  var phrase=words.join(' ');
+  var scored=list.map(function(x,i){
+    var t=String(x.title||'').toLowerCase();
+    var tg=(x.tags||[]).join(' ').toLowerCase();
+    var au=String(x.author||'').toLowerCase();
+    var sc=0;
+    if(words.length>1 && t.indexOf(phrase)!==-1) sc+=8;
+    words.forEach(function(w){
+      if(t.indexOf(w)!==-1) sc+=3;
+      if(tg.indexOf(w)!==-1) sc+=1.5;
+      if(au.indexOf(w)!==-1) sc+=1;
+    });
+    return {x:x,sc:sc,i:i};
+  });
+  var hits=scored.filter(function(o){ return o.sc>0; });
+  var use=hits.length ? hits : scored;
+  use.sort(function(a,b){ return (b.sc-a.sc)||(a.i-b.i); });
+  return use.map(function(o){ return o.x; });
+}
+
+    allResults=rankMemes(currentQuery, dedupeItems(combined).filter(isCleanMeme));
+    giphyResults=rankMemes(currentQuery, dedupeItems(gp.items||[]).filter(isCleanMeme));
     giphyMissingKey=!!gp.missingKey;
 
     if(giphyMissingKey){
@@ -1379,6 +1402,68 @@ function sourceClass(src){
   return 's-memeapi';
 }
 
+function downloadMp4(item,btn){
+  var safeName=String(item.title||'openinv-meme').replace(/[^a-z0-9._-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,60)||'openinv-meme';
+  var directVid=sanitizeHttpUrl(item.mp4_url || item.video_url);
+  if(directVid){
+    var a=document.createElement('a');
+    a.href='/api/download?url='+encodeURIComponent(directVid)+'&name='+encodeURIComponent(safeName)+'&ext=mp4';
+    a.download=safeName+'.mp4';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showMsg('MP4 download started.','ok');
+    return;
+  }
+  var imgUrl=sanitizeHttpUrl(item.image_url || item.preview_url);
+  if(!imgUrl) return;
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+    showMsg('Browser does not support MP4 export — downloading original file.','info');
+    downloadImage(item);
+    return;
+  }
+  if(btn){ btn.disabled=true; btn.textContent='Converting…'; }
+  var proxyUrl='/api/download?url='+encodeURIComponent(imgUrl)+'&raw=1';
+  var img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=function(){
+    var w=Math.min(1080, Math.max(480, img.naturalWidth||720));
+    var h=Math.round(w*((img.naturalHeight||w)/(img.naturalWidth||w)));
+    if(w%2) w++; if(h%2) h++;
+    var cv=document.createElement('canvas');
+    cv.width=w; cv.height=h;
+    var cx=cv.getContext('2d');
+    cx.drawImage(img,0,0,w,h);
+    var mime=MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+    var ext=mime==='video/mp4' ? 'mp4' : 'webm';
+    var stream=cv.captureStream(30);
+    var rec=new MediaRecorder(stream,{mimeType:mime});
+    var chunks=[];
+    rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+    rec.onstop=function(){
+      if(btn){ btn.disabled=false; btn.textContent='MP4'; }
+      var blob=new Blob(chunks,{type:mime});
+      var obj=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=obj;
+      a.download=safeName+'.'+ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(obj); },2500);
+      showMsg('Video meme ('+ext.toUpperCase()+') downloaded.','ok');
+    };
+    rec.start();
+    var tick=setInterval(function(){ cx.drawImage(img,0,0,w,h); },100);
+    setTimeout(function(){ clearInterval(tick); rec.stop(); },2500);
+  };
+  img.onerror=function(){
+    if(btn){ btn.disabled=false; btn.textContent='MP4'; }
+    downloadImage(item);
+  };
+  img.src=proxyUrl;
+}
+
 function downloadImage(item){
   var url=sanitizeHttpUrl(item.video_url || item.mp4_url || item.image_url);
   if(!url) return;
@@ -1453,6 +1538,12 @@ function openPreview(item){
   dlBtn.textContent='Download';
   dlBtn.addEventListener('click',function(){ downloadImage(item); });
 
+  var mp4Btn=document.createElement('button');
+  mp4Btn.type='button';
+  mp4Btn.className='btn btn-ghost btn-sm';
+  mp4Btn.textContent='MP4';
+  mp4Btn.addEventListener('click',function(){ downloadMp4(item,mp4Btn); });
+
   var copyUrlBtn=document.createElement('button');
   copyUrlBtn.type='button';
   copyUrlBtn.className='btn btn-ghost btn-sm';
@@ -1480,6 +1571,7 @@ function openPreview(item){
 
   pvActions.appendChild(studioBtn);
   pvActions.appendChild(dlBtn);
+  pvActions.appendChild(mp4Btn);
   pvActions.appendChild(copyUrlBtn);
   pvActions.appendChild(copyLinkBtn);
   pvActions.appendChild(shareBtn);
@@ -1577,6 +1669,12 @@ function buildCard(item,isSavedPanel){
   dlBtn.textContent='Download';
   dlBtn.addEventListener('click',function(){ downloadImage(item); });
 
+  var mp4Btn=document.createElement('button');
+  mp4Btn.type='button';
+  mp4Btn.className='act-btn';
+  mp4Btn.textContent='MP4';
+  mp4Btn.addEventListener('click',function(){ downloadMp4(item,mp4Btn); });
+
   var copyBtn=document.createElement('button');
   copyBtn.type='button';
   copyBtn.className='act-btn';
@@ -1599,6 +1697,7 @@ function buildCard(item,isSavedPanel){
   if(!item.video_url) actions.appendChild(studioBtn);
   actions.appendChild(saveBtn);
   actions.appendChild(dlBtn);
+  actions.appendChild(mp4Btn);
   actions.appendChild(copyBtn);
   actions.appendChild(shareBtn);
   actions.appendChild(srcLink);
@@ -1639,7 +1738,7 @@ function saveMeme(item,key,btn){
   if(!sb || !currentUser) return;
   if(!rateLimit('save',30,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
   btn.disabled=true;
-  sb.from('saved_memes').insert({
+  sb.from('saved_memes').upsert({
     user_id:currentUser.id,
     source:item.source,
     meme_id:item.raw_id,
@@ -1649,14 +1748,14 @@ function saveMeme(item,key,btn){
     page_url:item.page_url || '',
     category:activeCat || '',
     tags:item.tags || []
-  }).select().then(function(res){
+  },{onConflict:'user_id,source,meme_id'}).select().then(function(res){
     btn.disabled=false;
     if(res.error){
       if(isMissingTableError(res.error)){
         showNotice(savedNotice,'Database migration required: apply supabase/migrations/001_create_saved_memes.sql in Supabase before saving memes.',true);
         showMsg('Saved memes table not created yet — see setup note in My Saved Memes.','err');
       }else{
-        showMsg('Could not save meme. '+safeErr(res.error.message),'err');
+        showMsg('Could not save meme: '+(res.error.message||'Try again.'),'err');
       }
       return;
     }
