@@ -51,6 +51,21 @@ python3 -m http.server 8000
 
 Any static file server works, and you can also open `index.html` directly in a browser.
 
+### Meme Engine (`memes.html`) & Database Migration
+
+`memes.html` is gated behind the existing Supabase authentication session and provides:
+- **Discovery** across real public providers (`api.imgflip.com/get_memes`, `api.memegen.link/templates/` MIT, and SFW feeds from `meme-api.com`), plus optional **GIPHY** discovery proxied through `api/memes.js`.
+- **Browser Meme Studio** (client-side `<canvas>` editor for local image uploads and CORS-enabled templates; uploaded images stay in the browser and are never sent to third-party servers).
+- **Saved Memes** persisted per user in `public.saved_memes` with Row Level Security.
+
+#### Required setup for optional GIPHY & Saved Memes
+
+1. **Optional GIPHY integration (Vercel):** In Vercel **Project Settings → Environment Variables**, add `GIPHY_API_KEY` (server-side only; used by `api/memes.js`, which also verifies the caller's Supabase Bearer token). Without `GIPHY_API_KEY`, `api/memes.js` returns `503` and `memes.html` displays a configuration notice while continuing to serve Imgflip, Memegen, and Meme API results.
+2. **Database migration (required for My Saved Memes):** Apply `supabase/migrations/001_create_saved_memes.sql` before users save favourites:
+   - Open your Supabase project → **SQL Editor**, paste the contents of `supabase/migrations/001_create_saved_memes.sql`, and run it; **or**
+   - Run `supabase db push` with the Supabase CLI linked to your project.
+3. **Auth Redirect URLs:** In Supabase **Authentication → URL Configuration**, ensure your Vercel or local URL (for example `https://openinventory-delta.vercel.app/`) is listed.
+
 ### Supabase Auth setup (required for live accounts)
 
 The sign-in and sign-up UI is wired to Supabase Auth. Until you add your keys, the forms show an informational notice and no network calls are made.

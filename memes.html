@@ -1,0 +1,1932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meme Engine — OpenInv</title>
+<meta name="description" content="Discover trending memes, templates, and gaming memes, create custom memes in your browser, and save favourites. For signed-in OpenInv users.">
+<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.imgflip.com https://api.memegen.link https://*.giphy.com https://i.redd.it https://preview.redd.it https://i.imgur.com https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com; base-uri 'self'; form-action 'self';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+(function(){
+  var d=document.documentElement,n=navigator,m=window.matchMedia;
+  var coarse=!!(m&&m('(pointer:coarse)').matches), small=!!(m&&m('(max-width:760px)').matches);
+  var c=n.connection||{};
+  var low=(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||c.saveData===true||/(^|-)2g$/.test(c.effectiveType||'');
+  var lite=coarse||small||low||(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4);
+  window.__perf={lite:!!lite,low:!!low};
+  if(lite) d.classList.add('lite');
+  if(low) d.classList.add('low');
+})();
+</script>
+<link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
+<link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
+<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
+:root{
+  --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
+  --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
+  --green:#36d67e;--lav:#b9abff;--r:22px;--r-sm:14px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f2f2f4;--bg2:#e8e8ec;--card:#ffffff;--line:rgba(0,0,0,.1);
+    --text:#07070a;--muted:rgba(7,7,10,.6);--faint:rgba(7,7,10,.38);
+    --green:#2aa85e;--lav:#6b5cff;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img,svg{max-width:100%}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--lav);outline-offset:3px;border-radius:8px}
+
+/* ambient glow */
+.glow{position:absolute;inset:0 0 auto 0;height:600px;pointer-events:none;overflow:hidden;z-index:0}
+.glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.4}
+.glow::before{width:460px;height:460px;left:-80px;top:-100px;background:radial-gradient(circle,#3a2f7a,transparent 70%)}
+.glow::after{width:420px;height:420px;right:-80px;top:40px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.3}
+html.low .glow{display:none}
+html.lite .nav-in{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,23,.94)}
+html.lite .meme-card:hover{transform:none}
+
+/* nav */
+header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
+.brand-mark{display:block;width:28px;height:28px}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+@media (prefers-color-scheme: dark){.brand-mark .light-logo{display:none}}
+@media (prefers-color-scheme: light){.brand-mark .dark-logo{display:none}}
+.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
+.links a{text-decoration:none;transition:color .2s}
+.links a:hover,.links a.active{color:var(--text)}
+.nav-cta{display:flex;align-items:center;gap:8px}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);border-radius:12px;width:40px;height:40px;cursor:pointer;place-items:center}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+.btn-primary{background:#f2f2f4;color:#0b0b0d}
+.btn-primary:hover{background:var(--green)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04)}
+.btn-sm{padding:9px 16px;font-size:14px;border-radius:12px}
+.btn-xs{padding:6px 11px;font-size:12.5px;border-radius:10px}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* user pill */
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px}
+.user-pill.show{display:inline-flex}
+.user-email{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* auth wall */
+.auth-wall{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:16px;padding:40px 20px}
+.auth-wall .ico-big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(54,214,126,.12);color:var(--green);border:1px solid rgba(54,214,126,.22);margin-bottom:8px}
+.auth-wall h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;font-weight:550;margin:0}
+.auth-wall p{color:var(--muted);max-width:420px;margin:0}
+.auth-wall .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* search & categories */
+.search-bar{position:relative;max-width:720px;margin:0 auto 20px}
+.search-bar input{width:100%;padding:16px 56px 16px 20px;border-radius:var(--r);border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:16px;transition:border-color .2s}
+.search-bar input:focus{outline:none;border-color:var(--lav)}
+.search-bar input::placeholder{color:var(--faint)}
+.search-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--green);color:#04170d;border:0;border-radius:12px;width:40px;height:40px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.search-btn:hover{background:#2bbd6c}
+.search-btn svg{width:18px;height:18px}
+
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:880px;margin:0 auto 26px}
+.cat-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:99px;cursor:pointer;transition:all .18s}
+.cat-btn:hover{border-color:rgba(255,255,255,.24);color:var(--text)}
+.cat-btn.active{background:rgba(54,214,126,.14);border-color:rgba(54,214,126,.45);color:var(--green)}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;width:fit-content;margin:0 auto 28px}
+.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:9px 18px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:var(--text)}
+
+/* notices & filter bar */
+.notice{display:none;padding:12px 16px;border-radius:14px;font-size:13.5px;border:1px solid rgba(185,171,255,.28);background:rgba(185,171,255,.08);color:#ddd5ff;margin-bottom:18px}
+.notice.show{display:block}
+.notice.warn{border-color:rgba(255,190,92,.35);background:rgba(255,190,92,.08);color:#ffe0ad}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;align-items:center}
+.filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer}
+.result-count{font-size:13.5px;color:var(--faint);margin-left:auto}
+.giphy-attr{display:none;align-items:center;gap:8px;font-size:12px;color:var(--faint);padding:4px 10px;border:1px solid var(--line);border-radius:99px}
+.giphy-attr.show{display:inline-flex}
+
+/* meme cards */
+.memes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.meme-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
+.meme-card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
+.meme-media{position:relative;aspect-ratio:4/3;background:#09090d;overflow:hidden;cursor:pointer;border:0;padding:0;width:100%;display:block}
+.meme-media img{width:100%;height:100%;object-fit:contain;display:block;background:#09090d}
+.meme-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-title{font-size:14.5px;font-weight:550;letter-spacing:-.01em;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.source-badge{flex:none;font-size:11px;font-weight:600;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:rgba(185,171,255,.14);color:var(--lav)}
+.source-badge.s-imgflip{background:rgba(54,214,126,.12);color:var(--green)}
+.source-badge.s-memegen{background:rgba(185,171,255,.15);color:var(--lav)}
+.source-badge.s-memeapi{background:rgba(255,168,92,.14);color:#ffbe85}
+.source-badge.s-giphy{background:rgba(92,214,255,.14);color:#8fe4ff}
+.card-meta{font-size:12px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 12px}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.act-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:500;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .18s}
+.act-btn:hover{border-color:rgba(255,255,255,.28);color:var(--text)}
+.act-btn.saved{background:rgba(54,214,126,.12);border-color:rgba(54,214,126,.35);color:var(--green)}
+.act-btn.primary{background:rgba(185,171,255,.12);border-color:rgba(185,171,255,.32);color:var(--lav)}
+.load-more-wrap{display:flex;justify-content:center;margin-top:28px}
+
+/* studio */
+.studio-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.studio-stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.canvas-box{position:relative;width:100%;min-height:320px;background:#09090d;border:1px dashed rgba(255,255,255,.16);border-radius:14px;display:grid;place-items:center;overflow:hidden}
+#meme-canvas{max-width:100%;max-height:540px;display:block;touch-action:none;cursor:grab}
+#meme-canvas:active{cursor:grabbing}
+.stage-hint{font-size:12.5px;color:var(--faint);text-align:center}
+.studio-controls{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
+.ctrl-group{display:flex;flex-direction:column;gap:6px}
+.ctrl-group label{font-size:12.5px;color:var(--muted);font-weight:500}
+.ctrl-input,.ctrl-select{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:14px}
+.ctrl-input:focus,.ctrl-select:focus{outline:none;border-color:var(--lav)}
+.ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctrl-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.layer-list{display:flex;flex-wrap:wrap;gap:6px}
+.layer-pill{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.layer-pill.active{border-color:var(--green);background:rgba(54,214,126,.14);color:var(--green)}
+.privacy-note{font-size:12px;color:var(--faint);border-top:1px solid var(--line);padding-top:10px;margin:0}
+
+/* states & msg */
+.state-box{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;gap:12px;text-align:center;color:var(--muted)}
+.state-box p{font-size:15px;max-width:400px;margin:0}
+.spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--lav);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:rgba(255,95,95,.08);border:1px solid rgba(255,95,95,.24);border-radius:14px;padding:14px 18px;font-size:14px;color:#ffb3b3;max-width:520px}
+.msg-bar{display:none;padding:10px 16px;border-radius:12px;font-size:13.5px;border:1px solid transparent;margin-bottom:18px}
+.msg-bar.show{display:block}
+.msg-bar.ok{background:rgba(54,214,126,.1);border-color:rgba(54,214,126,.32);color:#9df2c2}
+.msg-bar.err{background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.32);color:#ffb3b3}
+.msg-bar.info{background:rgba(185,171,255,.1);border-color:rgba(185,171,255,.32);color:#ddd5ff}
+
+/* dialogs */
+dialog{border:1px solid rgba(255,255,255,.14);background:#111117;color:var(--text);border-radius:24px;padding:0;width:min(460px,100% - 32px);max-height:92vh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+#preview-dlg{width:min(760px,100% - 28px)}
+.preview-img-wrap{background:#09090d;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center;max-height:60vh;margin:14px 0}
+.preview-img-wrap img{max-width:100%;max-height:58vh;object-fit:contain;display:block}
+
+@media (max-width:920px){
+  .studio-layout{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .links{display:none}
+  .menu-btn{display:grid}
+  .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px;z-index:40}
+  .links.open a{padding:12px 14px;border-radius:12px}
+  .nav-cta .user-pill .user-email{display:none}
+  .memes-grid{grid-template-columns:1fr}
+  .filter-bar{flex-direction:column;align-items:flex-start}
+  .result-count{margin-left:0}
+  .ctrl-row,.ctrl-row-3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span><span>OpenInv</span></a>
+      <nav class="links" id="links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="sounds.html">Sound Effects</a>
+        <a href="memes.html" class="active">Meme Engine</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
+        <div class="user-pill" id="nav-user">
+          <span class="user-email" id="nav-user-email"></span>
+          <button class="btn btn-ghost btn-sm" id="nav-signout" type="button">Sign out</button>
+        </div>
+        <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" style="padding:48px 0 80px;position:relative;z-index:1">
+
+    <!-- AUTH WALL -->
+    <div id="auth-wall" class="auth-wall" hidden>
+      <div class="ico-big">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>
+      </div>
+      <h2>OpenInv Meme Engine</h2>
+      <p>Sign in with your OpenInv account to search memes, remix templates in the browser studio, and save favourites.</p>
+      <div class="cta">
+        <button class="btn btn-primary" id="wall-signin" type="button">Sign in</button>
+        <a class="btn btn-ghost" href="index.html">Back to home</a>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" hidden>
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:8px">Meme Engine</div>
+        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Discover, remix, and save memes.</h1>
+        <p style="color:var(--muted);font-size:16.5px;margin:0">Templates from Imgflip and Memegen, SFW community feeds, plus a private browser meme studio.</p>
+      </div>
+
+      <div id="msg-bar" class="msg-bar" role="status" aria-live="polite"></div>
+
+      <div class="tabs" role="tablist" aria-label="Meme Engine views">
+        <button class="tab" role="tab" id="tab-discover" aria-selected="true" type="button">Search &amp; Discover</button>
+        <button class="tab" role="tab" id="tab-studio" aria-selected="false" type="button">Meme Studio</button>
+        <button class="tab" role="tab" id="tab-saved" aria-selected="false" type="button">My Saved Memes <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
+      </div>
+
+      <!-- DISCOVER PANEL -->
+      <section id="panel-discover">
+        <form id="search-form" autocomplete="off">
+          <div class="search-bar">
+            <label class="sr" for="q">Search memes</label>
+            <input id="q" type="search" maxlength="80" placeholder="Search templates or memes: drake, minecraft, cat, gta…" autocomplete="off" spellcheck="false">
+            <button class="search-btn" type="submit" aria-label="Search memes">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="cats" id="category-bar" role="group" aria-label="Meme categories">
+          <button class="cat-btn active" type="button" data-cat="trending">Trending</button>
+          <button class="cat-btn" type="button" data-cat="popular">Popular</button>
+          <button class="cat-btn" type="button" data-cat="gaming">Gaming</button>
+          <button class="cat-btn" type="button" data-cat="gta6">GTA 6</button>
+          <button class="cat-btn" type="button" data-cat="gtav">GTA V</button>
+          <button class="cat-btn" type="button" data-cat="rdr2">RDR2</button>
+          <button class="cat-btn" type="button" data-cat="minecraft">Minecraft</button>
+          <button class="cat-btn" type="button" data-cat="anime">Anime</button>
+          <button class="cat-btn" type="button" data-cat="reaction">Reaction memes</button>
+          <button class="cat-btn" type="button" data-cat="funny">Funny</button>
+          <button class="cat-btn" type="button" data-cat="random">Random</button>
+          <button class="cat-btn" type="button" data-cat="custom">Custom search</button>
+        </div>
+
+        <div id="provider-notice" class="notice" role="status"></div>
+
+        <div class="filter-bar" id="filter-bar" hidden>
+          <label class="sr" for="source-select">Filter by source</label>
+          <select id="source-select">
+            <option value="all">Source: All</option>
+            <option value="imgflip">Imgflip Templates</option>
+            <option value="memegen">Memegen Templates</option>
+            <option value="wikimedia">Wikimedia Commons</option>
+            <option value="meme-api">Community (Meme API)</option>
+            <option value="giphy">GIPHY</option>
+          </select>
+          <label class="sr" for="sort-select">Sort results</label>
+          <select id="sort-select">
+            <option value="featured">Sort: Featured</option>
+            <option value="title_asc">Title: A–Z</option>
+          </select>
+          <span id="giphy-attr" class="giphy-attr">Powered by GIPHY</span>
+          <span class="result-count" id="result-count"></span>
+        </div>
+
+        <div id="results-state" class="state-box">
+          <div class="spinner"></div>
+          <p>Loading trending memes…</p>
+        </div>
+
+        <div class="memes-grid" id="results-grid"></div>
+
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <button class="btn btn-ghost btn-sm" id="load-more-btn" type="button">Load more</button>
+        </div>
+
+        <!-- SEPARATE GIPHY SECTION (per GIPHY API terms: never mix with other providers) -->
+        <div id="giphy-section" style="margin-top:34px" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+            <h2 style="margin:0;font-size:18px;letter-spacing:-.01em">GIPHY GIFs</h2>
+            <span class="giphy-attr show">Powered by GIPHY</span>
+          </div>
+          <div id="giphy-state" class="state-box" style="min-height:120px" hidden></div>
+          <div class="memes-grid" id="giphy-grid"></div>
+          <div class="load-more-wrap" id="giphy-load-more-wrap" hidden>
+            <button class="btn btn-ghost btn-sm" id="giphy-load-more-btn" type="button">Load more GIPHY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDIO PANEL -->
+      <section id="panel-studio" hidden>
+        <div class="studio-layout">
+          <div class="studio-stage">
+            <div class="canvas-box">
+              <canvas id="meme-canvas" width="720" height="540" aria-label="Meme editor canvas"></canvas>
+            </div>
+            <div class="stage-hint" id="studio-hint">Upload an image from your device or click Remix on any Imgflip/Memegen template. Drag text directly on the canvas (mouse or touch).</div>
+          </div>
+
+          <div class="studio-controls">
+            <div class="ctrl-group">
+              <label for="studio-file">1. Upload image (PNG, JPEG, WebP, GIF · max 10 MB)</label>
+              <input class="ctrl-input" id="studio-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-group">
+                <label for="studio-top">Top text</label>
+                <input class="ctrl-input" id="studio-top" type="text" maxlength="120" placeholder="TOP TEXT">
+              </div>
+              <div class="ctrl-group">
+                <label for="studio-bottom">Bottom text</label>
+                <input class="ctrl-input" id="studio-bottom" type="text" maxlength="120" placeholder="BOTTOM TEXT">
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <label>Text layers (click to edit, drag on canvas)</label>
+                <button class="btn btn-ghost btn-xs" id="add-layer-btn" type="button">+ Add text layer</button>
+              </div>
+              <div class="layer-list" id="layer-list"></div>
+            </div>
+
+            <div class="ctrl-group">
+              <label for="layer-text">Selected layer text</label>
+              <input class="ctrl-input" id="layer-text" type="text" maxlength="140" placeholder="Edit selected layer text">
+            </div>
+
+            <div class="ctrl-row-3">
+              <div class="ctrl-group">
+                <label for="layer-font">Font</label>
+                <select class="ctrl-select" id="layer-font">
+                  <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+                  <option value="Inter, system-ui, sans-serif">Inter</option>
+                  <option value="'Arial Black', Gadget, sans-serif">Arial Black</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="'Courier New', monospace">Monospace</option>
+                </select>
+              </div>
+              <div class="ctrl-group">
+                <label for="layer-size">Size (<span id="layer-size-val">44</span>px)</label>
+                <input class="ctrl-input" id="layer-size" type="range" min="16" max="96" value="44" style="padding:8px 0">
+              </div>
+              <div class="ctrl-group">
+                <label for="layer-align">Align</label>
+                <select class="ctrl-select" id="layer-align">
+                  <option value="center">Center</option>
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ctrl-row-3">
+              <div class="ctrl-group">
+                <label for="layer-color">Fill color</label>
+                <input class="ctrl-input" id="layer-color" type="color" value="#ffffff" style="height:40px;padding:4px">
+              </div>
+              <div class="ctrl-group">
+                <label for="layer-stroke">Outline color</label>
+                <input class="ctrl-input" id="layer-stroke" type="color" value="#000000" style="height:40px;padding:4px">
+              </div>
+              <div class="ctrl-group" style="justify-content:flex-end">
+                <button class="btn btn-ghost btn-sm" id="del-layer-btn" type="button">Remove layer</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-group">
+                <label for="export-fmt">Export format</label>
+                <select class="ctrl-select" id="export-fmt">
+                  <option value="image/png">PNG (.png)</option>
+                  <option value="image/jpeg">JPEG (.jpg)</option>
+                </select>
+              </div>
+              <div class="ctrl-group" style="justify-content:flex-end">
+                <button class="btn btn-primary" id="export-btn" type="button">Download meme</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" id="reset-studio-btn" type="button">Reset editor</button>
+            </div>
+
+            <p class="privacy-note">Your uploaded images are processed locally in your browser and are never uploaded to third-party servers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAVED MEMES PANEL -->
+      <section id="panel-saved" hidden>
+        <div id="saved-notice" class="notice warn"></div>
+        <div id="saved-state" class="state-box">
+          <p>No saved memes yet. Click Save on any discovered meme.</p>
+        </div>
+        <div class="memes-grid" id="saved-grid"></div>
+      </section>
+
+    </div><!-- /app -->
+  </div>
+</main>
+
+<!-- SIGN-IN DIALOG -->
+<dialog id="signin-dlg" aria-labelledby="sdlg-t">
+  <div style="padding:26px">
+    <h2 id="sdlg-t" style="margin:0 0 8px;font-size:20px;letter-spacing:-.02em">Sign in to OpenInv</h2>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 20px">Sign in with your OpenInv account to use the Meme Engine.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:13.5px;color:var(--muted)" for="d-email">Email</label>
+        <input id="d-email" type="email" autocomplete="email" placeholder="you@example.com" class="ctrl-input">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:13.5px;color:var(--muted)" for="d-pass">Password</label>
+        <input id="d-pass" type="password" autocomplete="current-password" placeholder="Your password" class="ctrl-input">
+      </div>
+      <div id="d-msg" style="display:none;padding:10px 14px;border-radius:10px;font-size:13.5px;border:1px solid rgba(255,95,95,.3);background:rgba(255,95,95,.08);color:#ffb3b3"></div>
+      <button class="btn btn-primary" id="d-submit" type="button" style="width:100%;margin-top:4px">Sign in</button>
+      <button class="btn btn-ghost" id="d-close" type="button" style="width:100%">Cancel</button>
+    </div>
+    <p style="font-size:13px;color:var(--faint);margin:16px 0 0;text-align:center">No account? <a href="index.html" style="color:var(--lav)">Create one on the home page</a></p>
+  </div>
+</dialog>
+
+<!-- FULL-SIZE PREVIEW DIALOG -->
+<dialog id="preview-dlg" aria-labelledby="pv-title">
+  <div style="padding:22px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <h2 id="pv-title" style="margin:0 0 4px;font-size:19px"></h2>
+        <div id="pv-meta" style="font-size:13px;color:var(--faint)"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="pv-close" type="button">Close</button>
+    </div>
+    <div class="preview-img-wrap">
+      <img id="pv-img" src="" alt="">
+    </div>
+    <div id="pv-actions" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+</dialog>
+
+<script src="assets/js/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================================================================
+   MOBILE NAV (reused from index.html)
+   ================================================================ */
+var menuBtn=document.getElementById('menu'), navLinks=document.getElementById('links');
+if(menuBtn && navLinks){
+  menuBtn.addEventListener('click',function(){
+    var open=navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  navLinks.addEventListener('click',function(e){
+    if(e.target && e.target.tagName==='A'){
+      navLinks.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded','false');
+    }
+  });
+}
+
+/* ================================================================
+   SUPABASE CONFIG (shares default homepage session + openinv-auth fallback)
+   ================================================================ */
+var SUPABASE_URL      = 'https://lyytexyeumzibgzywzhh.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
+
+function safeErr(msg){
+  var map={
+    'Invalid login credentials':'Email or password incorrect.',
+    'Email not confirmed':'Confirm your email first.',
+    'Too many requests':'Too many attempts. Wait and retry.'
+  };
+  for(var k in map){
+    if(msg && msg.toLowerCase().indexOf(k.toLowerCase())!==-1) return map[k];
+  }
+  return 'An error occurred. Try again.';
+}
+
+function sanitizeHttpUrl(u){
+  if(!u || typeof u!=='string') return '';
+  try{
+    var parsed=new URL(u, window.location.href);
+    return (parsed.protocol==='https:' || parsed.protocol==='http:') ? parsed.href : '';
+  }catch(_e){
+    return '';
+  }
+}
+
+var _rl={};
+function rateLimit(k,n,ms){
+  var now=Date.now(),r=_rl[k]||{c:0,s:now};
+  if(now-r.s>ms) r={c:0,s:now};
+  r.c++; _rl[k]=r; return r.c<=n;
+}
+
+var sb=null;
+if(SUPABASE_URL.indexOf('https://')===0 && SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY' && window.supabase){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
+  });
+}
+
+/* ================================================================
+   STATE & REFS
+   ================================================================ */
+var currentUser=null;
+var currentToken='';
+var activeTab='discover';
+var activeCat='trending';
+var currentQuery='';
+var allResults=[];
+var visibleCount=18;
+var PAGE_SIZE=18;
+var savedIds={};      /* "source:meme_id" -> db row id */
+var templateCache={ imgflip:null, memegen:null };
+var memeApiCache={};
+var giphyOffset=0;
+var giphyResults=[];
+var giphyMissingKey=false;
+var wikiOffset=0;
+
+var CATEGORY_META={
+  trending:  { label:'Trending',       subreddits:['memes','dankmemes'], keywords:['trending','viral','popular'] },
+  popular:   { label:'Popular',        subreddits:['memes','wholesomememes'], keywords:['popular','classic'] },
+  gaming:    { label:'Gaming',         subreddits:['gaming','gamememes'], keywords:['game','gaming','gamer','xbox','playstation','pc'] },
+  gta6:      { label:'GTA 6',          subreddits:['GTA6','GTAV'], keywords:['gta 6','gta vi','grand theft','lucia','vice city'] },
+  gtav:      { label:'GTA V',          subreddits:['GTAV','gtaonline'], keywords:['gta','grand theft','cj','trevor'] },
+  rdr2:      { label:'RDR2',           subreddits:['reddeadredemption2','RedDeadMemes','RDR2'], keywords:['red dead','arthur','cowboy','rdr'] },
+  minecraft: { label:'Minecraft',      subreddits:['MinecraftMemes'], keywords:['minecraft','creeper','steve','block'] },
+  anime:     { label:'Anime',          subreddits:['animemes','goodanimemes','anime_irl'], keywords:['anime','manga','naruto','goku'] },
+  reaction:  { label:'Reaction memes', subreddits:['reactiongifs','MemeTemplatesOfficial'], keywords:['reaction','face','confused','shocked','laugh'] },
+  funny:     { label:'Funny',          subreddits:['funny','memes'], keywords:['funny','laugh','dog','cat'] },
+  random:    { label:'Random',         subreddits:['memes','gaming','funny'], keywords:[] },
+  custom:    { label:'Custom search',  subreddits:['memes','dankmemes'], keywords:[] }
+};
+
+var authWall=document.getElementById('auth-wall');
+var app=document.getElementById('app');
+var navSignin=document.getElementById('nav-signin');
+var navUser=document.getElementById('nav-user');
+var navUserEmail=document.getElementById('nav-user-email');
+var navSignout=document.getElementById('nav-signout');
+var msgBar=document.getElementById('msg-bar');
+var providerNotice=document.getElementById('provider-notice');
+var savedNotice=document.getElementById('saved-notice');
+
+var tabDiscover=document.getElementById('tab-discover');
+var tabStudio=document.getElementById('tab-studio');
+var tabSaved=document.getElementById('tab-saved');
+var panelDiscover=document.getElementById('panel-discover');
+var panelStudio=document.getElementById('panel-studio');
+var panelSaved=document.getElementById('panel-saved');
+
+var searchForm=document.getElementById('search-form');
+var qInput=document.getElementById('q');
+var catBar=document.getElementById('category-bar');
+var filterBar=document.getElementById('filter-bar');
+var sourceSelect=document.getElementById('source-select');
+var sortSelect=document.getElementById('sort-select');
+var giphyAttr=document.getElementById('giphy-attr');
+var resultCount=document.getElementById('result-count');
+var resultsState=document.getElementById('results-state');
+var resultsGrid=document.getElementById('results-grid');
+var loadMoreWrap=document.getElementById('load-more-wrap');
+var loadMoreBtn=document.getElementById('load-more-btn');
+var giphySection=document.getElementById('giphy-section');
+var giphyState=document.getElementById('giphy-state');
+var giphyGrid=document.getElementById('giphy-grid');
+var giphyLoadMoreWrap=document.getElementById('giphy-load-more-wrap');
+var giphyLoadMoreBtn=document.getElementById('giphy-load-more-btn');
+
+var savedState=document.getElementById('saved-state');
+var savedGrid=document.getElementById('saved-grid');
+var savedBadge=document.getElementById('saved-count-badge');
+
+var signinDlg=document.getElementById('signin-dlg');
+var dEmail=document.getElementById('d-email');
+var dPass=document.getElementById('d-pass');
+var dMsg=document.getElementById('d-msg');
+var dSubmit=document.getElementById('d-submit');
+var dClose=document.getElementById('d-close');
+
+var previewDlg=document.getElementById('preview-dlg');
+var pvTitle=document.getElementById('pv-title');
+var pvMeta=document.getElementById('pv-meta');
+var pvImg=document.getElementById('pv-img');
+var pvActions=document.getElementById('pv-actions');
+document.getElementById('pv-close').addEventListener('click',function(){ previewDlg.close(); });
+previewDlg.addEventListener('click',function(e){ if(e.target===previewDlg) previewDlg.close(); });
+
+function showMsg(text,type){
+  msgBar.textContent=text;
+  msgBar.className='msg-bar show '+(type||'info');
+  clearTimeout(showMsg._t);
+  showMsg._t=setTimeout(function(){ msgBar.className='msg-bar'; },4500);
+}
+
+function showNotice(el,text,isWarn){
+  if(!text){ el.textContent=''; el.className='notice'+(isWarn?' warn':''); return; }
+  el.textContent=text;
+  el.className='notice show'+(isWarn?' warn':'');
+}
+
+/* ================================================================
+   AUTH UI & SESSION HANDOFF
+   ================================================================ */
+function renderNav(user){
+  if(user && user.email){
+    navSignin.style.display='none';
+    navUserEmail.textContent=user.email;
+    navUserEmail.title=user.email;
+    navUser.classList.add('show');
+  }else{
+    navSignin.style.display='';
+    navUser.classList.remove('show');
+    navUserEmail.textContent='';
+  }
+}
+
+function showApp(session){
+  var user=session && session.user ? session.user : null;
+  currentUser=user;
+  currentToken=session && session.access_token ? session.access_token : '';
+  renderNav(user);
+  if(user){
+    authWall.hidden=true;
+    app.hidden=false;
+    loadSaved();
+    if(!allResults.length) runDiscovery('trending','');
+  }else{
+    authWall.hidden=false;
+    app.hidden=true;
+  }
+}
+
+function openSignin(){
+  dMsg.style.display='none';
+  if(signinDlg.showModal) signinDlg.showModal(); else signinDlg.setAttribute('open','');
+}
+navSignin.addEventListener('click',openSignin);
+document.getElementById('wall-signin').addEventListener('click',openSignin);
+dClose.addEventListener('click',function(){ signinDlg.close(); });
+signinDlg.addEventListener('click',function(e){ if(e.target===signinDlg) signinDlg.close(); });
+
+navSignout.addEventListener('click',function(){
+  if(!sb) return;
+  sb.auth.signOut().then(function(){
+    try{ localStorage.removeItem('openinv-auth'); }catch(_e){}
+    showApp(null);
+  });
+});
+
+function showDMsg(t){ dMsg.textContent=t; dMsg.style.display='block'; }
+
+dSubmit.addEventListener('click',function(){
+  if(!sb) return;
+  if(!rateLimit('dlg-signin',5,15*60*1000)){ showDMsg('Too many attempts. Wait 15 min.'); return; }
+  var email=dEmail.value.trim(), pass=dPass.value;
+  if(!email || !pass){ showDMsg('Enter email and password.'); return; }
+  dSubmit.disabled=true; dSubmit.textContent='Signing in…';
+  sb.auth.signInWithPassword({email:email,password:pass}).then(function(r){
+    dSubmit.disabled=false; dSubmit.textContent='Sign in';
+    if(r.error){ showDMsg(safeErr(r.error.message)); return; }
+    signinDlg.close();
+    showApp(r.data.session);
+  }).catch(function(){
+    dSubmit.disabled=false; dSubmit.textContent='Sign in';
+    showDMsg('Sign in failed. Try again.');
+  });
+});
+
+function trySoundsSessionFallback(){
+  /* If user signed in on sounds.html (storageKey: 'openinv-auth'), reuse that valid token without touching sounds.html */
+  try{
+    var raw=localStorage.getItem('openinv-auth');
+    if(!raw) return Promise.resolve(null);
+    var parsed=JSON.parse(raw);
+    if(parsed && parsed.access_token && parsed.refresh_token){
+      return sb.auth.setSession({access_token:parsed.access_token,refresh_token:parsed.refresh_token})
+        .then(function(r){ return (r.data && r.data.session) ? r.data.session : null; })
+        .catch(function(){ return null; });
+    }
+  }catch(_e){}
+  return Promise.resolve(null);
+}
+
+if(sb){
+  sb.auth.getSession().then(function(r){
+    var sess=r.data && r.data.session ? r.data.session : null;
+    if(sess) return sess;
+    return trySoundsSessionFallback();
+  }).then(function(sess){
+    showApp(sess);
+  });
+  sb.auth.onAuthStateChange(function(_ev,session){
+    showApp(session||null);
+  });
+}else{
+  showApp(null);
+}
+
+/* ================================================================
+   TABS
+   ================================================================ */
+function switchTab(t){
+  activeTab=t;
+  tabDiscover.setAttribute('aria-selected',t==='discover'?'true':'false');
+  tabStudio.setAttribute('aria-selected',t==='studio'?'true':'false');
+  tabSaved.setAttribute('aria-selected',t==='saved'?'true':'false');
+  panelDiscover.hidden=t!=='discover';
+  panelStudio.hidden=t!=='studio';
+  panelSaved.hidden=t!=='saved';
+}
+tabDiscover.addEventListener('click',function(){ switchTab('discover'); });
+tabStudio.addEventListener('click',function(){ switchTab('studio'); });
+tabSaved.addEventListener('click',function(){ switchTab('saved'); });
+
+/* ================================================================
+   MEME PROVIDERS (Imgflip, Memegen, Meme-API, optional GIPHY via /api/memes)
+   ================================================================ */
+function fetchWithTimeout(url,opts,ms){
+  var ctrl=typeof AbortController!=='undefined' ? new AbortController() : null;
+  var timer=ctrl ? setTimeout(function(){ ctrl.abort(); }, ms||9000) : null;
+  var o=Object.assign({}, opts||{});
+  if(ctrl) o.signal=ctrl.signal;
+  return fetch(url,o).finally(function(){ if(timer) clearTimeout(timer); });
+}
+
+function loadImgflipTemplates(){
+  if(templateCache.imgflip) return Promise.resolve(templateCache.imgflip);
+  return fetchWithTimeout('https://api.imgflip.com/get_memes',{},9000).then(function(r){
+    if(!r.ok) throw new Error('Imgflip '+r.status);
+    return r.json();
+  }).then(function(d){
+    var list=((d && d.data && d.data.memes) || []).map(function(m){
+      var img=sanitizeHttpUrl(m.url);
+      if(!img) return null;
+      return {
+        source:'imgflip',
+        id:'if_'+m.id,
+        raw_id:String(m.id),
+        title:m.name || 'Meme template',
+        image_url:img,
+        preview_url:img,
+        page_url:'https://imgflip.com/memegenerator/'+encodeURIComponent(String(m.id)),
+        author:'Imgflip template',
+        attribution:'Imgflip',
+        score:Number(m.captions)||0,
+        tags:['Template', (m.box_count||2)+' boxes'],
+        cors_canvas:true
+      };
+    }).filter(Boolean);
+    templateCache.imgflip=list;
+    return list;
+  }).catch(function(){ return []; });
+}
+
+function loadMemegenTemplates(){
+  if(templateCache.memegen) return Promise.resolve(templateCache.memegen);
+  return fetchWithTimeout('https://api.memegen.link/templates/',{},9000).then(function(r){
+    if(!r.ok) throw new Error('Memegen '+r.status);
+    return r.json();
+  }).then(function(arr){
+    var list=(Array.isArray(arr)?arr:[]).map(function(m){
+      var img=sanitizeHttpUrl(m.blank);
+      if(!img) return null;
+      var srcUrl=sanitizeHttpUrl(m.source) || ('https://api.memegen.link/templates/'+encodeURIComponent(String(m.id)));
+      var kw=(m.keywords || []).slice(0,4);
+      return {
+        source:'memegen',
+        id:'mg_'+m.id,
+        raw_id:String(m.id),
+        title:m.name || 'Memegen template',
+        image_url:img,
+        preview_url:sanitizeHttpUrl(m.example && m.example.url) || img,
+        page_url:srcUrl,
+        author:'Memegen (MIT)',
+        attribution:'Memegen',
+        score:0,
+        tags:kw.length ? kw : ['Template'],
+        keywords:(m.name+' '+(m.keywords||[]).join(' ')).toLowerCase(),
+        cors_canvas:true
+      };
+    }).filter(Boolean);
+    templateCache.memegen=list;
+    return list;
+  }).catch(function(){ return []; });
+}
+
+function fetchMemeApiSubreddit(sub,count,forceFresh){
+  var key=sub+':'+count;
+  if(!forceFresh && memeApiCache[key]) return Promise.resolve(memeApiCache[key]);
+  return fetchWithTimeout('https://meme-api.com/gimme/'+encodeURIComponent(sub)+'/'+(count||12),{},9000)
+    .then(function(r){
+      if(!r.ok) throw new Error('Meme API '+r.status);
+      return r.json();
+    })
+    .then(function(d){
+      var items=((d && d.memes) || []).filter(function(m){
+        return !m.nsfw && !m.spoiler && sanitizeHttpUrl(m.url);
+      }).map(function(m){
+        var img=sanitizeHttpUrl(m.url);
+        var previews=(m.preview || []).map(sanitizeHttpUrl).filter(Boolean);
+        var thumb=previews.length>1 ? previews[Math.min(2,previews.length-1)] : img;
+        var pid=(m.postLink || img).split('/').filter(Boolean).pop() || String(Math.random()).slice(2,10);
+        return {
+          source:'meme-api',
+          id:'ma_'+pid,
+          raw_id:pid,
+          title:m.title || 'Meme',
+          image_url:img,
+          preview_url:thumb,
+          page_url:sanitizeHttpUrl(m.postLink) || img,
+          author:(m.author ? 'u/'+m.author : '')+(m.subreddit ? ' · r/'+m.subreddit : ''),
+          attribution:'r/'+(m.subreddit||'memes'),
+          score:Number(m.ups)||0,
+          tags:[m.subreddit ? 'r/'+m.subreddit : 'Meme'],
+          cors_canvas:false
+        };
+      });
+      memeApiCache[key]=items;
+      return items;
+    }).catch(function(){ return []; });
+}
+
+function fetchWikimediaMemes(q,offset){
+  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+    +'&gsrsearch='+encodeURIComponent(q)
+    +'&gsrnamespace=6&gsrlimit=18&gsroffset='+(offset||0)
+    +'&prop=imageinfo&iiprop=url|size|mime|extmetadata&format=json&origin=*';
+  return fetchWithTimeout(url,{},9000).then(function(r){
+    if(!r.ok) throw new Error('Wikimedia '+r.status);
+    return r.json();
+  }).then(function(d){
+    var pages=(d.query && d.query.pages) || {};
+    return Object.keys(pages).map(function(pid){
+      var p=pages[pid];
+      var ii=(p.imageinfo && p.imageinfo[0]) || {};
+      var mime=ii.mime || '';
+      var img=sanitizeHttpUrl(ii.url);
+      if(!img || !/^image\/(jpeg|png|gif|webp)$/i.test(mime)) return null;
+      var meta=ii.extmetadata || {};
+      var cleanName=(p.title || 'Image').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      var lic=(meta.LicenseShortName && String(meta.LicenseShortName.value).replace(/<[^>]*>/g,'').trim()) || 'CC / PD';
+      var artist=(meta.Artist && String(meta.Artist.value).replace(/<[^>]*>/g,'').trim()) || '';
+      return {
+        source:'wikimedia',
+        id:'wm_'+pid,
+        raw_id:String(pid),
+        title:cleanName,
+        image_url:img,
+        preview_url:img,
+        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_')),
+        author:artist.slice(0,50),
+        attribution:lic,
+        score:0,
+        tags:[mime.split('/')[1].toUpperCase(), lic],
+        cors_canvas:true
+      };
+    }).filter(Boolean);
+  }).catch(function(){ return []; });
+}
+
+function searchMemegen(q){
+  return fetchWithTimeout('https://api.memegen.link/templates/?filter='+encodeURIComponent(q),{},9000).then(function(r){
+    if(!r.ok) return [];
+    return r.json();
+  }).then(function(arr){
+    return (Array.isArray(arr)?arr:[]).map(function(m){
+      var img=sanitizeHttpUrl(m.blank);
+      if(!img) return null;
+      return {
+        source:'memegen',
+        id:'mg_'+m.id,
+        raw_id:String(m.id),
+        title:m.name || 'Memegen template',
+        image_url:img,
+        preview_url:sanitizeHttpUrl(m.example && m.example.url) || img,
+        page_url:sanitizeHttpUrl(m.source) || ('https://api.memegen.link/templates/'+encodeURIComponent(String(m.id))),
+        author:'Memegen (MIT)',
+        attribution:'Memegen',
+        score:0,
+        tags:(m.keywords || []).slice(0,4),
+        cors_canvas:true
+      };
+    }).filter(Boolean);
+  }).catch(function(){ return []; });
+}
+
+function fetchGiphyProxy(mode,q,offset){
+  if(!currentToken) return Promise.resolve({ items:[], missingKey:false });
+  var url='/api/memes?mode='+encodeURIComponent(mode)+'&limit=18&offset='+(offset||0);
+  if(q) url+='&q='+encodeURIComponent(q.slice(0,50));
+  return fetchWithTimeout(url,{
+    headers:{ Authorization:'Bearer '+currentToken }
+  },10000).then(function(r){
+    if(r.status===404 || r.status===503){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        return { items:[], missingKey:(r.status===503 && d.code==='MISSING_PROVIDER_KEY') };
+      });
+    }
+    if(!r.ok) return { items:[], missingKey:false };
+    return r.json().then(function(d){
+      return { items:(d && d.items) || [], missingKey:false };
+    });
+  }).catch(function(){ return { items:[], missingKey:false }; });
+}
+
+/* ================================================================
+   DISCOVERY PIPELINE
+   ================================================================ */
+function matchesQuery(item,q){
+  if(!q) return true;
+  var stop={meme:1,memes:1,gif:1,gifs:1,funny:1,reaction:1};
+  var tokens=q.toLowerCase().split(/[\s,.;:!?]+/).filter(Boolean);
+  var meaningful=tokens.filter(function(t){ return !stop[t]; });
+  var check=meaningful.length ? meaningful : tokens;
+  var hay=(item.title+' '+(item.tags||[]).join(' ')+' '+(item.keywords||'')+' '+(item.author||'')).toLowerCase();
+  return check.some(function(tok){ return hay.indexOf(tok)!==-1; });
+}
+
+function dedupeItems(list){
+  var seen={}, out=[];
+  list.forEach(function(item){
+    var k=item.source+':'+item.raw_id;
+    if(!seen[k] && item.image_url){ seen[k]=true; out.push(item); }
+  });
+  return out;
+}
+
+function runDiscovery(cat,query){
+  if(!rateLimit('discover',25,60*1000)){
+    showMsg('Too many searches. Please wait a moment.','err');
+    return;
+  }
+  activeCat=cat;
+  currentQuery=(query||'').trim();
+  visibleCount=PAGE_SIZE;
+  giphyOffset=0;
+  wikiOffset=0;
+
+  [].forEach.call(catBar.querySelectorAll('.cat-btn'),function(b){
+    b.classList.toggle('active', b.getAttribute('data-cat')===cat);
+  });
+
+  showNotice(providerNotice,'');
+  resultsGrid.innerHTML='';
+  filterBar.hidden=true;
+  loadMoreWrap.hidden=true;
+  resultsState.innerHTML='<div class="spinner"></div><p>Loading memes…</p>';
+  resultsState.style.display='flex';
+
+  var meta=CATEGORY_META[cat] || CATEGORY_META.trending;
+  var forceFresh=(cat==='random');
+  var subs=meta.subreddits.slice();
+  if(currentQuery){
+    var ql=currentQuery.toLowerCase();
+    if(ql.indexOf('gta 6')!==-1 || ql.indexOf('gta6')!==-1) subs=['GTA6','GTAV'];
+    else if(ql.indexOf('gta')!==-1) subs=['GTAV','GTA6','gtaonline'];
+    else if(ql.indexOf('rdr')!==-1 || ql.indexOf('red dead')!==-1) subs=['reddeadredemption2','RedDeadMemes','RDR2'];
+    else if(ql.indexOf('minecraft')!==-1) subs=['MinecraftMemes'];
+    else if(ql.indexOf('anime')!==-1) subs=['animemes','goodanimemes'];
+    else if(ql.indexOf('reaction')!==-1) subs=['reactiongifs','MemeTemplatesOfficial'];
+    else if(ql.indexOf('game')!==-1 || ql.indexOf('gaming')!==-1) subs=['gaming','gamememes'];
+  }
+  var subPromises=subs.map(function(s){ return fetchMemeApiSubreddit(s,24,forceFresh); });
+  var giphyMode=currentQuery ? 'search' : (cat==='random' ? 'random' : 'trending');
+  var giphyQuery=currentQuery || (cat==='trending'||cat==='popular'||cat==='random' ? '' : meta.label);
+
+  Promise.all([
+    loadImgflipTemplates(),
+    currentQuery ? searchMemegen(currentQuery) : loadMemegenTemplates(),
+    Promise.all(subPromises),
+    currentQuery ? fetchWikimediaMemes(currentQuery,0) : Promise.resolve([]),
+    fetchGiphyProxy(giphyMode,giphyQuery,0)
+  ]).then(function(res){
+    var imgflip=res[0], memegen=res[1], subArrays=res[2], wiki=res[3], gp=res[4];
+    var community=[].concat.apply([],subArrays);
+    var combined=[];
+
+    if(currentQuery){
+      var tplMatches=imgflip.filter(function(i){ return matchesQuery(i,currentQuery); }).concat(memegen);
+      var commMatches=community.filter(function(i){ return matchesQuery(i,currentQuery); });
+      if(commMatches.length===0 && subs[0]!=='memes') commMatches=community;
+      combined=wiki.concat(tplMatches, commMatches);
+    }else if(cat==='trending'){
+      combined=community.concat(imgflip.slice(0,24), memegen.slice(0,16));
+    }else if(cat==='popular'){
+      combined=imgflip.slice(0,40).concat(memegen.slice(0,24), community);
+    }else if(cat==='random'){
+      combined=community.concat(imgflip.slice(0,30));
+      for(var i=combined.length-1;i>0;i--){
+        var j=Math.floor(Math.random()*(i+1));
+        var tmp=combined[i]; combined[i]=combined[j]; combined[j]=tmp;
+      }
+    }else{
+      var catTpls=imgflip.concat(memegen).filter(function(item){
+        return meta.keywords.some(function(kw){ return matchesQuery(item,kw); });
+      });
+      combined=community.concat(catTpls);
+    }
+
+    allResults=dedupeItems(combined);
+    giphyResults=dedupeItems(gp.items||[]);
+    giphyMissingKey=!!gp.missingKey;
+
+    if(giphyMissingKey){
+      showNotice(providerNotice,'GIPHY results are unavailable until GIPHY_API_KEY is configured in Vercel environment variables. Showing real results from Imgflip, Memegen, and Meme API.',false);
+    }
+
+    if(allResults.length===0 && giphyResults.length===0){
+      resultsState.innerHTML='';
+      var p=document.createElement('p');
+      p.textContent=currentQuery
+        ? 'No memes matched "'+currentQuery+'". Try a broader keyword or switch category.'
+        : 'No memes returned right now. Try another category or refresh.';
+      resultsState.appendChild(p);
+      resultsState.style.display='flex';
+      giphySection.hidden=true;
+      return;
+    }
+    renderDiscovery();
+    checkDeepLink();
+  }).catch(function(err){
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Could not load memes: '+((err && err.message) || 'Network error');
+    resultsState.appendChild(box);
+    resultsState.style.display='flex';
+  });
+}
+
+var deepLinkHandled=false;
+function checkDeepLink(){
+  if(deepLinkHandled) return;
+  deepLinkHandled=true;
+  try{
+    var sp=new URLSearchParams(window.location.search);
+    var src=sp.get('source'), mid=sp.get('meme');
+    if(!src || !mid) return;
+    var pool=allResults.concat(templateCache.imgflip||[], templateCache.memegen||[]);
+    var match=pool.find(function(i){ return i.source===src && i.raw_id===mid; });
+    if(match) openPreview(match);
+  }catch(_e){}
+}
+
+function getFilteredResults(){
+  var src=sourceSelect.value;
+  var srt=sortSelect.value;
+  var list=allResults.filter(function(r){ return src==='all' || r.source===src; });
+  if(srt==='title_asc'){
+    list=list.slice().sort(function(a,b){ return a.title.localeCompare(b.title); });
+  }
+  return list;
+}
+
+function renderDiscovery(){
+  var src=sourceSelect.value;
+  var list=getFilteredResults();
+  var shown=list.slice(0,visibleCount);
+  var totalCount=(src==='giphy') ? giphyResults.length : (src==='all' ? list.length+giphyResults.length : list.length);
+
+  resultsGrid.innerHTML='';
+  giphyGrid.innerHTML='';
+  filterBar.hidden=false;
+  resultCount.textContent=totalCount+' result'+(totalCount!==1?'s':'');
+
+  if(src==='giphy'){
+    resultsState.style.display='none';
+    loadMoreWrap.hidden=true;
+    giphySection.hidden=false;
+    if(giphyResults.length===0){
+      giphyState.innerHTML='';
+      var gpMsg=document.createElement('p');
+      gpMsg.textContent=giphyMissingKey
+        ? 'GIPHY is not configured yet (set GIPHY_API_KEY in Vercel environment variables).'
+        : 'No GIPHY results for this query.';
+      giphyState.appendChild(gpMsg);
+      giphyState.hidden=false;
+      giphyLoadMoreWrap.hidden=true;
+    }else{
+      giphyState.hidden=true;
+      giphyResults.forEach(function(item){ giphyGrid.appendChild(buildCard(item,false)); });
+      giphyLoadMoreWrap.hidden=false;
+    }
+    return;
+  }
+
+  if(shown.length===0){
+    resultsState.innerHTML='';
+    var p=document.createElement('p');
+    p.textContent='No results match the selected source filter.';
+    resultsState.appendChild(p);
+    resultsState.style.display='flex';
+    loadMoreWrap.hidden=true;
+  }else{
+    resultsState.style.display='none';
+    shown.forEach(function(item){ resultsGrid.appendChild(buildCard(item,false)); });
+    loadMoreWrap.hidden=!(list.length>visibleCount || activeCat==='random' || currentQuery);
+  }
+
+  if(src==='all' && giphyResults.length>0){
+    giphySection.hidden=false;
+    giphyState.hidden=true;
+    giphyResults.forEach(function(item){ giphyGrid.appendChild(buildCard(item,false)); });
+    giphyLoadMoreWrap.hidden=false;
+  }else{
+    giphySection.hidden=true;
+  }
+}
+
+giphyLoadMoreBtn.addEventListener('click',function(){
+  giphyLoadMoreBtn.disabled=true;
+  giphyLoadMoreBtn.textContent='Loading…';
+  giphyOffset+=18;
+  var meta=CATEGORY_META[activeCat] || CATEGORY_META.trending;
+  fetchGiphyProxy(currentQuery?'search':'trending', currentQuery||meta.label, giphyOffset).then(function(res){
+    giphyLoadMoreBtn.disabled=false;
+    giphyLoadMoreBtn.textContent='Load more GIPHY';
+    var before=giphyResults.length;
+    giphyResults=dedupeItems(giphyResults.concat(res.items||[]));
+    if(giphyResults.length===before) showMsg('No more GIPHY results available.','info');
+    renderDiscovery();
+  }).catch(function(){
+    giphyLoadMoreBtn.disabled=false;
+    giphyLoadMoreBtn.textContent='Load more GIPHY';
+  });
+});
+
+loadMoreBtn.addEventListener('click',function(){
+  var list=getFilteredResults();
+  if(list.length>visibleCount){
+    visibleCount+=PAGE_SIZE;
+    renderDiscovery();
+    return;
+  }
+  var meta=CATEGORY_META[activeCat] || CATEGORY_META.trending;
+  loadMoreBtn.disabled=true;
+  loadMoreBtn.textContent='Loading…';
+  wikiOffset+=18;
+  Promise.all([
+    fetchMemeApiSubreddit(meta.subreddits[0],12,true),
+    currentQuery ? fetchWikimediaMemes(currentQuery,wikiOffset) : Promise.resolve([])
+  ]).then(function(res){
+    loadMoreBtn.disabled=false;
+    loadMoreBtn.textContent='Load more';
+    var nextItems=res[1].concat(res[0]);
+    if(currentQuery) nextItems=res[1].concat(res[0].filter(function(i){ return matchesQuery(i,currentQuery); }));
+    var before=allResults.length;
+    allResults=dedupeItems(allResults.concat(nextItems));
+    visibleCount+=PAGE_SIZE;
+    if(allResults.length===before) showMsg('No additional memes available for this query right now.','info');
+    renderDiscovery();
+  }).catch(function(){
+    loadMoreBtn.disabled=false;
+    loadMoreBtn.textContent='Load more';
+  });
+});
+
+searchForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  var q=qInput.value.trim();
+  if(!q){ runDiscovery('trending',''); return; }
+  runDiscovery('custom',q);
+});
+
+catBar.addEventListener('click',function(e){
+  var btn=e.target.closest && e.target.closest('.cat-btn');
+  if(!btn) return;
+  var cat=btn.getAttribute('data-cat');
+  if(cat==='custom'){
+    qInput.focus();
+    [].forEach.call(catBar.querySelectorAll('.cat-btn'),function(b){
+      b.classList.toggle('active', b===btn);
+    });
+    return;
+  }
+  qInput.value='';
+  runDiscovery(cat,'');
+});
+
+sourceSelect.addEventListener('change',function(){ visibleCount=PAGE_SIZE; renderDiscovery(); });
+sortSelect.addEventListener('change',function(){ renderDiscovery(); });
+
+/* ================================================================
+   CARD BUILDER & ACTIONS (textContent-only for untrusted strings)
+   ================================================================ */
+function sourceLabel(src){
+  if(src==='imgflip') return 'Imgflip';
+  if(src==='memegen') return 'Memegen';
+  if(src==='wikimedia') return 'Wikimedia';
+  if(src==='giphy') return 'GIPHY';
+  return 'Meme API';
+}
+
+function sourceClass(src){
+  if(src==='imgflip') return 's-imgflip';
+  if(src==='memegen') return 's-memegen';
+  if(src==='giphy') return 's-giphy';
+  return 's-memeapi';
+}
+
+function downloadImage(item){
+  var url=sanitizeHttpUrl(item.image_url);
+  if(!url) return;
+  var ext=url.split('?')[0].split('.').pop().toLowerCase();
+  if(!/^(png|jpe?g|gif|webp)$/.test(ext)) ext='jpg';
+  var safeName=(item.title||'openinv-meme').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'openinv-meme';
+  fetchWithTimeout(url,{mode:'cors'},10000).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.blob();
+  }).then(function(blob){
+    var obj=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=obj;
+    a.download=safeName+'.'+ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(obj); },2000);
+    showMsg('Download started.','ok');
+  }).catch(function(){
+    window.open(url,'_blank','noopener,noreferrer');
+    showMsg('Host blocks direct browser download — opened image in a new tab so you can save it.','info');
+  });
+}
+
+function copyText(txt,label){
+  if(!txt) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      showMsg(label+' copied to clipboard.','ok');
+    }).catch(function(){
+      showMsg('Could not copy automatically.','err');
+    });
+  }else{
+    showMsg('Clipboard API unavailable in this browser.','info');
+  }
+}
+
+function buildShareLink(item){
+  var base=window.location.origin+window.location.pathname;
+  return base+'?source='+encodeURIComponent(item.source)+'&meme='+encodeURIComponent(item.raw_id);
+}
+
+function shareItem(item){
+  var shareUrl=item.page_url || item.image_url;
+  if(navigator.share){
+    navigator.share({ title:item.title, text:item.title+' — via OpenInv', url:shareUrl }).catch(function(){});
+  }else{
+    copyText(buildShareLink(item),'Share link');
+  }
+}
+
+function openPreview(item){
+  pvTitle.textContent=item.title;
+  pvMeta.textContent=(item.attribution||sourceLabel(item.source))+(item.author?' · '+item.author:'');
+  pvImg.src=sanitizeHttpUrl(item.image_url) || sanitizeHttpUrl(item.preview_url);
+  pvImg.alt=item.title;
+  pvActions.innerHTML='';
+
+  var studioBtn=document.createElement('button');
+  studioBtn.type='button';
+  studioBtn.className='btn btn-primary btn-sm';
+  studioBtn.textContent='Remix in Studio';
+  studioBtn.addEventListener('click',function(){
+    previewDlg.close();
+    loadImageIntoStudio(item);
+  });
+
+  var dlBtn=document.createElement('button');
+  dlBtn.type='button';
+  dlBtn.className='btn btn-ghost btn-sm';
+  dlBtn.textContent='Download';
+  dlBtn.addEventListener('click',function(){ downloadImage(item); });
+
+  var copyUrlBtn=document.createElement('button');
+  copyUrlBtn.type='button';
+  copyUrlBtn.className='btn btn-ghost btn-sm';
+  copyUrlBtn.textContent='Copy Image URL';
+  copyUrlBtn.addEventListener('click',function(){ copyText(item.image_url,'Image URL'); });
+
+  var copyLinkBtn=document.createElement('button');
+  copyLinkBtn.type='button';
+  copyLinkBtn.className='btn btn-ghost btn-sm';
+  copyLinkBtn.textContent='Copy Share Link';
+  copyLinkBtn.addEventListener('click',function(){ copyText(buildShareLink(item),'Share link'); });
+
+  var shareBtn=document.createElement('button');
+  shareBtn.type='button';
+  shareBtn.className='btn btn-ghost btn-sm';
+  shareBtn.textContent=navigator.share ? 'Share' : 'Copy Link';
+  shareBtn.addEventListener('click',function(){ shareItem(item); });
+
+  var srcLink=document.createElement('a');
+  srcLink.className='btn btn-ghost btn-sm';
+  srcLink.href=sanitizeHttpUrl(item.page_url || item.image_url) || '#';
+  srcLink.target='_blank';
+  srcLink.rel='noopener noreferrer';
+  srcLink.textContent='Open Source';
+
+  pvActions.appendChild(studioBtn);
+  pvActions.appendChild(dlBtn);
+  pvActions.appendChild(copyUrlBtn);
+  pvActions.appendChild(copyLinkBtn);
+  pvActions.appendChild(shareBtn);
+  pvActions.appendChild(srcLink);
+
+  if(previewDlg.showModal) previewDlg.showModal(); else previewDlg.setAttribute('open','');
+}
+
+function buildCard(item,isSavedPanel){
+  var key=item.source+':'+item.raw_id;
+  var card=document.createElement('article');
+  card.className='meme-card';
+  card.dataset.key=key;
+
+  var mediaBtn=document.createElement('button');
+  mediaBtn.type='button';
+  mediaBtn.className='meme-media';
+  mediaBtn.setAttribute('aria-label','Preview '+item.title);
+  var img=document.createElement('img');
+  img.loading='lazy';
+  img.decoding='async';
+  img.src=sanitizeHttpUrl(item.preview_url || item.image_url);
+  img.alt=item.title;
+  mediaBtn.appendChild(img);
+  mediaBtn.addEventListener('click',function(){ openPreview(item); });
+
+  var body=document.createElement('div');
+  body.className='meme-body';
+
+  var top=document.createElement('div');
+  top.className='card-top';
+  var titleEl=document.createElement('div');
+  titleEl.className='card-title';
+  titleEl.textContent=item.title;
+  var badge=document.createElement('span');
+  badge.className='source-badge '+sourceClass(item.source);
+  badge.textContent=sourceLabel(item.source);
+  top.appendChild(titleEl);
+  top.appendChild(badge);
+
+  var meta=document.createElement('div');
+  meta.className='card-meta';
+  var parts=[];
+  if(item.author) parts.push(item.author);
+  if(item.score>0) parts.push(item.score.toLocaleString()+(item.source==='imgflip'?' uses':' upvotes'));
+  if(item.attribution) parts.push(item.attribution);
+  meta.textContent=parts.join(' · ') || 'Source linked';
+
+  var tagsWrap=document.createElement('div');
+  tagsWrap.className='card-tags';
+  (item.tags||[]).slice(0,4).forEach(function(t){
+    var c=document.createElement('span');
+    c.className='chip';
+    c.textContent=t;
+    tagsWrap.appendChild(c);
+  });
+
+  var actions=document.createElement('div');
+  actions.className='card-actions';
+
+  var studioBtn=document.createElement('button');
+  studioBtn.type='button';
+  studioBtn.className='act-btn primary';
+  studioBtn.textContent='Remix';
+  studioBtn.addEventListener('click',function(){ loadImageIntoStudio(item); });
+
+  var saveBtn=document.createElement('button');
+  saveBtn.type='button';
+  saveBtn.className='act-btn'+(savedIds[key]?' saved':'');
+  saveBtn.textContent=savedIds[key]?'Saved':'Save';
+  saveBtn.addEventListener('click',function(){
+    if(savedIds[key]) unsaveMeme(key,saveBtn,card,isSavedPanel);
+    else saveMeme(item,key,saveBtn);
+  });
+
+  var dlBtn=document.createElement('button');
+  dlBtn.type='button';
+  dlBtn.className='act-btn';
+  dlBtn.textContent='Download';
+  dlBtn.addEventListener('click',function(){ downloadImage(item); });
+
+  var copyBtn=document.createElement('button');
+  copyBtn.type='button';
+  copyBtn.className='act-btn';
+  copyBtn.textContent='Copy URL';
+  copyBtn.addEventListener('click',function(){ copyText(item.image_url,'Image URL'); });
+
+  var shareBtn=document.createElement('button');
+  shareBtn.type='button';
+  shareBtn.className='act-btn';
+  shareBtn.textContent=navigator.share ? 'Share' : 'Share link';
+  shareBtn.addEventListener('click',function(){ shareItem(item); });
+
+  var srcLink=document.createElement('a');
+  srcLink.className='act-btn';
+  srcLink.href=sanitizeHttpUrl(item.page_url || item.image_url) || '#';
+  srcLink.target='_blank';
+  srcLink.rel='noopener noreferrer';
+  srcLink.textContent='Source';
+
+  actions.appendChild(studioBtn);
+  actions.appendChild(saveBtn);
+  actions.appendChild(dlBtn);
+  actions.appendChild(copyBtn);
+  actions.appendChild(shareBtn);
+  actions.appendChild(srcLink);
+
+  body.appendChild(top);
+  body.appendChild(meta);
+  if(tagsWrap.children.length) body.appendChild(tagsWrap);
+  body.appendChild(actions);
+
+  card.appendChild(mediaBtn);
+  card.appendChild(body);
+  return card;
+}
+
+/* ================================================================
+   SUPABASE SAVED MEMES (saved_memes table with RLS)
+   ================================================================ */
+function isMissingTableError(err){
+  if(!err) return false;
+  var msg=(err.message||'')+' '+(err.code||'');
+  return msg.indexOf('42P01')!==-1 || msg.indexOf('PGRST205')!==-1 || msg.indexOf('saved_memes')!==-1 && msg.toLowerCase().indexOf('does not exist')!==-1;
+}
+
+function updateAllCardSaveButtons(key,isSaved){
+  [].forEach.call(document.querySelectorAll('[data-key="'+key+'"] .act-btn'),function(btn){
+    if(btn.textContent==='Save' || btn.textContent==='Saved'){
+      btn.className='act-btn'+(isSaved?' saved':'');
+      btn.textContent=isSaved?'Saved':'Save';
+    }
+  });
+}
+
+function updateSavedBadge(){
+  savedBadge.textContent=Object.keys(savedIds).length;
+}
+
+function saveMeme(item,key,btn){
+  if(!sb || !currentUser) return;
+  if(!rateLimit('save',30,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
+  btn.disabled=true;
+  sb.from('saved_memes').insert({
+    user_id:currentUser.id,
+    source:item.source,
+    meme_id:item.raw_id,
+    title:item.title,
+    image_url:item.image_url,
+    preview_url:item.preview_url || item.image_url,
+    page_url:item.page_url || '',
+    category:activeCat || '',
+    tags:item.tags || []
+  }).select().then(function(res){
+    btn.disabled=false;
+    if(res.error){
+      if(isMissingTableError(res.error)){
+        showNotice(savedNotice,'Database migration required: apply supabase/migrations/001_create_saved_memes.sql in Supabase before saving memes.',true);
+        showMsg('Saved memes table not created yet — see setup note in My Saved Memes.','err');
+      }else{
+        showMsg('Could not save meme. '+safeErr(res.error.message),'err');
+      }
+      return;
+    }
+    if(res.data && res.data[0]) savedIds[key]=res.data[0].id;
+    updateAllCardSaveButtons(key,true);
+    updateSavedBadge();
+    showMsg('Saved to your account.','ok');
+    loadSaved();
+  });
+}
+
+function unsaveMeme(key,btn,cardEl,isSavedPanel){
+  if(!sb || !currentUser) return;
+  var rowId=savedIds[key];
+  if(!rowId) return;
+  btn.disabled=true;
+  sb.from('saved_memes').delete().eq('id',rowId).then(function(res){
+    btn.disabled=false;
+    if(res.error){ showMsg('Could not remove saved meme.','err'); return; }
+    delete savedIds[key];
+    updateAllCardSaveButtons(key,false);
+    updateSavedBadge();
+    showMsg('Removed from saved memes.','ok');
+    if(isSavedPanel && cardEl) cardEl.remove();
+    if(savedGrid.children.length===0) savedState.style.display='flex';
+  });
+}
+
+function loadSaved(){
+  if(!sb || !currentUser) return;
+  sb.from('saved_memes').select('*').eq('user_id',currentUser.id).order('saved_at',{ascending:false}).then(function(res){
+    if(res.error){
+      if(isMissingTableError(res.error)){
+        showNotice(savedNotice,'Database table saved_memes has not been migrated yet. Apply supabase/migrations/001_create_saved_memes.sql in Supabase SQL Editor.',true);
+      }
+      return;
+    }
+    showNotice(savedNotice,'');
+    savedGrid.innerHTML='';
+    savedIds={};
+    var rows=res.data || [];
+    rows.forEach(function(row){
+      var key=row.source+':'+row.meme_id;
+      savedIds[key]=row.id;
+      savedGrid.appendChild(buildCard({
+        source:row.source,
+        id:key,
+        raw_id:row.meme_id,
+        title:row.title,
+        image_url:row.image_url,
+        preview_url:row.preview_url || row.image_url,
+        page_url:row.page_url || '',
+        author:'',
+        attribution:sourceLabel(row.source),
+        score:0,
+        tags:row.tags || [],
+        cors_canvas:(row.source==='imgflip'||row.source==='memegen')
+      },true));
+    });
+    savedState.style.display=rows.length===0 ? 'flex' : 'none';
+    updateSavedBadge();
+  });
+}
+
+/* ================================================================
+   MEME CREATION STUDIO (client-side Canvas, pointer drag & export)
+   ================================================================ */
+var canvas=document.getElementById('meme-canvas');
+var ctx=canvas.getContext('2d');
+var studioFile=document.getElementById('studio-file');
+var studioTop=document.getElementById('studio-top');
+var studioBottom=document.getElementById('studio-bottom');
+var addLayerBtn=document.getElementById('add-layer-btn');
+var layerListEl=document.getElementById('layer-list');
+var layerTextEl=document.getElementById('layer-text');
+var layerFontEl=document.getElementById('layer-font');
+var layerSizeEl=document.getElementById('layer-size');
+var layerSizeVal=document.getElementById('layer-size-val');
+var layerAlignEl=document.getElementById('layer-align');
+var layerColorEl=document.getElementById('layer-color');
+var layerStrokeEl=document.getElementById('layer-stroke');
+var delLayerBtn=document.getElementById('del-layer-btn');
+var exportFmtEl=document.getElementById('export-fmt');
+var exportBtn=document.getElementById('export-btn');
+var resetStudioBtn=document.getElementById('reset-studio-btn');
+var studioHint=document.getElementById('studio-hint');
+
+var studioImg=null;
+var studioExportSafe=true;
+var dragIdx=-1, dragOffset={x:0,y:0};
+var selectedLayer=0;
+var layers=[];
+
+function defaultLayers(){
+  return [
+    { text:'', x:0.5, y:0.12, size:44, color:'#ffffff', stroke:'#000000', font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif", align:'center' },
+    { text:'', x:0.5, y:0.90, size:44, color:'#ffffff', stroke:'#000000', font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif", align:'center' }
+  ];
+}
+
+function syncLayerUI(){
+  layerListEl.innerHTML='';
+  layers.forEach(function(l,idx){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='layer-pill'+(idx===selectedLayer?' active':'');
+    b.textContent=idx===0?'Top':(idx===1?'Bottom':'Layer '+(idx+1));
+    b.addEventListener('click',function(){ selectedLayer=idx; syncLayerUI(); drawCanvas(); });
+    layerListEl.appendChild(b);
+  });
+  var cur=layers[selectedLayer] || layers[0];
+  if(cur){
+    layerTextEl.value=cur.text;
+    layerFontEl.value=cur.font;
+    layerSizeEl.value=String(cur.size);
+    layerSizeVal.textContent=String(cur.size);
+    layerAlignEl.value=cur.align;
+    layerColorEl.value=cur.color;
+    layerStrokeEl.value=cur.stroke;
+  }
+  studioTop.value=layers[0] ? layers[0].text : '';
+  studioBottom.value=layers[1] ? layers[1].text : '';
+  delLayerBtn.disabled=layers.length<=1;
+}
+
+function wrapLines(text,maxWidth){
+  var words=String(text||'').split(/\s+/).filter(Boolean);
+  if(!words.length) return [];
+  var lines=[], line=words[0];
+  for(var i=1;i<words.length;i++){
+    var test=line+' '+words[i];
+    if(ctx.measureText(test).width<=maxWidth) line=test;
+    else{ lines.push(line); line=words[i]; }
+  }
+  lines.push(line);
+  return lines;
+}
+
+function drawCanvas(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(studioImg){
+    ctx.drawImage(studioImg,0,0,canvas.width,canvas.height);
+  }else{
+    ctx.fillStyle='#111117';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='rgba(255,255,255,0.45)';
+    ctx.font='500 20px Inter, system-ui, sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('Upload an image or pick a template from Discovery',canvas.width/2,canvas.height/2);
+  }
+
+  layers.forEach(function(l,idx){
+    if(!l.text) return;
+    var scaledSize=Math.round(l.size*(canvas.width/720));
+    ctx.font='bold '+scaledSize+'px '+l.font;
+    ctx.textAlign=l.align || 'center';
+    ctx.textBaseline='middle';
+    ctx.lineJoin='round';
+    ctx.lineWidth=Math.max(2,Math.round(scaledSize/9));
+    ctx.strokeStyle=l.stroke || '#000000';
+    ctx.fillStyle=l.color || '#ffffff';
+
+    var px=l.x*canvas.width;
+    var py=l.y*canvas.height;
+    var lines=wrapLines(l.text,canvas.width*0.9);
+    var lineH=scaledSize*1.12;
+    var startY=py - ((lines.length-1)*lineH)/2;
+    lines.forEach(function(line,li){
+      var y=startY+li*lineH;
+      ctx.strokeText(line,px,y);
+      ctx.fillText(line,px,y);
+    });
+
+    if(idx===selectedLayer && studioImg){
+      ctx.save();
+      ctx.strokeStyle='rgba(54,214,126,0.7)';
+      ctx.lineWidth=2;
+      ctx.setLineDash([5,4]);
+      ctx.strokeRect(px-Math.min(canvas.width*0.42,160), py-(lines.length*lineH)/2-6, Math.min(canvas.width*0.84,320), lines.length*lineH+12);
+      ctx.restore();
+    }
+  });
+}
+
+function fitCanvasToImage(img){
+  var maxW=1080, w=img.naturalWidth||720, h=img.naturalHeight||540;
+  if(w>maxW){ h=Math.round(h*(maxW/w)); w=maxW; }
+  canvas.width=Math.max(240,w);
+  canvas.height=Math.max(240,h);
+}
+
+function loadImageIntoStudio(item){
+  var url=sanitizeHttpUrl(item.image_url);
+  if(!url) return;
+  switchTab('studio');
+  var im=new Image();
+  if(item.cors_canvas) im.crossOrigin='anonymous';
+  im.onload=function(){
+    studioImg=im;
+    studioExportSafe=!!item.cors_canvas;
+    fitCanvasToImage(im);
+    drawCanvas();
+    studioHint.textContent=studioExportSafe
+      ? 'Template loaded ('+item.title+'). Drag text layers directly on the canvas and download PNG/JPEG.'
+      : 'Loaded preview ('+item.title+'). Note: this external host restricts direct browser canvas export — download the original and upload it locally to export.';
+  };
+  im.onerror=function(){
+    showMsg('Could not load that image into Studio. Try downloading and uploading it from your device.','err');
+  };
+  im.src=url;
+}
+
+studioFile.addEventListener('change',function(){
+  var f=studioFile.files && studioFile.files[0];
+  if(!f) return;
+  var allowed=['image/png','image/jpeg','image/webp','image/gif'];
+  if(allowed.indexOf(f.type)===-1){
+    showMsg('Unsupported file type. Use PNG, JPEG, WebP, or GIF.','err');
+    studioFile.value='';
+    return;
+  }
+  if(f.size>10*1024*1024){
+    showMsg('File too large. Maximum image size is 10 MB.','err');
+    studioFile.value='';
+    return;
+  }
+  var objUrl=URL.createObjectURL(f);
+  var im=new Image();
+  im.onload=function(){
+    studioImg=im;
+    studioExportSafe=true;
+    fitCanvasToImage(im);
+    drawCanvas();
+    URL.revokeObjectURL(objUrl);
+    studioHint.textContent='Local image loaded ('+f.name+'). Drag text layers to position and click Download meme.';
+  };
+  im.onerror=function(){
+    URL.revokeObjectURL(objUrl);
+    showMsg('Could not decode image file.','err');
+  };
+  im.src=objUrl;
+});
+
+studioTop.addEventListener('input',function(){
+  if(!layers[0]) return;
+  layers[0].text=studioTop.value;
+  if(selectedLayer===0) layerTextEl.value=studioTop.value;
+  drawCanvas();
+});
+studioBottom.addEventListener('input',function(){
+  if(!layers[1]) return;
+  layers[1].text=studioBottom.value;
+  if(selectedLayer===1) layerTextEl.value=studioBottom.value;
+  drawCanvas();
+});
+layerTextEl.addEventListener('input',function(){
+  var cur=layers[selectedLayer]; if(!cur) return;
+  cur.text=layerTextEl.value;
+  if(selectedLayer===0) studioTop.value=cur.text;
+  if(selectedLayer===1) studioBottom.value=cur.text;
+  drawCanvas();
+});
+layerFontEl.addEventListener('change',function(){
+  if(layers[selectedLayer]){ layers[selectedLayer].font=layerFontEl.value; drawCanvas(); }
+});
+layerSizeEl.addEventListener('input',function(){
+  if(layers[selectedLayer]){
+    layers[selectedLayer].size=parseInt(layerSizeEl.value,10)||44;
+    layerSizeVal.textContent=String(layers[selectedLayer].size);
+    drawCanvas();
+  }
+});
+layerAlignEl.addEventListener('change',function(){
+  if(layers[selectedLayer]){ layers[selectedLayer].align=layerAlignEl.value; drawCanvas(); }
+});
+layerColorEl.addEventListener('input',function(){
+  if(layers[selectedLayer]){ layers[selectedLayer].color=layerColorEl.value; drawCanvas(); }
+});
+layerStrokeEl.addEventListener('input',function(){
+  if(layers[selectedLayer]){ layers[selectedLayer].stroke=layerStrokeEl.value; drawCanvas(); }
+});
+
+addLayerBtn.addEventListener('click',function(){
+  if(layers.length>=8){ showMsg('Maximum 8 text layers reached.','info'); return; }
+  layers.push({
+    text:'NEW TEXT',
+    x:0.5,
+    y:0.5,
+    size:40,
+    color:'#ffffff',
+    stroke:'#000000',
+    font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",
+    align:'center'
+  });
+  selectedLayer=layers.length-1;
+  syncLayerUI();
+  drawCanvas();
+});
+
+delLayerBtn.addEventListener('click',function(){
+  if(layers.length<=1) return;
+  layers.splice(selectedLayer,1);
+  selectedLayer=Math.max(0,selectedLayer-1);
+  syncLayerUI();
+  drawCanvas();
+});
+
+resetStudioBtn.addEventListener('click',function(){
+  studioImg=null;
+  studioExportSafe=true;
+  studioFile.value='';
+  canvas.width=720;
+  canvas.height=540;
+  layers=defaultLayers();
+  selectedLayer=0;
+  syncLayerUI();
+  drawCanvas();
+  studioHint.textContent='Upload an image from your device or click Remix on any Imgflip/Memegen template. Drag text directly on the canvas (mouse or touch).';
+});
+
+exportBtn.addEventListener('click',function(){
+  if(!studioImg){
+    showMsg('Upload an image or select a template first.','err');
+    return;
+  }
+  var prevSelected=selectedLayer;
+  selectedLayer=-1;
+  drawCanvas();
+  var fmt=exportFmtEl.value==='image/jpeg' ? 'image/jpeg' : 'image/png';
+  var ext=fmt==='image/jpeg' ? 'jpg' : 'png';
+  try{
+    canvas.toBlob(function(blob){
+      selectedLayer=prevSelected;
+      drawCanvas();
+      if(!blob){
+        showMsg('Export blocked by remote image host CORS policy. Download the image and upload it locally to export.','err');
+        return;
+      }
+      var obj=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=obj;
+      a.download='openinv-meme.'+ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(obj); },2000);
+      showMsg('Meme downloaded as '+ext.toUpperCase()+'.','ok');
+    }, fmt, 0.92);
+  }catch(_e){
+    selectedLayer=prevSelected;
+    drawCanvas();
+    showMsg('Export blocked by remote image CORS policy. Upload a local file or use an Imgflip/Memegen template.','err');
+  }
+});
+
+/* Pointer Events for mouse + mobile touch dragging */
+function canvasCoords(e){
+  var rect=canvas.getBoundingClientRect();
+  return {
+    nx:(e.clientX-rect.left)/Math.max(1,rect.width),
+    ny:(e.clientY-rect.top)/Math.max(1,rect.height)
+  };
+}
+canvas.addEventListener('pointerdown',function(e){
+  var pt=canvasCoords(e);
+  var best=-1, bestDist=0.14;
+  layers.forEach(function(l,idx){
+    if(!l.text) return;
+    var d=Math.hypot(pt.nx-l.x, pt.ny-l.y);
+    if(d<bestDist){ bestDist=d; best=idx; }
+  });
+  if(best===-1) best=selectedLayer;
+  if(best>=0 && layers[best]){
+    dragIdx=best;
+    selectedLayer=best;
+    dragOffset.x=pt.nx-layers[best].x;
+    dragOffset.y=pt.ny-layers[best].y;
+    if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    syncLayerUI();
+    drawCanvas();
+  }
+});
+canvas.addEventListener('pointermove',function(e){
+  if(dragIdx<0 || !layers[dragIdx]) return;
+  var pt=canvasCoords(e);
+  layers[dragIdx].x=Math.min(0.95,Math.max(0.05,pt.nx-dragOffset.x));
+  layers[dragIdx].y=Math.min(0.95,Math.max(0.05,pt.ny-dragOffset.y));
+  drawCanvas();
+});
+function endDrag(e){
+  if(dragIdx>=0 && canvas.releasePointerCapture){
+    try{ canvas.releasePointerCapture(e.pointerId); }catch(_e){}
+  }
+  dragIdx=-1;
+}
+canvas.addEventListener('pointerup',endDrag);
+canvas.addEventListener('pointercancel',endDrag);
+
+/* Init studio */
+layers=defaultLayers();
+syncLayerUI();
+drawCanvas();
+
+})();
+</script>
+</body>
+</html>
