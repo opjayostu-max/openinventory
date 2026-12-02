@@ -64,9 +64,15 @@ html.lite .meme-card:hover{transform:none}
 /* nav */
 header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;position:relative}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
-.brand-mark{display:block;width:28px;height:28px}
-.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em;flex:none}
+.brand-mark{display:flex;align-items:center;height:26px}
+.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+.brand-mark .dark-logo{mix-blend-mode:screen}
+.brand-mark .light-logo{mix-blend-mode:multiply}
+.brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
+.mobile-dash{display:none}
+@media (max-width:760px){.mobile-dash{display:inline-flex}}
+@media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
 @media (prefers-color-scheme: dark){.brand-mark .light-logo{display:none}}
 @media (prefers-color-scheme: light){.brand-mark .dark-logo{display:none}}
 .links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
@@ -215,15 +221,15 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 <header class="nav">
   <div class="wrap">
     <div class="nav-in">
-      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span><span>OpenInv</span></a>
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
       <nav class="links" id="links" aria-label="Main">
         <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
         <a href="sounds.html">Sound Effects</a>
         <a href="memes.html" class="active">Meme Engine</a>
-        <a href="index.html#features">Features</a>
-        <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm mobile-dash" href="dashboard.html">Dashboard</a>
         <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
@@ -579,19 +585,43 @@ var giphyMissingKey=false;
 var wikiOffset=0;
 
 var CATEGORY_META={
-  trending:  { label:'Trending',       subreddits:['memes','dankmemes'], keywords:['trending','viral','popular'] },
+  trending:  { label:'Trending',       subreddits:['memes','wholesomememes'], keywords:['trending','viral','popular'] },
   popular:   { label:'Popular',        subreddits:['memes','wholesomememes'], keywords:['popular','classic'] },
   gaming:    { label:'Gaming',         subreddits:['gaming','gamememes'], keywords:['game','gaming','gamer','xbox','playstation','pc'] },
   gta6:      { label:'GTA 6',          subreddits:['GTA6','GTAV'], keywords:['gta 6','gta vi','grand theft','lucia','vice city'] },
   gtav:      { label:'GTA V',          subreddits:['GTAV','gtaonline'], keywords:['gta','grand theft','cj','trevor'] },
   rdr2:      { label:'RDR2',           subreddits:['reddeadredemption2','RedDeadMemes','RDR2'], keywords:['red dead','arthur','cowboy','rdr'] },
   minecraft: { label:'Minecraft',      subreddits:['MinecraftMemes'], keywords:['minecraft','creeper','steve','block'] },
-  anime:     { label:'Anime',          subreddits:['animemes','goodanimemes','anime_irl'], keywords:['anime','manga','naruto','goku'] },
+  anime:     { label:'Anime',          subreddits:['wholesomeanimemes','anime_irl'], keywords:['anime','manga','naruto','goku'] },
   reaction:  { label:'Reaction memes', subreddits:['reactiongifs','MemeTemplatesOfficial'], keywords:['reaction','face','confused','shocked','laugh'] },
-  funny:     { label:'Funny',          subreddits:['funny','memes'], keywords:['funny','laugh','dog','cat'] },
-  random:    { label:'Random',         subreddits:['memes','gaming','funny'], keywords:[] },
-  custom:    { label:'Custom search',  subreddits:['memes','dankmemes'], keywords:[] }
+  funny:     { label:'Funny',          subreddits:['funny','wholesomememes'], keywords:['funny','laugh','dog','cat'] },
+  random:    { label:'Random',         subreddits:['memes','gaming','wholesomememes'], keywords:[] },
+  custom:    { label:'Custom search',  subreddits:['memes','wholesomememes'], keywords:[] }
 };
+
+var BLOCKED_RE=/\b(nsfw|xxx|porn|porno|pornography|hentai|ecchi|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
+function normSafety(s){
+  return String(s||'').toLowerCase()
+    .replace(/18\s*\+/g,' nsfw ')
+    .replace(/[@]/g,'a').replace(/[$]/g,'s').replace(/[0]/g,'o')
+    .replace(/[1!]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5]/g,'s');
+}
+function isCleanText(s){
+  var raw=String(s||'');
+  if(/18\s*\+/i.test(raw)) return false;
+  if(BLOCKED_RE.test(raw)) return false;
+  if(BLOCKED_RE.test(normSafety(raw))) return false;
+  return true;
+}
+function isCleanMeme(item){
+  if(!item) return false;
+  if(!isCleanText(item.title)) return false;
+  if(!isCleanText(item.author)) return false;
+  if(Array.isArray(item.tags)){
+    for(var i=0;i<item.tags.length;i++){ if(!isCleanText(item.tags[i])) return false; }
+  }
+  return true;
+}
 
 var authWall=document.getElementById('auth-wall');
 var app=document.getElementById('app');
@@ -988,6 +1018,21 @@ function dedupeItems(list){
 }
 
 function runDiscovery(cat,query){
+  var cleanQ=(query||'').trim();
+  if(cleanQ && !isCleanText(cleanQ)){
+    showMsg('Search blocked — 18+, sexual, and cuss words are not allowed.','err');
+    resultsGrid.innerHTML='';
+    giphySection.hidden=true;
+    filterBar.hidden=true;
+    loadMoreWrap.hidden=true;
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Keep searches clean — 18+, sexual, and cuss words are blocked on OpenInv.';
+    resultsState.appendChild(box);
+    resultsState.style.display='flex';
+    return;
+  }
   if(!rateLimit('discover',25,60*1000)){
     showMsg('Too many searches. Please wait a moment.','err');
     return;
@@ -1018,7 +1063,7 @@ function runDiscovery(cat,query){
     else if(ql.indexOf('gta')!==-1) subs=['GTAV','GTA6','gtaonline'];
     else if(ql.indexOf('rdr')!==-1 || ql.indexOf('red dead')!==-1) subs=['reddeadredemption2','RedDeadMemes','RDR2'];
     else if(ql.indexOf('minecraft')!==-1) subs=['MinecraftMemes'];
-    else if(ql.indexOf('anime')!==-1) subs=['animemes','goodanimemes'];
+    else if(ql.indexOf('anime')!==-1) subs=['wholesomeanimemes','anime_irl'];
     else if(ql.indexOf('reaction')!==-1) subs=['reactiongifs','MemeTemplatesOfficial'];
     else if(ql.indexOf('game')!==-1 || ql.indexOf('gaming')!==-1) subs=['gaming','gamememes'];
   }
@@ -1059,8 +1104,8 @@ function runDiscovery(cat,query){
       combined=community.concat(catTpls);
     }
 
-    allResults=dedupeItems(combined);
-    giphyResults=dedupeItems(gp.items||[]);
+    allResults=dedupeItems(combined).filter(isCleanMeme);
+    giphyResults=dedupeItems(gp.items||[]).filter(isCleanMeme);
     giphyMissingKey=!!gp.missingKey;
 
     if(giphyMissingKey){

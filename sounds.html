@@ -1,13 +1,13 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects — OpenInv</title>
-<meta name="description" content="Search, preview and save sound effects from Wikimedia Commons. Free for logged-in OpenInv users.">
+<meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
 <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://*.freesound.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org https://*.freesound.org blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
@@ -49,15 +49,21 @@ img,svg{max-width:100%}
 /* nav */
 header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
-.brand-mark{display:block;width:28px;height:28px}
-.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em;flex:none}
+.brand-mark{display:flex;align-items:center;height:26px}
+.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+.brand-mark .dark-logo{mix-blend-mode:screen}
+.brand-mark .light-logo{mix-blend-mode:multiply}
+.brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
 @media (prefers-color-scheme: dark){
   .brand-mark .light-logo{display:none}
 }
 @media (prefers-color-scheme: light){
   .brand-mark .dark-logo{display:none}
 }
+.mobile-home{display:none}
+@media (max-width:760px){.mobile-home{display:inline-flex}}
+@media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
 .links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
 .links a{text-decoration:none;transition:color .2s}
 .links a:hover,.links a.active{color:#fff}
@@ -135,7 +141,10 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
 .save-btn:hover{border-color:rgba(255,255,255,.28);color:#fff}
 .save-btn.saved{background:rgba(54,214,126,.12);border-color:rgba(54,214,126,.3);color:var(--green)}
-.save-btn svg{width:14px;height:14px;flex:none}
+.save-btn svg,.dl-btn svg{width:14px;height:14px;flex:none}
+.dl-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap}
+.dl-btn:hover{border-color:rgba(185,171,255,.45);color:var(--lav)}
+.card-btn-row{display:flex;align-items:center;gap:6px}
 .card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .licence-link{font-size:11.5px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
 .licence-link:hover{color:var(--muted)}
@@ -157,8 +166,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 @media(max-width:760px){
   .links{display:none}
   .menu-btn{display:grid}
-  .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px;z-index:40}
-  .links.open a{padding:12px 14px;border-radius:12px}
   .sounds-grid{grid-template-columns:1fr}
   .filter-bar{flex-direction:column;align-items:flex-start}
   .result-count{margin-left:0}
@@ -174,22 +181,23 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
 <header class="nav">
   <div class="wrap">
-    <div class="nav-in" style="position:relative">
-      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span>OpenInv</a>
-      <nav class="links" id="links" aria-label="Main">
+    <div class="nav-in">
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
+      <nav class="links" aria-label="Main">
         <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
         <a href="sounds.html" class="active">Sound Effects</a>
         <a href="memes.html">Meme Engine</a>
-        <a href="index.html#features">Features</a>
         <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm mobile-home" href="dashboard.html">Dashboard</a>
         <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
           <button class="btn btn-ghost btn-sm" id="nav-signout" type="button">Sign out</button>
         </div>
-        <button class="menu-btn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">
+        <button class="menu-btn" id="menu" aria-expanded="false" aria-label="Open menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
@@ -202,8 +210,8 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
     <!-- AUTH WALL (shown when logged out) -->
     <div id="auth-wall" class="auth-wall" hidden>
-      <div class="ico-big">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+      <div class="ico-big" style="padding:0;overflow:hidden;border:none;background:transparent">
+        <img src="assets/img/openinv-icon.png" alt="OpenInv" style="width:100%;height:100%;object-fit:cover;border-radius:20px">
       </div>
       <h2>Sound Effect Search</h2>
       <p>Sign in to search, preview and save free sound effects — all in one place.</p>
@@ -220,7 +228,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div style="text-align:center;margin-bottom:36px">
         <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
         <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
-        <p style="color:var(--muted);font-size:17px;margin:0">Free Creative Commons &amp; Public Domain audio. Preview, pick, save.</p>
+        <p style="color:var(--muted);font-size:17px;margin:0">Powered by Freesound. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
@@ -254,7 +262,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <select id="source-select">
             <option value="all">Source: All</option>
             <option value="freesound">Freesound</option>
-            <option value="wikimedia">Wikimedia Commons</option>
+            <option value="openverse">Other free libraries</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -269,7 +277,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div id="panel-saved" hidden>
         <div id="saved-state" class="state-box">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <p>No saved sounds yet. Search and hit Save on any result.</p>
+          <p>No saved sounds yet. Search and hit Save — synced across all devices with your account.</p>
         </div>
         <div class="sounds-grid" id="saved-grid"></div>
       </div>
@@ -327,27 +335,13 @@ function rateLimit(k,n,ms){
   r.c++; _rl[k]=r; return r.c<=n;
 }
 
-var menuBtn=document.getElementById('menu'), navLinks=document.getElementById('links');
-if(menuBtn && navLinks){
-  menuBtn.addEventListener('click',function(){
-    var open=navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded',open?'true':'false');
-  });
-  navLinks.addEventListener('click',function(e){
-    if(e.target && e.target.tagName==='A'){
-      navLinks.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded','false');
-    }
-  });
-}
-
 /* ================================================================
    SUPABASE INIT
    ================================================================ */
 var sb=null;
 if(SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY'&&window.supabase){
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
-    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storageKey:'openinv-auth'}
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}   /* default storage key, same as index.html, so login is shared */
   });
 }
 
@@ -408,6 +402,7 @@ function renderNav(user){
   }
 }
 
+var _didInitUrl=false;
 function showApp(user){
   currentUser=user;
   renderNav(user);
@@ -415,6 +410,12 @@ function showApp(user){
     authWall.hidden=true;
     app.hidden=false;
     loadSaved();
+    if(!_didInitUrl){
+      _didInitUrl=true;
+      var qp=new URLSearchParams(location.search).get('q');
+      if(qp && isCleanText(qp)){ qInput.value=qp; doSearch(qp); }
+      else if(location.hash==='#saved'){ switchTab('saved'); }
+    }
   } else {
     authWall.hidden=false;
     app.hidden=true;
@@ -483,6 +484,34 @@ function switchTab(t){
   panelSearch.hidden=t!=='search';
   panelSaved.hidden=t!=='saved';
   stopAudio();
+  if(t==='saved') loadSaved();
+}
+
+/* ================================================================
+   SAFETY FILTER (blocks 18+, sexualization, cuss words)
+   ================================================================ */
+var BLOCKED_RE=/\b(nsfw|xxx|porn|porno|pornography|hentai|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
+function normSafety(s){
+  return String(s||'').toLowerCase()
+    .replace(/18\s*\+/g,' nsfw ')
+    .replace(/[@]/g,'a').replace(/[$]/g,'s').replace(/[0]/g,'o')
+    .replace(/[1!]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5]/g,'s');
+}
+function isCleanText(s){
+  var raw=String(s||'');
+  if(/18\s*\+/i.test(raw)) return false;
+  if(BLOCKED_RE.test(raw)) return false;
+  if(BLOCKED_RE.test(normSafety(raw))) return false;
+  return true;
+}
+function isCleanSound(item){
+  if(!item) return false;
+  if(!isCleanText(item.name)) return false;
+  if(!isCleanText(item.artist)) return false;
+  if(Array.isArray(item.tags)){
+    for(var i=0;i<item.tags.length;i++){ if(!isCleanText(item.tags[i])) return false; }
+  }
+  return true;
 }
 
 /* ================================================================
@@ -492,6 +521,19 @@ searchForm.addEventListener('submit',function(e){
   e.preventDefault();
   var q=qInput.value.trim();
   if(!q) return;
+  if(!isCleanText(q)){
+    showMsg('Search blocked — 18+, sexual, and cuss words are not allowed.','err');
+    resultsGrid.innerHTML='';
+    filterBar.hidden=true;
+    resultCount.textContent='';
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Keep searches clean — 18+, sexual, and cuss words are blocked on OpenInv.';
+    resultsState.appendChild(box);
+    resultsState.style.display='flex';
+    return;
+  }
   if(!rateLimit('search',20,60*1000)){ showMsg('Too many searches. Wait a moment.','err'); return; }
   doSearch(q);
 });
@@ -515,8 +557,11 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  Promise.all([fetchFreesoundProxy(q), fetchWikimedia(q)]).then(function(arrs){
-    allResults=arrs[0].concat(arrs[1]);
+  Promise.all([
+    fetchFreesoundProxy(q),
+    fetchOpenverse(q).catch(function(){ return []; })
+  ]).then(function(arrs){
+    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])).filter(isCleanSound));
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
@@ -557,12 +602,12 @@ function renderResults(){
 }
 
 /* ================================================================
-   API: FREESOUND (via Netlify Function proxy)
+   API: FREESOUND (via Vercel /api/freesound proxy)
    ================================================================ */
 function fetchFreesoundProxy(q){
-  return fetch('/.netlify/functions/freesound?q='+encodeURIComponent(q)).then(function(r){
-    if(!r.ok) return [];
-    return r.json().then(function(d){
+  return fetch('/api/freesound?q='+encodeURIComponent(q)).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if(!r.ok) throw new Error(d.error||('Freesound '+r.status));
       return (d.results||[]).map(function(s){
         return {
           source:'freesound',
@@ -583,45 +628,73 @@ function fetchFreesoundProxy(q){
 }
 
 /* ================================================================
-   API: WIKIMEDIA COMMONS (FREE, NO KEY, CORS)
+   API: OPENVERSE (free, no key, CORS) - Freesound and other CC libraries
    ================================================================ */
-function stripHtml(s){ return String(s||'').replace(/<[^>]*>/g,'').trim(); }
-function fetchWikimedia(q){
-  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
-    +'&gsrsearch='+encodeURIComponent(q+' filetype:audio')
-    +'&gsrnamespace=6&gsrlimit=24&prop=imageinfo'
-    +'&iiprop=url|size|mime|extmetadata&format=json&origin=*';
-  return fetch(url).then(function(r){
-    if(!r.ok) throw new Error('Wikimedia '+r.status);
-    return r.json();
-  }).then(function(d){
-    var pages=(d.query&&d.query.pages)||{};
-    return Object.keys(pages).map(function(pid){
-      var p=pages[pid];
-      var ii=(p.imageinfo&&p.imageinfo[0])||{};
-      var mime=ii.mime||'';
-      if(!ii.url||mime.indexOf('midi')!==-1||/\.mid$/i.test(ii.url)) return null;
-      var meta=ii.extmetadata||{};
-      var cleanName=(p.title||'Sound').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
-      var ext=(p.title||'').split('.').pop().toUpperCase();
-      var lic=(meta.LicenseShortName&&stripHtml(meta.LicenseShortName.value))||'CC / PD';
-      var licUrl=(meta.LicenseUrl&&meta.LicenseUrl.value)||'https://commons.wikimedia.org/';
-      var artist=(meta.Artist&&stripHtml(meta.Artist.value))||'';
-      return {
-        source:'wikimedia',
-        id:'wm_'+pid,
-        raw_id:String(pid),
-        name:cleanName,
-        artist:artist.slice(0,60),
-        duration:0,
-        tags:[ext||'AUDIO', lic].filter(Boolean),
-        preview_url:ii.url,
-        licence:lic,
-        licence_url:licUrl,
-        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_'))
-      };
-    }).filter(Boolean);
+function ovLicence(x){
+  var l=String(x.license||'').toLowerCase(), v=x.license_version||'';
+  if(l==='cc0') return 'CC0';
+  if(l==='pdm') return 'Public domain';
+  return l ? 'CC '+l.toUpperCase()+(v?' '+v:'') : 'See source';
+}
+function ovMap(x){
+  if(!x||!x.url||String(x.url).indexOf('https://')!==0) return null;
+  var fs=x.source==='freesound';
+  return {
+    source: fs?'freesound':'openverse',
+    badge: fs?'Freesound':String(x.source||'Open library'),
+    id:(fs?'fs_':'ov_')+(fs?(x.foreign_identifier||x.id):x.id),
+    raw_id:String(fs?(x.foreign_identifier||x.id):x.id),
+    name:String(x.title||'Untitled').slice(0,120),
+    artist:String(x.creator||'').slice(0,60),
+    duration:Math.round((x.duration||0)/1000),
+    tags:(x.tags||[]).map(function(t){ return t&&t.name; }).filter(Boolean).slice(0,5),
+    preview_url:x.url,
+    licence:ovLicence(x),
+    licence_url:x.license_url||'',
+    page_url:(x.foreign_landing_url&&String(x.foreign_landing_url).indexOf('https://')===0)?x.foreign_landing_url:''
+  };
+}
+function ovGet(extra){
+  return fetch('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}})
+    .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
+    .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); });
+}
+function fetchOpenverse(q){
+  var e=encodeURIComponent(q);
+  /* A: Freesound, the best sound effect library. B: other libraries tagged sound effect (no music, no nature recordings, no Wikimedia). */
+  var jobs=[
+    ovGet('q='+e+'&source=freesound'),
+    ovGet('q='+e+'&category=sound_effect&excluded_source=freesound,wikimedia_audio,inaturalist,jamendo')
+  ].map(function(p){ return p.then(function(v){ return {v:v}; },function(err){ return {err:err}; }); });
+  return Promise.all(jobs).then(function(res){
+    if(res[0].err && res[1].err) throw res[0].err;
+    return (res[0].v||[]).concat(res[1].v||[]);
   });
+}
+
+/* ================================================================
+   ACCURACY: drop duplicates, then rank by how well the title and tags match the search
+   ================================================================ */
+function dedupe(list){
+  var seen={}; return list.filter(function(x){ var k=x.source+':'+x.raw_id; if(seen[k]) return false; seen[k]=1; return true; });
+}
+function rankResults(q,list){
+  var words=String(q).toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length>1; });
+  if(!words.length) return list;
+  var phrase=words.join(' ');
+  var scored=list.map(function(x,i){
+    var name=x.name.toLowerCase(), tags=(x.tags||[]).join(' ').toLowerCase(), sc=0;
+    words.forEach(function(w){ if(name.indexOf(w)!==-1) sc+=3; if(tags.indexOf(w)!==-1) sc+=1.5; });
+    if(words.length>1 && name.indexOf(phrase)!==-1) sc+=2;
+    var hit=sc>0;
+    if(x.duration>60) sc-=1;
+    if(x.source==='freesound') sc+=0.5;
+    return {x:x,sc:sc,i:i,hit:hit};
+  });
+  var hits=scored.filter(function(o){ return o.hit; });
+  var use=hits.length ? hits : scored;
+  use.sort(function(a,b){ return (b.sc-a.sc)||(a.i-b.i); });
+  return use.map(function(o){ return o.x; });
 }
 
 /* ================================================================
@@ -641,7 +714,7 @@ function buildCard(r, isSaved){
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
   badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-jm');
-  badge.textContent=r.source==='freesound'?'Freesound':'Wikimedia';
+  badge.textContent=r.source==='freesound'?'Freesound':(r.badge||'Open library');
   top.appendChild(titleEl);
   top.appendChild(badge);
 
@@ -768,8 +841,19 @@ function buildCard(r, isSaved){
     }
   });
 
+  var dlBtn=document.createElement('a');
+  dlBtn.className='dl-btn';
+  dlBtn.href='/api/download?url='+encodeURIComponent(r.preview_url)+'&name='+encodeURIComponent(r.name||'sound-effect');
+  dlBtn.setAttribute('download',(r.name||'sound-effect').replace(/[^a-zA-Z0-9._-]+/g,'-')+'.mp3');
+  dlBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>MP3';
+
+  var btnRow=document.createElement('div');
+  btnRow.className='card-btn-row';
+  btnRow.appendChild(dlBtn);
+  btnRow.appendChild(saveBtn);
+
   actions.appendChild(licLink);
-  actions.appendChild(saveBtn);
+  actions.appendChild(btnRow);
 
   div.appendChild(top);
   div.appendChild(meta);
@@ -786,7 +870,7 @@ function saveSound(r,key,saveBtn){
   if(!sb||!currentUser) return;
   if(!rateLimit('save',30,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
   saveBtn.disabled=true;
-  sb.from('saved_sounds').insert({
+  sb.from('saved_sounds').upsert({
     user_id:currentUser.id,
     source:r.source,
     sound_id:r.raw_id,
@@ -796,9 +880,9 @@ function saveSound(r,key,saveBtn){
     licence:r.licence||'',
     duration:r.duration||0,
     tags:r.tags||[]
-  }).select().then(function(res){
+  },{onConflict:'user_id,source,sound_id'}).select().then(function(res){
     saveBtn.disabled=false;
-    if(res.error){ showMsg('Could not save. '+safeErr(res.error.message),'err'); return; }
+    if(res.error){ showMsg('Could not save: '+(res.error.message||'Try again.'),'err'); return; }
     savedIds[key]=res.data[0].id;
     saveBtn.className='save-btn saved';
     saveBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved';
@@ -860,6 +944,7 @@ function loadSaved(){
       savedIds[key]=row.id;
       var r={
         source:row.source,
+        badge:row.source==='wikimedia'?'Wikimedia':'',
         id:key,
         raw_id:row.sound_id,
         name:row.name,

@@ -7,6 +7,35 @@ const DEFAULT_SUPABASE_URL = 'https://lyytexyeumzibgzywzhh.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
 const GIPHY_BASE = 'https://api.giphy.com/v1/gifs';
 const REQUEST_TIMEOUT_MS = 10000;
+const BLOCKED_RE = /\b(nsfw|xxx|porn|porno|pornography|hentai|ecchi|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
+
+function normalizeSafety(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/18\s*\+/g, ' nsfw ')
+    .replace(/[@]/g, 'a')
+    .replace(/[$]/g, 's')
+    .replace(/[0]/g, 'o')
+    .replace(/[1!]/g, 'i')
+    .replace(/[3]/g, 'e')
+    .replace(/[4]/g, 'a')
+    .replace(/[5]/g, 's');
+}
+
+function isCleanText(s) {
+  const raw = String(s || '');
+  if (/18\s*\+/i.test(raw)) return false;
+  if (BLOCKED_RE.test(raw)) return false;
+  if (BLOCKED_RE.test(normalizeSafety(raw))) return false;
+  return true;
+}
+
+function isCleanGiphy(g) {
+  if (!g) return false;
+  const rating = String(g.rating || '').toLowerCase();
+  if (rating && rating !== 'g' && rating !== 'pg') return false;
+  return isCleanText(g.title) && isCleanText(g.username) && isCleanText(g.slug);
+}
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -129,13 +158,16 @@ module.exports = async function handler(req, res) {
   if (q.length > 50) {
     return sendJson(res, 400, { error: 'Query must be at most 50 characters' });
   }
+  if (q && !isCleanText(q)) {
+    return sendJson(res, 400, { error: 'Search term blocked: keep it family-friendly.' });
+  }
 
   let endpoint = GIPHY_BASE + '/trending';
   const qs = new URLSearchParams({
     api_key: giphyKey,
     limit: String(limitNum),
     offset: String(offsetNum),
-    rating: 'pg-13'
+    rating: 'pg'
   });
 
   if (mode === 'search') {
@@ -159,7 +191,7 @@ module.exports = async function handler(req, res) {
     }
 
     const body = await upstream.json();
-    const items = (body.data || []).map((g) => {
+    const items = (body.data || []).filter(isCleanGiphy).map((g) => {
       const images = g.images || {};
       const fixed = images.fixed_width || images.downsized || images.original || {};
       const still = images.fixed_width_still || images.original_still || fixed;
