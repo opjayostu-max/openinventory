@@ -54,11 +54,11 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 @media (prefers-color-scheme: dark){.brand-mark .light-logo{display:none}}
 @media (prefers-color-scheme: light){.brand-mark .dark-logo{display:none}}
 .links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
-.links a{text-decoration:none;transition:color .2s}
+.links a{text-decoration:none;transition:color .2s;white-space:nowrap}
 .links a:hover,.links a.active{color:var(--text);font-weight:600}
-.nav-cta{display:flex;align-items:center;gap:8px}
+.nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font:inherit;font-weight:550;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:all .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font:inherit;font-weight:550;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s}
 .btn-primary{background:#f2f2f4;color:#0b0b0d}
 .btn-primary:hover{background:var(--green);color:#04170d}
 .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}

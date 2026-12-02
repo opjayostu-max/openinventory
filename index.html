@@ -125,14 +125,14 @@
   }
   .nav-dash{border-color:rgba(54,214,126,.35);color:var(--green)}
   .nav-dash:hover{border-color:var(--green);background:rgba(54,214,126,.1)}
-  .links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
-  .links a{text-decoration:none;transition:color .2s}
+  .links{display:flex;gap:20px;font-size:14px;color:var(--muted)}
+  .links a{text-decoration:none;transition:color .2s;white-space:nowrap}
   .links a:hover{color:#fff}
-  .nav-cta{display:flex;align-items:center;gap:8px}
+  .nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
   .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer}
 
   /* buttons */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s,border-color .2s,color .2s}
   .btn-primary{background:#f2f2f4;color:#0b0b0d}
   .btn-primary:hover{background:var(--green)}
   .btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
@@ -332,14 +332,11 @@
     <div class="nav-in" style="position:relative">
       <a class="brand" href="#top" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
       <nav class="links" id="links" aria-label="Main">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="memes.html" style="color:#b9abff;font-weight:600">Meme Engine</a>
-        <a href="#audience">Who it's for</a>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
-        <a href="#legal">Legal</a>
-        <a href="#cookies">Cookies</a>
+        <a href="sounds.html">Sounds</a>
+        <a href="memes.html" style="color:#b9abff;font-weight:600">Memes</a>
         <div class="mobile-auth" id="mobile-auth">
           <button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button>
           <button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>
