@@ -7,7 +7,7 @@
 <meta name="description" content="Discover trending memes, templates, and gaming memes, create custom memes in your browser, and save favourites. For signed-in OpenInv users.">
 <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.imgflip.com https://api.memegen.link https://*.giphy.com https://i.redd.it https://preview.redd.it https://i.imgur.com https://upload.wikimedia.org; connect-src 'self' https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.imgflip.com https://api.memegen.link https://*.giphy.com https://i.redd.it https://preview.redd.it https://i.imgur.com https://upload.wikimedia.org; media-src https://*.giphy.com https://upload.wikimedia.org blob:; connect-src 'self' https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com https://*.giphy.com https://upload.wikimedia.org; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
@@ -112,6 +112,11 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .search-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--green);color:#04170d;border:0;border-radius:12px;width:40px;height:40px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
 .search-btn:hover{background:#2bbd6c}
 .search-btn svg{width:18px;height:18px}
+.media-switch{display:flex;justify-content:center;gap:8px;margin:0 auto 18px}
+.media-btn{padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;transition:all .18s}
+.media-btn:hover{border-color:rgba(255,255,255,.26);color:#fff}
+.media-btn.active{background:var(--green);color:#04170d;border-color:var(--green)}
+.meme-media video{width:100%;height:100%;object-fit:contain;display:block}
 
 .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:880px;margin:0 auto 26px}
 .cat-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:99px;cursor:pointer;transition:all .18s}
@@ -286,6 +291,12 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
             </button>
           </div>
         </form>
+
+        <div class="media-switch" id="media-switch" role="group" aria-label="Meme format">
+          <button class="media-btn active" type="button" data-media="photo">Photo Memes</button>
+          <button class="media-btn" type="button" data-media="video">Video Memes</button>
+          <button class="media-btn" type="button" data-media="all">All</button>
+        </div>
 
         <div class="cats" id="category-bar" role="group" aria-label="Meme categories">
           <button class="cat-btn active" type="button" data-cat="trending">Trending</button>
@@ -583,6 +594,8 @@ var giphyOffset=0;
 var giphyResults=[];
 var giphyMissingKey=false;
 var wikiOffset=0;
+var mediaMode='photo';
+var mediaSwitch=document.getElementById('media-switch');
 
 var CATEGORY_META={
   trending:  { label:'Trending',       subreddits:['memes','wholesomememes'], keywords:['trending','viral','popular'] },
@@ -904,12 +917,54 @@ function fetchMemeApiSubreddit(sub,count,forceFresh){
           attribution:'r/'+(m.subreddit||'memes'),
           score:Number(m.ups)||0,
           tags:[m.subreddit ? 'r/'+m.subreddit : 'Meme'],
+          is_video:/\.gif(\?|$)/i.test(img),
           cors_canvas:false
         };
       });
       memeApiCache[key]=items;
       return items;
     }).catch(function(){ return []; });
+}
+
+function fetchWikimediaVideoMemes(q,offset){
+  var searchTerm=(q||'funny')+' filetype:video';
+  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+    +'&gsrsearch='+encodeURIComponent(searchTerm)
+    +'&gsrnamespace=6&gsrlimit=18&gsroffset='+(offset||0)
+    +'&prop=imageinfo&iiprop=url|size|mime|thumburl|extmetadata&iiurlwidth=480&format=json&origin=*';
+  return fetchWithTimeout(url,{},9000).then(function(r){
+    if(!r.ok) throw new Error('Wikimedia '+r.status);
+    return r.json();
+  }).then(function(d){
+    var pages=(d.query && d.query.pages) || {};
+    return Object.keys(pages).map(function(pid){
+      var p=pages[pid];
+      var ii=(p.imageinfo && p.imageinfo[0]) || {};
+      var mime=ii.mime || '';
+      var vid=sanitizeHttpUrl(ii.url);
+      if(!vid || !/^(video|application\/ogg)/i.test(mime)) return null;
+      var meta=ii.extmetadata || {};
+      var cleanName=(p.title || 'Video Meme').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      var lic=(meta.LicenseShortName && String(meta.LicenseShortName.value).replace(/<[^>]*>/g,'').trim()) || 'CC / PD';
+      var artist=(meta.Artist && String(meta.Artist.value).replace(/<[^>]*>/g,'').trim()) || '';
+      return {
+        source:'wikimedia',
+        id:'wmv_'+pid,
+        raw_id:String(pid),
+        title:cleanName,
+        image_url:sanitizeHttpUrl(ii.thumburl) || vid,
+        preview_url:sanitizeHttpUrl(ii.thumburl) || vid,
+        video_url:vid,
+        is_video:true,
+        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_')),
+        author:artist.slice(0,50),
+        attribution:lic,
+        score:0,
+        tags:['Video', lic],
+        cors_canvas:false
+      };
+    }).filter(Boolean);
+  }).catch(function(){ return []; });
 }
 
 function fetchWikimediaMemes(q,offset){
@@ -1076,23 +1131,25 @@ function runDiscovery(cat,query){
     currentQuery ? searchMemegen(currentQuery) : loadMemegenTemplates(),
     Promise.all(subPromises),
     currentQuery ? fetchWikimediaMemes(currentQuery,0) : Promise.resolve([]),
-    fetchGiphyProxy(giphyMode,giphyQuery,0)
+    fetchGiphyProxy(giphyMode,giphyQuery,0),
+    mediaMode!=='photo' ? fetchWikimediaVideoMemes(currentQuery||meta.label,0) : Promise.resolve([]),
+    mediaMode!=='photo' ? fetchMemeApiSubreddit('reactiongifs',24,forceFresh) : Promise.resolve([])
   ]).then(function(res){
-    var imgflip=res[0], memegen=res[1], subArrays=res[2], wiki=res[3], gp=res[4];
-    var community=[].concat.apply([],subArrays);
+    var imgflip=res[0], memegen=res[1], subArrays=res[2], wiki=res[3], gp=res[4], wikiVid=res[5], gifSub=res[6];
+    var community=[].concat.apply([],subArrays).concat(gifSub||[]);
     var combined=[];
 
     if(currentQuery){
       var tplMatches=imgflip.filter(function(i){ return matchesQuery(i,currentQuery); }).concat(memegen);
       var commMatches=community.filter(function(i){ return matchesQuery(i,currentQuery); });
       if(commMatches.length===0 && subs[0]!=='memes') commMatches=community;
-      combined=wiki.concat(tplMatches, commMatches);
+      combined=wikiVid.concat(wiki, tplMatches, commMatches);
     }else if(cat==='trending'){
-      combined=community.concat(imgflip.slice(0,24), memegen.slice(0,16));
+      combined=wikiVid.concat(community, imgflip.slice(0,24), memegen.slice(0,16));
     }else if(cat==='popular'){
-      combined=imgflip.slice(0,40).concat(memegen.slice(0,24), community);
+      combined=wikiVid.concat(imgflip.slice(0,40), memegen.slice(0,24), community);
     }else if(cat==='random'){
-      combined=community.concat(imgflip.slice(0,30));
+      combined=wikiVid.concat(community, imgflip.slice(0,30));
       for(var i=combined.length-1;i>0;i--){
         var j=Math.floor(Math.random()*(i+1));
         var tmp=combined[i]; combined[i]=combined[j]; combined[j]=tmp;
@@ -1101,7 +1158,7 @@ function runDiscovery(cat,query){
       var catTpls=imgflip.concat(memegen).filter(function(item){
         return meta.keywords.some(function(kw){ return matchesQuery(item,kw); });
       });
-      combined=community.concat(catTpls);
+      combined=wikiVid.concat(community, catTpls);
     }
 
     allResults=dedupeItems(combined).filter(isCleanMeme);
@@ -1152,7 +1209,12 @@ function checkDeepLink(){
 function getFilteredResults(){
   var src=sourceSelect.value;
   var srt=sortSelect.value;
-  var list=allResults.filter(function(r){ return src==='all' || r.source===src; });
+  var list=allResults.filter(function(r){
+    if(src!=='all' && r.source!==src) return false;
+    if(mediaMode==='photo') return !r.is_video;
+    if(mediaMode==='video') return !!r.is_video;
+    return true;
+  });
   if(srt==='title_asc'){
     list=list.slice().sort(function(a,b){ return a.title.localeCompare(b.title); });
   }
@@ -1269,6 +1331,18 @@ searchForm.addEventListener('submit',function(e){
   runDiscovery('custom',q);
 });
 
+mediaSwitch.addEventListener('click',function(e){
+  var btn=e.target.closest && e.target.closest('.media-btn');
+  if(!btn) return;
+  var next=btn.getAttribute('data-media');
+  if(!next || next===mediaMode) return;
+  mediaMode=next;
+  [].forEach.call(mediaSwitch.querySelectorAll('.media-btn'),function(b){
+    b.classList.toggle('active', b===btn);
+  });
+  runDiscovery(activeCat, currentQuery);
+});
+
 catBar.addEventListener('click',function(e){
   var btn=e.target.closest && e.target.closest('.cat-btn');
   if(!btn) return;
@@ -1306,7 +1380,7 @@ function sourceClass(src){
 }
 
 function downloadImage(item){
-  var url=sanitizeHttpUrl(item.image_url);
+  var url=sanitizeHttpUrl(item.video_url || item.mp4_url || item.image_url);
   if(!url) return;
   var ext=url.split('?')[0].split('.').pop().toLowerCase();
   if(!/^(png|jpe?g|gif|webp)$/.test(ext)) ext='jpg';
@@ -1420,17 +1494,33 @@ function buildCard(item,isSavedPanel){
   card.className='meme-card';
   card.dataset.key=key;
 
-  var mediaBtn=document.createElement('button');
-  mediaBtn.type='button';
-  mediaBtn.className='meme-media';
-  mediaBtn.setAttribute('aria-label','Preview '+item.title);
-  var img=document.createElement('img');
-  img.loading='lazy';
-  img.decoding='async';
-  img.src=sanitizeHttpUrl(item.preview_url || item.image_url);
-  img.alt=item.title;
-  mediaBtn.appendChild(img);
-  mediaBtn.addEventListener('click',function(){ openPreview(item); });
+  var vidSrc=sanitizeHttpUrl(item.video_url || item.mp4_url);
+  var mediaEl;
+  if(vidSrc){
+    mediaEl=document.createElement('div');
+    mediaEl.className='meme-media';
+    var vid=document.createElement('video');
+    vid.controls=true;
+    vid.playsInline=true;
+    vid.loop=true;
+    vid.muted=true;
+    vid.preload='metadata';
+    if(item.preview_url && item.preview_url!==vidSrc) vid.poster=sanitizeHttpUrl(item.preview_url);
+    vid.src=vidSrc;
+    mediaEl.appendChild(vid);
+  }else{
+    mediaEl=document.createElement('button');
+    mediaEl.type='button';
+    mediaEl.className='meme-media';
+    mediaEl.setAttribute('aria-label','Preview '+item.title);
+    var img=document.createElement('img');
+    img.loading='lazy';
+    img.decoding='async';
+    img.src=sanitizeHttpUrl(item.preview_url || item.image_url);
+    img.alt=item.title;
+    mediaEl.appendChild(img);
+    mediaEl.addEventListener('click',function(){ openPreview(item); });
+  }
 
   var body=document.createElement('div');
   body.className='meme-body';
@@ -1506,7 +1596,7 @@ function buildCard(item,isSavedPanel){
   srcLink.rel='noopener noreferrer';
   srcLink.textContent='Source';
 
-  actions.appendChild(studioBtn);
+  if(!item.video_url) actions.appendChild(studioBtn);
   actions.appendChild(saveBtn);
   actions.appendChild(dlBtn);
   actions.appendChild(copyBtn);
@@ -1518,7 +1608,7 @@ function buildCard(item,isSavedPanel){
   if(tagsWrap.children.length) body.appendChild(tagsWrap);
   body.appendChild(actions);
 
-  card.appendChild(mediaBtn);
+  card.appendChild(mediaEl);
   card.appendChild(body);
   return card;
 }

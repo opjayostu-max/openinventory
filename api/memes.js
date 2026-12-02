@@ -202,6 +202,7 @@ module.exports = async function handler(req, res) {
         raw_id: String(g.id),
         title: (g.title || 'GIF').trim() || 'GIF',
         image_url: orig.url || fixed.url || '',
+        mp4_url: orig.mp4 || fixed.mp4 || '',
         preview_url: fixed.url || still.url || orig.url || '',
         still_url: still.url || fixed.url || '',
         page_url: g.url || ('https://giphy.com/gifs/' + g.id),
