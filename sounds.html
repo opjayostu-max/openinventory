@@ -262,6 +262,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <select id="source-select">
             <option value="all">Source: All</option>
             <option value="freesound">Freesound</option>
+            <option value="archive">Internet Archive</option>
             <option value="openverse">Other free libraries</option>
           </select>
           <span class="result-count" id="result-count"></span>
@@ -559,9 +560,10 @@ function doSearch(q){
 
   Promise.all([
     fetchFreesoundProxy(q),
-    fetchOpenverse(q).catch(function(){ return []; })
+    fetchOpenverse(q).catch(function(){ return []; }),
+    fetchArchiveProxy(q)
   ]).then(function(arrs){
-    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1])).filter(isCleanSound));
+    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1], arrs[2])).filter(isCleanSound));
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
@@ -599,6 +601,13 @@ function renderResults(){
   }
 
   list.forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
+}
+
+function fetchArchiveProxy(q){
+  return fetch('/api/archive?q='+encodeURIComponent(q)).then(function(r){
+    if(!r.ok) return [];
+    return r.json().then(function(d){ return d.results||[]; });
+  }).catch(function(){ return []; });
 }
 
 /* ================================================================
@@ -714,7 +723,7 @@ function buildCard(r, isSaved){
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
   badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-jm');
-  badge.textContent=r.source==='freesound'?'Freesound':(r.badge||'Open library');
+  badge.textContent=r.source==='freesound'?'Freesound':(r.source==='archive'?'Archive':(r.badge||'Open library'));
   top.appendChild(titleEl);
   top.appendChild(badge);
 
