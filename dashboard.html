@@ -6,10 +6,9 @@
 <title>Dashboard | OpenInv</title>
 <meta name="description" content="OpenInv Dashboard: access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,7 +71,6 @@ a.row:hover,a.row:active{background:var(--card-hover)}
 }
 </style>
 <link rel="stylesheet" href="assets/css/ui.css">
-<script src="assets/js/device-hints.js" defer></script>
 </head>
 <body>
 
@@ -133,7 +131,7 @@ a.row:hover,a.row:active{background:var(--card-hover)}
   </div>
 </main>
 
-<script src="assets/js/supabase.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <script>
 (function(){
   var SUPABASE_URL = 'https://lyytexyeumzibgzywzhh.supabase.co';

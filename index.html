@@ -6,10 +6,8 @@
 <title>OpenInv: one place for gamers, editors and creators</title>
 <meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com https://*.giphy.com https://upload.wikimedia.org https://*.freesound.org https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src https: blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests">
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 /* device hints: lighter visuals on phones and weaker devices; early signed-in state to avoid a flash */
 (function(){
