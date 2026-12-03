@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dashboard — OpenInv</title>
-<meta name="description" content="OpenInv Dashboard — access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
+<title>Dashboard | OpenInv</title>
+<meta name="description" content="OpenInv Dashboard: access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
 <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self';">
@@ -18,16 +18,10 @@
 :root{
   --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
   --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
-  --green:#36d67e;--lav:#b9abff;--r:22px;--r-sm:14px;
+  --green:#1ed760;--lav:#1ed760;--r:22px;--r-sm:14px;
   color-scheme:light dark;
 }
-@media (prefers-color-scheme: light){
-  :root{
-    --bg:#f2f2f4;--bg2:#e8e8ec;--card:#ffffff;--line:rgba(0,0,0,.1);
-    --text:#07070a;--muted:rgba(7,7,10,.62);--faint:rgba(7,7,10,.4);
-    --green:#2aa85e;--lav:#6b5cff;
-  }
-}
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:84px}
@@ -42,9 +36,7 @@ a{color:inherit}
 /* nav */
 header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 16px;background:rgba(17,17,23,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
-@media (prefers-color-scheme: light){
-  .nav-in{background:rgba(255,255,255,.82)}
-}
+
 .brand{display:flex;align-items:center;text-decoration:none;flex:none}
 .brand-mark{display:flex;align-items:center;height:26px}
 .brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
@@ -52,49 +44,49 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .brand-mark .light-logo{mix-blend-mode:multiply}
 .brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
 @media (prefers-color-scheme: dark){.brand-mark .light-logo{display:none}}
-@media (prefers-color-scheme: light){.brand-mark .dark-logo{display:none}}
-.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
+
+.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
 .links a{text-decoration:none;transition:color .2s;white-space:nowrap}
 .links a:hover,.links a.active{color:var(--text);font-weight:600}
 .nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font:inherit;font-weight:550;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s}
 .btn-primary{background:#f2f2f4;color:#0b0b0d}
 .btn-primary:hover{background:var(--green);color:#04170d}
 .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
 .btn-ghost:hover{border-color:rgba(128,128,128,.4)}
-.btn-sm{padding:8px 14px;font-size:13.5px}
+.btn-sm{padding:8px 14px;font-size:14px}
 
-.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(128,128,128,.08);border:1px solid var(--line);font-size:13.5px}
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(128,128,128,.08);border:1px solid var(--line);font-size:14px}
 .user-pill.show{display:inline-flex}
 .user-email{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* hero + quick search */
 .dash-head{padding:40px 0 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;position:relative;z-index:1}
 .dash-head h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;font-weight:600;margin:6px 0 6px}
-.dash-head p{color:var(--muted);margin:0;font-size:15.5px}
+.dash-head p{color:var(--muted);margin:0;font-size:15px}
 .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:600}
 
 .quick-search{display:flex;gap:8px;width:min(440px,100%)}
-.quick-search input{flex:1;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14.5px}
+.quick-search input{flex:1;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:15px}
 .quick-search input:focus{outline:none;border-color:var(--lav)}
 
 /* feature grid */
 .sec-title{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:10px 0 16px;position:relative;z-index:1}
 .feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative;z-index:1}
 .feat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:border-color .2s,transform .2s}
-.feat-card:hover{border-color:rgba(185,171,255,.35);transform:translateY(-2px)}
-.feat-card.live{border-color:rgba(54,214,126,.35)}
+.feat-card:hover{border-color:rgba(30,215,96,.35);transform:translateY(-2px)}
+.feat-card.live{border-color:rgba(30,215,96,.35)}
 .feat-card.live:hover{border-color:var(--green)}
 .feat-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.feat-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(185,171,255,.12);color:var(--lav)}
-.feat-card.live .feat-ico{background:rgba(54,214,126,.14);color:var(--green)}
+.feat-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(30,215,96,.12);color:var(--lav)}
+.feat-card.live .feat-ico{background:rgba(30,215,96,.14);color:var(--green)}
 .feat-ico svg{width:22px;height:22px}
-.badge{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(128,128,128,.12);color:var(--muted)}
-.badge.live{background:rgba(54,214,126,.14);color:var(--green)}
+.badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(128,128,128,.12);color:var(--muted)}
+.badge.live{background:rgba(30,215,96,.14);color:var(--green)}
 .feat-card h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
-.feat-card p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.5}
-.feat-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:550;color:var(--lav)}
+.feat-card p{font-size:15px;color:var(--muted);margin:0;line-height:1.5}
+.feat-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:var(--lav)}
 .feat-card.live .feat-foot{color:var(--green)}
 
 /* recent saved sounds */
@@ -103,18 +95,18 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .mini-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mini-info{min-width:0}
-.mini-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-sub{font-size:12px;color:var(--faint)}
 .mini-actions{display:flex;gap:6px;flex:none}
-.ico-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;text-decoration:none;font-size:13px}
+.ico-btn{min-width:52px;padding:0 10px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;text-decoration:none;font-size:13px}
 .ico-btn:hover{border-color:var(--green);color:var(--green)}
 
-.empty-note{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:14.5px}
+.empty-note{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
 
 /* mobile bottom nav */
 .mob-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(17,17,23,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
-@media (prefers-color-scheme: light){.mob-bar{background:rgba(255,255,255,.92)}}
-.mob-bar a,.mob-bar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:550;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 12px}
+
+.mob-bar a,.mob-bar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 12px}
 .mob-bar a.active{color:var(--green)}
 .mob-bar svg{width:20px;height:20px}
 
@@ -130,6 +122,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   .user-email{max-width:90px}
 }
 </style>
+<link rel="stylesheet" href="assets/css/ui.css">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -187,7 +180,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <p>Search Freesound &amp; open CC libraries, preview audio in-browser, download MP3, and save favourites across devices.</p>
       <div class="feat-foot">
         <span id="saved-stat">Open Sound Searcher</span>
-        <span>→</span>
+        <span class="chev"></span>
       </div>
     </a>
 
@@ -202,7 +195,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <p>Scan a video or audio clip before posting to spot potential copyright claims early.</p>
       <div class="feat-foot">
         <span>In development</span>
-        <span>•</span>
+        
       </div>
     </div>
 
@@ -217,7 +210,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <p>Search family-safe templates &amp; GIFs, remix in the browser studio, and save favourites across devices.</p>
       <div class="feat-foot">
         <span>Open Meme Engine</span>
-        <span>→</span>
+        <span class="chev"></span>
       </div>
     </a>
 
@@ -232,7 +225,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <p>Mods for your favourite games collected in one place, pointing straight to the original author.</p>
       <div class="feat-foot">
         <span>In development</span>
-        <span>•</span>
+        
       </div>
     </div>
   </section>
@@ -240,7 +233,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   <section class="saved-box">
     <div class="saved-head">
       <h2 class="sec-title" style="margin:0">Your Saved Sounds</h2>
-      <a class="btn btn-ghost btn-sm" href="sounds.html#saved">View all →</a>
+      <a class="btn btn-ghost btn-sm" href="sounds.html#saved"><span class="chev">View all</span></a>
     </div>
     <div id="saved-wrap">
       <div class="empty-note">Sign in to see your saved sounds synced across phone and PC.</div>
@@ -349,7 +342,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         play.className = 'ico-btn';
         play.type = 'button';
         play.title = 'Play';
-        play.textContent = '▶';
+        play.textContent = 'Play';
         play.addEventListener('click', function(){
           if(curAudio){ curAudio.pause(); curAudio = null; }
           curAudio = new Audio(r.preview_url);
@@ -360,7 +353,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         dl.className = 'ico-btn';
         dl.title = 'Download MP3';
         dl.href = '/api/download?url=' + encodeURIComponent(r.preview_url) + '&name=' + encodeURIComponent(r.name || 'sound');
-        dl.textContent = '↓';
+        dl.textContent = 'Save';
 
         acts.appendChild(play);
         acts.appendChild(dl);
@@ -379,5 +372,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   }
 })();
 </script>
+<script src="assets/js/ui.js" defer></script>
 </body>
 </html>

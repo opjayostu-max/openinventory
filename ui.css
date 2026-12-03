@@ -1,0 +1,56 @@
+/* OpenInv shared theme: one typeface, two weights, dark surfaces, calm hover motion */
+:root{--bg:#000;--bg2:#0b0b0c;--card:#161617;--card-hover:#202022;--line:rgba(255,255,255,.08);
+  --text:#f5f5f7;--muted:#a1a1a6;--faint:#86868b;--green:#1ed760;--lav:#1ed760;--r:20px;--r-sm:14px;
+  --ease:cubic-bezier(.25,.1,.25,1);color-scheme:dark}
+html body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+body :is(button,input,select,textarea,code){font-family:inherit}
+body :is(h1,h2,h3,h4,b,strong,th){font-weight:600}
+html body h1{letter-spacing:-.035em;line-height:1.06;background:none;color:var(--text);-webkit-text-fill-color:currentColor}
+html body h2{letter-spacing:-.025em}
+html body h3{letter-spacing:-.015em}
+.brand-mark .light-logo{display:none!important}
+.brand-mark .dark-logo{display:block;mix-blend-mode:screen}
+@media (max-width:440px){.brand-mark .dark-logo{display:none!important}}
+
+/* pill buttons */
+html body .btn{border-radius:999px;font-weight:600;transition:transform .3s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease)}
+html body .btn-primary{background:var(--green);color:#000}
+html body .btn-primary:hover{background:#3be477;color:#000}
+html body .btn-ghost{border-color:rgba(255,255,255,.22);color:var(--text)}
+html body .btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+
+/* surfaces */
+html body :is(.card,.step,.feat-card,details){border-color:transparent;background-color:var(--card)}
+html body :is(.card,.step,.feat-card,.meme-card,.sound-card,.mini-card){transition:transform .5s var(--ease),box-shadow .5s var(--ease),background-color .3s var(--ease)}
+.chev::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.45em;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-.08em) rotate(45deg);transition:margin .3s var(--ease)}
+a:hover .chev::after{margin-left:.7em}
+
+/* hover motion, pointer devices only */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  html:not(.lite) body :is(.card,.feat-card,.meme-card,.sound-card,.mini-card,.step):hover{transform:scale(1.025);box-shadow:0 20px 44px rgba(0,0,0,.55);background-color:var(--card-hover)}
+  html:not(.lite) body .legal-grid .card:hover{transform:none;box-shadow:none}
+  html body .btn:hover:not(:disabled){transform:scale(1.04)}
+  .card .ico,.feat-card .feat-ico{transition:transform .5s var(--ease)}
+  .card:hover .ico,.feat-card:hover .feat-ico{transform:scale(1.1)}
+  .spot{background-image:radial-gradient(340px circle at var(--mx,50%) var(--my,-40%),rgba(255,255,255,.07),transparent 60%)}
+}
+
+/* centered landing hero */
+.hero .hero-grid{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:64px}
+.hero h1{font-size:clamp(42px,7vw,80px);max-width:14ch;margin-inline:auto}
+.hero .lead{max-width:620px;margin-inline:auto}
+.hero :is(.cta-row,.trust){justify-content:center}
+#audience .head,#features .head,#how .head{text-align:center}
+#audience .sub,#features .sub,#how .sub{margin-inline:auto}
+.eyebrow{color:var(--green)}
+.account,.final{background:#101011;border-color:transparent}
+.fn-out{background:var(--green);box-shadow:none}
+.glow{display:none}
+
+/* fixes */
+html:not(.authed) body .only-in{display:none!important}
+html body :is(#cc,#acct-prompt) .btn{border-radius:999px}
+@media (max-width:480px){html body header .nav-cta .nav-dash{display:none}}
+
+.links .mob-dash{display:none}
+@media (max-width:480px){.links.open .mob-dash{display:block}}
