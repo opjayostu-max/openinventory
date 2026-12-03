@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What's live | OpenInv</title>
+<meta name="description" content="See which OpenInv features are live today and which are still in development.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
+<link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;text-decoration:none}
+.brand-mark img{display:block;height:26px;width:auto}
+.brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
+.links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+.links a{text-decoration:none}
+.links a.active{color:var(--text);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid transparent;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.hero{text-align:center}
+.hero-icon{width:84px;height:84px;border-radius:20px;margin:0 auto 28px;display:block}
+.hero h1{margin:0 auto 18px}
+.lead{max-width:560px;margin:0 auto 24px;color:var(--muted);font-size:clamp(17px,2vw,21px)}
+.counts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.asof{margin:18px 0 0;font-size:13px;color:var(--faint)}
+.tile .ico{width:32px;height:32px;color:var(--green)}
+.tile.dev .ico{color:var(--faint)}
+.tile .ico svg{display:block;width:100%;height:100%}
+footer{padding:40px 0 48px;font-size:14px;color:var(--faint)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+@media (max-width:760px){.links{display:none}.nav-cta .btn{padding:0 14px}}
+@media (max-width:440px){.hero-icon{width:72px;height:72px}}
+</style>
+<link rel="stylesheet" href="assets/css/ui.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="brand" href="index.html" aria-label="OpenInv home">
+        <span class="brand-mark">
+          <img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv">
+          <img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv">
+          <img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv">
+        </span>
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="sounds.html">Sound Effects</a>
+        <a href="memes.html">Meme Engine</a>
+        <a href="status.html" class="active" aria-current="page">Status</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm" href="index.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-icon" src="assets/img/openinv-icon.png" alt="" width="84" height="84">
+      <h1>Live now. Coming next.</h1>
+      <p class="lead">Here is what you can use today in OpenInv, and what we are still building.</p>
+      <div class="counts">
+        <span class="status live"><i></i>5 live</span>
+        <span class="status dev"><i></i>2 in development</span>
+      </div>
+      <p class="asof">Status as of 3 December 2026.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+
+      <h2 class="grp">Live <small>Open it now.</small></h2>
+      <div class="tiles">
+        <a class="card tile w3" href="sounds.html">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span>
+            <span class="status live"><i></i>Live</span>
+          </div>
+          <h3>Sound Effects</h3>
+          <p>Search sounds by what they are for. Every result shows its source and licence. Save favourites and play or download them later.</p>
+          <span class="more chev">Open Sound Effects</span>
+        </a>
+        <a class="card tile w3" href="memes.html">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></span>
+            <span class="status live"><i></i>Live</span>
+          </div>
+          <h3>Meme Engine</h3>
+          <p>Find templates from public meme sources, edit them in the browser, and save the ones you like. Uploaded images stay on your device. Sign in required.</p>
+          <span class="more chev">Open Meme Engine</span>
+        </a>
+        <article class="card tile">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>
+            <span class="status live"><i></i>Live</span>
+          </div>
+          <h3>Free accounts</h3>
+          <p>One login on phone and PC. Saved sounds and memes follow you.</p>
+        </article>
+        <a class="card tile" href="dashboard.html">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
+            <span class="status live"><i></i>Live</span>
+          </div>
+          <h3>Dashboard</h3>
+          <p>Your tools and saved sounds in one view.</p>
+          <span class="more chev">Open Dashboard</span>
+        </a>
+        <a class="card tile" href="https://github.com/opjayostu-max/openinventory" rel="noopener">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span>
+            <span class="status live"><i></i>Live</span>
+          </div>
+          <h3>Open source</h3>
+          <p>MIT licensed. Send an issue or a pull request.</p>
+          <span class="more chev">View on GitHub</span>
+        </a>
+      </div>
+
+      <h2 class="grp">In development <small>Not ready to use yet.</small></h2>
+      <div class="tiles">
+        <article class="card tile dev w3">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+            <span class="status dev"><i></i>In development</span>
+          </div>
+          <h3>Video copyright check</h3>
+          <p>Scan a video or audio clip and see whether it could trigger a claim before you post. Results will be informational, not legal advice.</p>
+        </article>
+        <article class="card tile dev w3">
+          <div class="trow">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></span>
+            <span class="status dev"><i></i>In development</span>
+          </div>
+          <h3>Game mod links</h3>
+          <p>Every mod link for the games you play in one place. Each link points to the original source.</p>
+        </article>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 OpenInv · MIT licensed</span>
+    <a href="index.html">Home</a>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Primary">
+  <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="status.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Status</a>
+  <a href="sounds.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Sounds</a>
+  <a href="memes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>Memes</a>
+</nav>
+
+<script src="assets/js/ui.js" defer></script>
+</body>
+</html>
