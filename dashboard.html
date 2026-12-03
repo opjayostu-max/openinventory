@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dashboard | OpenInv</title>
-<meta name="description" content="OpenInv Dashboard: access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
-<meta name="theme-color" content="#000000">
+<title>Dashboard — OpenInv</title>
+<meta name="description" content="OpenInv Dashboard — access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
+<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,65 +15,124 @@
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
+:root{
+  --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
+  --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
+  --green:#36d67e;--lav:#b9abff;--r:22px;--r-sm:14px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f2f2f4;--bg2:#e8e8ec;--card:#ffffff;--line:rgba(0,0,0,.1);
+    --text:#07070a;--muted:rgba(7,7,10,.62);--faint:rgba(7,7,10,.4);
+    --green:#2aa85e;--lav:#6b5cff;
+  }
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:84px}
 a{color:inherit}
-.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
-.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
-.brand-mark img{display:block;height:26px}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+
+.glow{position:fixed;inset:0 0 auto 0;height:520px;pointer-events:none;overflow:hidden;z-index:0}
+.glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.35}
+.glow::before{width:460px;height:460px;left:-80px;top:-100px;background:radial-gradient(circle,#1a2f5a,transparent 70%)}
+.glow::after{width:420px;height:420px;right:-80px;top:40px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.25}
+
+/* nav */
+header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 16px;background:rgba(17,17,23,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+@media (prefers-color-scheme: light){
+  .nav-in{background:rgba(255,255,255,.82)}
+}
+.brand{display:flex;align-items:center;text-decoration:none;flex:none}
+.brand-mark{display:flex;align-items:center;height:26px}
+.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+.brand-mark .dark-logo{mix-blend-mode:screen}
+.brand-mark .light-logo{mix-blend-mode:multiply}
 .brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
-.links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
-.links a{text-decoration:none}
-.links a.active{color:var(--text);font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid transparent;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
-.user-pill{display:none;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
-.user-pill.show{display:flex}
-.user-email{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dash-head{padding:56px 0 32px}
-.dash-head h1{font-size:clamp(34px,6vw,56px);margin:0 0 20px}
-.quick-search{display:flex;gap:8px}
-.quick-search input{flex:1;min-width:0;min-height:52px;padding:0 22px;border-radius:999px;border:1px solid transparent;background:var(--card);color:var(--text);font-size:16px}
-.quick-search input:focus{outline:none;border-color:var(--green)}
-.quick-search .btn{min-height:52px;padding:0 28px}
-.seg{display:none}
-.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;padding-bottom:64px}
-.sec-title{font-size:14px;color:var(--muted);margin:0 0 12px}
-.list{background:var(--card);border-radius:20px;overflow:hidden}
-.row{display:flex;align-items:center;gap:16px;min-height:76px;padding:14px 20px;text-decoration:none;transition:background-color .3s}
-.row+.row{border-top:1px solid var(--line)}
-a.row:hover,a.row:active{background:var(--card-hover)}
-.row svg{width:24px;height:24px;flex:none;color:var(--green)}
-.row div{flex:1;min-width:0}
-.row b{display:block;font-size:17px}
-.row small{display:block;font-size:13px;color:var(--faint)}
-.row.soon{color:var(--faint)}
-.row.soon svg{color:var(--faint)}
-.row em{font-style:normal;font-size:12px;color:var(--faint)}
-.saved-head{display:flex;justify-content:space-between;align-items:baseline}
-.saved-head a{font-size:14px;color:var(--green);text-decoration:none}
-.saved-list{display:grid;gap:8px}
-.mini-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-radius:16px;background:var(--card)}
+@media (prefers-color-scheme: dark){.brand-mark .light-logo{display:none}}
+@media (prefers-color-scheme: light){.brand-mark .dark-logo{display:none}}
+.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
+.links a{text-decoration:none;transition:color .2s;white-space:nowrap}
+.links a:hover,.links a.active{color:var(--text);font-weight:600}
+.nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font:inherit;font-weight:550;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s}
+.btn-primary{background:#f2f2f4;color:#0b0b0d}
+.btn-primary:hover{background:var(--green);color:#04170d}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:rgba(128,128,128,.4)}
+.btn-sm{padding:8px 14px;font-size:13.5px}
+
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(128,128,128,.08);border:1px solid var(--line);font-size:13.5px}
+.user-pill.show{display:inline-flex}
+.user-email{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* hero + quick search */
+.dash-head{padding:40px 0 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;position:relative;z-index:1}
+.dash-head h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;font-weight:600;margin:6px 0 6px}
+.dash-head p{color:var(--muted);margin:0;font-size:15.5px}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:600}
+
+.quick-search{display:flex;gap:8px;width:min(440px,100%)}
+.quick-search input{flex:1;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14.5px}
+.quick-search input:focus{outline:none;border-color:var(--lav)}
+
+/* feature grid */
+.sec-title{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:10px 0 16px;position:relative;z-index:1}
+.feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative;z-index:1}
+.feat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:border-color .2s,transform .2s}
+.feat-card:hover{border-color:rgba(185,171,255,.35);transform:translateY(-2px)}
+.feat-card.live{border-color:rgba(54,214,126,.35)}
+.feat-card.live:hover{border-color:var(--green)}
+.feat-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feat-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(185,171,255,.12);color:var(--lav)}
+.feat-card.live .feat-ico{background:rgba(54,214,126,.14);color:var(--green)}
+.feat-ico svg{width:22px;height:22px}
+.badge{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(128,128,128,.12);color:var(--muted)}
+.badge.live{background:rgba(54,214,126,.14);color:var(--green)}
+.feat-card h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
+.feat-card p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.5}
+.feat-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:550;color:var(--lav)}
+.feat-card.live .feat-foot{color:var(--green)}
+
+/* recent saved sounds */
+.saved-box{margin-top:34px;position:relative;z-index:1}
+.saved-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mini-info{min-width:0}
-.mini-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-sub{font-size:12px;color:var(--faint)}
 .mini-actions{display:flex;gap:6px;flex:none}
-.ico-btn{display:grid;place-items:center;min-width:56px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.08);color:var(--text);font-size:13px;text-decoration:none;cursor:pointer}
-.empty-note{background:var(--card);border-radius:20px;padding:28px 20px;text-align:center;color:var(--muted);font-size:15px}
+.ico-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;text-decoration:none;font-size:13px}
+.ico-btn:hover{border-color:var(--green);color:var(--green)}
+
+.empty-note{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:14.5px}
+
+/* mobile bottom nav */
+.mob-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(17,17,23,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+@media (prefers-color-scheme: light){.mob-bar{background:rgba(255,255,255,.92)}}
+.mob-bar a,.mob-bar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:550;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 12px}
+.mob-bar a.active{color:var(--green)}
+.mob-bar svg{width:20px;height:20px}
+
 @media (max-width:760px){
   .links{display:none}
-  .dash-head{padding:24px 0 16px}
-  .seg{display:grid}
-  .cols{grid-template-columns:minmax(0,1fr);gap:0}
-  .cols[data-view="tools"] .saved-box,.cols[data-view="saved"] .tools{display:none}
-  .sec-title{display:none}
-  .saved-head{justify-content:flex-end;margin-bottom:8px}
-  .user-email{display:none}
+  .feat-grid{grid-template-columns:1fr}
+  .mob-bar{display:flex}
+}
+@media (max-width:440px){
+  .brand-mark .dark-logo,.brand-mark .light-logo{display:none}
+  .brand-mark .icon-logo{display:block}
+  .nav-in{padding-left:12px}
+  .user-email{max-width:90px}
 }
 </style>
-<link rel="stylesheet" href="assets/css/ui.css">
 </head>
 <body>
+<div class="glow" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="wrap">
@@ -91,7 +151,7 @@ a.row:hover,a.row:active{background:var(--card-hover)}
         <a href="memes.html">Meme Engine</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm" id="nav-signin" href="index.html">Sign in</a>
+        <a class="btn btn-ghost btn-sm" id="nav-signin" href="index.html#account">Sign in</a>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
           <button class="btn btn-ghost btn-sm" id="nav-signout" type="button">Sign out</button>
@@ -103,33 +163,110 @@ a.row:hover,a.row:active{background:var(--card-hover)}
 
 <main class="wrap">
   <section class="dash-head">
-    <h1>Dashboard</h1>
-    <p id="dash-sub" hidden></p>
+    <div>
+      <div class="eyebrow">OpenInv Workspace</div>
+      <h1>All tools in one place.</h1>
+      <p id="dash-sub">Jump into Sound Effects or check upcoming creator tools.</p>
+    </div>
     <form class="quick-search" id="quick-form" autocomplete="off">
-      <input id="quick-q" type="search" placeholder="Search sounds" aria-label="Search sounds" enterkeyhint="search" required>
-      <button class="btn btn-primary" type="submit">Search</button>
+      <input id="quick-q" type="search" placeholder="Quick search sound effects…" required>
+      <button class="btn btn-primary" type="submit">Go</button>
     </form>
   </section>
-  <div class="seg" role="group" aria-label="Dashboard view">
-    <button type="button" data-view="tools" aria-pressed="true">Tools</button>
-    <button type="button" data-view="saved" aria-pressed="false">Saved</button>
-  </div>
-  <div class="cols" data-view="tools">
-    <section class="tools">
-      <h2 class="sec-title">Tools</h2>
-      <div class="list">
-        <a class="row" href="sounds.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><div><b>Sound Effects</b><small id="saved-stat">Open Sound Searcher</small></div><span class="chev"></span></a>
-        <a class="row" href="memes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg><div><b>Meme Engine</b><small>Search, remix and save</small></div><span class="chev"></span></a>
-        <div class="row soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>Video Copyright Check</b><small>In development</small></div><em>Soon</em></div>
-        <div class="row soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg><div><b>Game Mod Links</b><small>In development</small></div><em>Soon</em></div>
+
+  <h2 class="sec-title">Features</h2>
+  <section class="feat-grid">
+    <a class="feat-card live" href="sounds.html">
+      <div class="feat-top">
+        <div class="feat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+        </div>
+        <span class="badge live">Live Now</span>
       </div>
-    </section>
-    <section class="saved-box">
-      <div class="saved-head"><h2 class="sec-title">Saved sounds</h2><a href="sounds.html#saved">View all</a></div>
-      <div id="saved-wrap"><div class="empty-note">Sign in to see your saved sounds.</div></div>
-    </section>
-  </div>
+      <h2>Sound Effects</h2>
+      <p>Search Freesound &amp; open CC libraries, preview audio in-browser, download MP3, and save favourites across devices.</p>
+      <div class="feat-foot">
+        <span id="saved-stat">Open Sound Searcher</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <div class="feat-card">
+      <div class="feat-top">
+        <div class="feat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+        </div>
+        <span class="badge">Coming Soon</span>
+      </div>
+      <h2>Video Copyright Check</h2>
+      <p>Scan a video or audio clip before posting to spot potential copyright claims early.</p>
+      <div class="feat-foot">
+        <span>In development</span>
+        <span>•</span>
+      </div>
+    </div>
+
+    <a class="feat-card live" href="memes.html">
+      <div class="feat-top">
+        <div class="feat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>
+        </div>
+        <span class="badge live">Live Now</span>
+      </div>
+      <h2>Meme Engine</h2>
+      <p>Search family-safe templates &amp; GIFs, remix in the browser studio, and save favourites across devices.</p>
+      <div class="feat-foot">
+        <span>Open Meme Engine</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <div class="feat-card">
+      <div class="feat-top">
+        <div class="feat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg>
+        </div>
+        <span class="badge">Coming Soon</span>
+      </div>
+      <h2>Game Mod Links</h2>
+      <p>Mods for your favourite games collected in one place, pointing straight to the original author.</p>
+      <div class="feat-foot">
+        <span>In development</span>
+        <span>•</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="saved-box">
+    <div class="saved-head">
+      <h2 class="sec-title" style="margin:0">Your Saved Sounds</h2>
+      <a class="btn btn-ghost btn-sm" href="sounds.html#saved">View all →</a>
+    </div>
+    <div id="saved-wrap">
+      <div class="empty-note">Sign in to see your saved sounds synced across phone and PC.</div>
+    </div>
+  </section>
 </main>
+
+<!-- Mobile bottom navigation -->
+<nav class="mob-bar" aria-label="Mobile navigation">
+  <a href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="dashboard.html" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </a>
+  <a href="sounds.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+    <span>Sounds</span>
+  </a>
+  <a href="memes.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>
+    <span>Memes</span>
+  </a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <script>
@@ -212,7 +349,7 @@ a.row:hover,a.row:active{background:var(--card-hover)}
         play.className = 'ico-btn';
         play.type = 'button';
         play.title = 'Play';
-        play.textContent = 'Play';
+        play.textContent = '▶';
         play.addEventListener('click', function(){
           if(curAudio){ curAudio.pause(); curAudio = null; }
           curAudio = new Audio(r.preview_url);
@@ -223,7 +360,7 @@ a.row:hover,a.row:active{background:var(--card-hover)}
         dl.className = 'ico-btn';
         dl.title = 'Download MP3';
         dl.href = '/api/download?url=' + encodeURIComponent(r.preview_url) + '&name=' + encodeURIComponent(r.name || 'sound');
-        dl.textContent = 'Save';
+        dl.textContent = '↓';
 
         acts.appendChild(play);
         acts.appendChild(dl);
@@ -242,6 +379,5 @@ a.row:hover,a.row:active{background:var(--card-hover)}
   }
 })();
 </script>
-<script src="assets/js/ui.js" defer></script>
 </body>
 </html>

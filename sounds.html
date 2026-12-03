@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sound Effects | OpenInv</title>
+<title>Sound Effects — OpenInv</title>
 <meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -19,10 +20,16 @@
 :root{
   --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
   --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
-  --green:#1ed760;--lav:#1ed760;--r:22px;--r-sm:14px;
+  --green:#36d67e;--lav:#b9abff;--r:22px;--r-sm:14px;
   color-scheme:light dark;
 }
-
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f2f2f4;--bg2:#e8e8ec;--card:#ffffff;--line:rgba(0,0,0,.1);
+    --text:#07070a;--muted:rgba(7,7,10,.6);--faint:rgba(7,7,10,.38);
+    --green:#2aa85e;--lav:#6b5cff;
+  }
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -51,18 +58,20 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 @media (prefers-color-scheme: dark){
   .brand-mark .light-logo{display:none}
 }
-
+@media (prefers-color-scheme: light){
+  .brand-mark .dark-logo{display:none}
+}
 .mobile-home{display:none}
 @media (max-width:760px){.mobile-home{display:inline-flex}}
 @media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
-.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
+.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
 .links a{text-decoration:none;transition:color .2s}
 .links a:hover,.links a.active{color:#fff}
 .nav-cta{display:flex;align-items:center;gap:8px}
 .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer;place-items:center}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
 .btn-primary{background:#f2f2f4;color:#0b0b0d}
 .btn-primary:hover{background:var(--green)}
 .btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
@@ -73,14 +82,14 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
 /* user pill */
-.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px}
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px}
 .user-pill.show{display:inline-flex}
 .user-email{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* auth wall */
 .auth-wall{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:16px;padding:40px 20px}
-.auth-wall .ico-big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(30,215,96,.1);border:1px solid rgba(30,215,96,.2);margin-bottom:8px}
-.auth-wall h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;font-weight:600;margin:0}
+.auth-wall .ico-big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(185,171,255,.1);border:1px solid rgba(185,171,255,.2);margin-bottom:8px}
+.auth-wall h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;font-weight:550;margin:0}
 .auth-wall p{color:var(--muted);max-width:380px;margin:0}
 .auth-wall .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 
@@ -95,27 +104,27 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
 /* tabs */
 .tabs{display:flex;gap:6px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;width:fit-content;margin:0 auto 32px}
-.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:9px 20px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:9px 20px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
 .tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
 
 /* filter bar */
 .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
-.filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;cursor:pointer}
+.filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer}
 .source-badge{font-size:11px;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
-.badge-fs{background:rgba(30,215,96,.15);color:var(--lav)}
-.badge-jm{background:rgba(30,215,96,.12);color:var(--green)}
-.result-count{font-size:14px;color:var(--faint);margin-left:auto}
+.badge-fs{background:rgba(185,171,255,.15);color:var(--lav)}
+.badge-jm{background:rgba(54,214,126,.12);color:var(--green)}
+.result-count{font-size:13.5px;color:var(--faint);margin-left:auto}
 
 /* sound cards grid */
 .sounds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .sound-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s}
 .sound-card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.card-title{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.card-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint)}
+.card-title{font-size:15px;font-weight:550;letter-spacing:-.01em;line-height:1.35;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--faint)}
 .card-meta svg{width:14px;height:14px;flex:none}
 .card-tags{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
+.chip{font-size:11.5px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
 
 /* audio player */
 .preview-wrap{display:flex;align-items:center;gap:10px}
@@ -129,15 +138,15 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .time-row{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
 
 /* save btn */
-.save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
 .save-btn:hover{border-color:rgba(255,255,255,.28);color:#fff}
-.save-btn.saved{background:rgba(30,215,96,.12);border-color:rgba(30,215,96,.3);color:var(--green)}
+.save-btn.saved{background:rgba(54,214,126,.12);border-color:rgba(54,214,126,.3);color:var(--green)}
 .save-btn svg,.dl-btn svg{width:14px;height:14px;flex:none}
-.dl-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap}
-.dl-btn:hover{border-color:rgba(30,215,96,.45);color:var(--lav)}
+.dl-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap}
+.dl-btn:hover{border-color:rgba(185,171,255,.45);color:var(--lav)}
 .card-btn-row{display:flex;align-items:center;gap:6px}
 .card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.licence-link{font-size:12px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
+.licence-link{font-size:11.5px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
 .licence-link:hover{color:var(--muted)}
 
 /* loading + empty states */
@@ -148,9 +157,9 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .error-box{background:rgba(255,95,95,.08);border:1px solid rgba(255,95,95,.2);border-radius:var(--r-sm);padding:14px 18px;font-size:14px;color:#ffb3b3;border-radius:14px}
 
 /* msg banner */
-.msg-bar{display:none;padding:10px 16px;border-radius:12px;font-size:14px;border:1px solid transparent;margin-bottom:20px}
+.msg-bar{display:none;padding:10px 16px;border-radius:12px;font-size:13.5px;border:1px solid transparent;margin-bottom:20px}
 .msg-bar.show{display:block}
-.msg-bar.ok{background:rgba(30,215,96,.1);border-color:rgba(30,215,96,.32);color:#9df2c2}
+.msg-bar.ok{background:rgba(54,214,126,.1);border-color:rgba(54,214,126,.32);color:#9df2c2}
 .msg-bar.err{background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.32);color:#ffb3b3}
 
 /* responsive */
@@ -165,7 +174,6 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   *{transition:none!important;animation:none!important}
 }
 </style>
-<link rel="stylesheet" href="assets/css/ui.css">
 </head>
 <body>
 
@@ -206,7 +214,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         <img src="assets/img/openinv-icon.png" alt="OpenInv" style="width:100%;height:100%;object-fit:cover;border-radius:20px">
       </div>
       <h2>Sound Effect Search</h2>
-      <p>Sign in to search, preview and save free sound effects in one place.</p>
+      <p>Sign in to search, preview and save free sound effects — all in one place.</p>
       <div class="cta">
         <button class="btn btn-primary" id="wall-signin">Sign in</button>
         <a class="btn btn-ghost" href="index.html">Back to home</a>
@@ -218,7 +226,9 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
       <!-- header -->
       <div style="text-align:center;margin-bottom:36px">
-        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Sounds</h1>
+        <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
+        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
+        <p style="color:var(--muted);font-size:17px;margin:0">Powered by Freesound. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
@@ -268,7 +278,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div id="panel-saved" hidden>
         <div id="saved-state" class="state-box">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <p>No saved sounds yet. Search and hit Save. Your account syncs them across devices.</p>
+          <p>No saved sounds yet. Search and hit Save — synced across all devices with your account.</p>
         </div>
         <div class="sounds-grid" id="saved-grid"></div>
       </div>
@@ -281,17 +291,17 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 <dialog id="signin-dlg" aria-labelledby="sdlg-t">
   <div style="padding:26px;max-width:400px">
     <h2 id="sdlg-t" style="margin:0 0 8px;font-size:20px;letter-spacing:-.02em">Sign in to OpenInv</h2>
-    <p style="color:var(--muted);font-size:15px;margin:0 0 20px">Sign in with your OpenInv account to use Sound Effects.</p>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 20px">Sign in with your OpenInv account to use Sound Effects.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;flex-direction:column;gap:6px">
-        <label style="font-size:14px;color:var(--muted)" for="d-email">Email</label>
+        <label style="font-size:13.5px;color:var(--muted)" for="d-email">Email</label>
         <input id="d-email" type="email" autocomplete="email" placeholder="you@example.com" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;width:100%">
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <label style="font-size:14px;color:var(--muted)" for="d-pass">Password</label>
+        <label style="font-size:13.5px;color:var(--muted)" for="d-pass">Password</label>
         <input id="d-pass" type="password" autocomplete="current-password" placeholder="Your password" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;width:100%">
       </div>
-      <div id="d-msg" style="display:none;padding:10px 14px;border-radius:10px;font-size:14px;border:1px solid rgba(255,95,95,.3);background:rgba(255,95,95,.08);color:#ffb3b3"></div>
+      <div id="d-msg" style="display:none;padding:10px 14px;border-radius:10px;font-size:13.5px;border:1px solid rgba(255,95,95,.3);background:rgba(255,95,95,.08);color:#ffb3b3"></div>
       <button class="btn btn-primary" id="d-submit" type="button" style="width:100%;margin-top:4px">Sign in</button>
       <button class="btn btn-ghost" id="d-close" type="button" style="width:100%">Cancel</button>
     </div>
@@ -513,14 +523,14 @@ searchForm.addEventListener('submit',function(e){
   var q=qInput.value.trim();
   if(!q) return;
   if(!isCleanText(q)){
-    showMsg('Search blocked. OpenInv does not allow 18+, sexual or cuss words.','err');
+    showMsg('Search blocked — 18+, sexual, and cuss words are not allowed.','err');
     resultsGrid.innerHTML='';
     filterBar.hidden=true;
     resultCount.textContent='';
     resultsState.innerHTML='';
     var box=document.createElement('div');
     box.className='error-box';
-    box.textContent='Keep searches clean. OpenInv blocks 18+, sexual and cuss words.';
+    box.textContent='Keep searches clean — 18+, sexual, and cuss words are blocked on OpenInv.';
     resultsState.appendChild(box);
     resultsState.style.display='flex';
     return;
@@ -720,7 +730,7 @@ function buildCard(r, isSaved){
   /* artist */
   if(r.artist){
     var artistEl=document.createElement('div');
-    artistEl.style.cssText='font-size:13px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    artistEl.style.cssText='font-size:12.5px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     artistEl.textContent=r.artist;
     top.appendChild(artistEl);
   }
@@ -989,6 +999,5 @@ function shortenLicence(l){
 
 })();
 </script>
-<script src="assets/js/ui.js" defer></script>
 </body>
 </html>
