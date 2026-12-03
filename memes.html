@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meme Engine | OpenInv</title>
 <meta name="description" content="Discover trending memes, templates, and gaming memes, create custom memes in your browser, and save favourites. For signed-in OpenInv users.">
-<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.imgflip.com https://api.memegen.link https://*.giphy.com https://i.redd.it https://preview.redd.it https://i.imgur.com https://upload.wikimedia.org; media-src https://*.giphy.com https://upload.wikimedia.org blob:; connect-src 'self' https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com https://*.giphy.com https://upload.wikimedia.org; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -263,9 +262,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
     <!-- MAIN APP -->
     <div id="app" hidden>
       <div style="text-align:center;margin-bottom:28px">
-        <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:8px">Meme Engine</div>
-        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Discover, remix, and save memes.</h1>
-        <p style="color:var(--muted);font-size:16px;margin:0">Templates from Imgflip and Memegen, SFW community feeds, plus a private browser meme studio.</p>
+        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Memes</h1>
       </div>
 
       <div id="msg-bar" class="msg-bar" role="status" aria-live="polite"></div>
@@ -610,7 +607,10 @@ var CATEGORY_META={
 
 var BLOCKED_RE=/\b(nsfw|xxx|porn|porno|pornography|hentai|ecchi|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
 function normSafety(s){
-  return String(s||'').toLowerCase().replace(/[18@$0!345]/g,'');
+  return String(s||'').toLowerCase()
+    .replace(/18\s*\+/g,' nsfw ')
+    .replace(/[@]/g,'a').replace(/[$]/g,'s').replace(/[0]/g,'o')
+    .replace(/[1!]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5]/g,'s');
 }
 function isCleanText(s){
   var raw=String(s||'');
@@ -618,11 +618,6 @@ function isCleanText(s){
   if(BLOCKED_RE.test(raw)) return false;
   if(BLOCKED_RE.test(normSafety(raw))) return false;
   return true;
-}
-function escapeHtml(s){
-  return String(s||'').replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];
-  });
 }
 function isCleanMeme(item){
   if(!item) return false;
@@ -943,14 +938,13 @@ function fetchWikimediaVideoMemes(q,offset){
       if(!vid || !/^(video|application\/ogg)/i.test(mime)) return null;
       var meta=ii.extmetadata || {};
       var cleanName=(p.title || 'Video Meme').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
-      cleanName = escapeHtml(cleanName);
       var lic=(meta.LicenseShortName && String(meta.LicenseShortName.value).replace(/<[^>]*>/g,'').trim()) || 'CC / PD';
       var artist=(meta.Artist && String(meta.Artist.value).replace(/<[^>]*>/g,'').trim()) || '';
       return {
         source:'wikimedia',
         id:'wmv_'+pid,
         raw_id:String(pid),
-        title:escapeHtml(cleanName),
+        title:cleanName,
         image_url:sanitizeHttpUrl(ii.thumburl) || vid,
         preview_url:sanitizeHttpUrl(ii.thumburl) || vid,
         video_url:vid,
@@ -984,14 +978,13 @@ function fetchWikimediaMemes(q,offset){
       if(!img || !/^image\/(jpeg|png|gif|webp)$/i.test(mime)) return null;
       var meta=ii.extmetadata || {};
       var cleanName=(p.title || 'Image').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
-      cleanName = escapeHtml(cleanName);
       var lic=(meta.LicenseShortName && String(meta.LicenseShortName.value).replace(/<[^>]*>/g,'').trim()) || 'CC / PD';
       var artist=(meta.Artist && String(meta.Artist.value).replace(/<[^>]*>/g,'').trim()) || '';
       return {
         source:'wikimedia',
         id:'wm_'+pid,
         raw_id:String(pid),
-        title:escapeHtml(cleanName),
+        title:cleanName,
         image_url:img,
         preview_url:img,
         page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_')),
