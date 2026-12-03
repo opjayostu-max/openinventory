@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="OpenInv">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meme Engine | OpenInv</title>
 <meta name="description" content="Discover trending memes, templates, and gaming memes, create custom memes in your browser, and save favourites. For signed-in OpenInv users.">
-<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.imgflip.com https://api.memegen.link https://*.giphy.com https://i.redd.it https://preview.redd.it https://i.imgur.com https://upload.wikimedia.org; media-src https://*.giphy.com https://upload.wikimedia.org blob:; connect-src 'self' https://*.supabase.co https://api.imgflip.com https://api.memegen.link https://meme-api.com https://commons.wikimedia.org https://i.imgflip.com https://i.redd.it https://i.imgur.com https://*.giphy.com https://upload.wikimedia.org; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -25,8 +27,6 @@
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
-<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
 :root{
@@ -222,7 +222,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 <header class="nav">
   <div class="wrap">
     <div class="nav-in">
-      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv"></span></a>
       <nav class="links" id="links" aria-label="Main">
         <a href="index.html">Home</a>
         <a href="dashboard.html">Dashboard</a>
@@ -263,9 +263,7 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
     <!-- MAIN APP -->
     <div id="app" hidden>
       <div style="text-align:center;margin-bottom:28px">
-        <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:8px">Meme Engine</div>
-        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Discover, remix, and save memes.</h1>
-        <p style="color:var(--muted);font-size:16px;margin:0">Templates from Imgflip and Memegen, SFW community feeds, plus a private browser meme studio.</p>
+        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Memes</h1>
       </div>
 
       <div id="msg-bar" class="msg-bar" role="status" aria-live="polite"></div>

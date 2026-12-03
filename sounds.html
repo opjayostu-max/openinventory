@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="OpenInv">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects | OpenInv</title>
 <meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
-<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
 :root{
@@ -174,7 +175,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 <header class="nav">
   <div class="wrap">
     <div class="nav-in">
-      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-icon.png" alt="OpenInv"></span></a>
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv"></span></a>
       <nav class="links" aria-label="Main">
         <a href="index.html">Home</a>
         <a href="dashboard.html">Dashboard</a>
@@ -203,7 +204,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
     <!-- AUTH WALL (shown when logged out) -->
     <div id="auth-wall" class="auth-wall" hidden>
       <div class="ico-big" style="padding:0;overflow:hidden;border:none;background:transparent">
-        <img src="assets/img/openinv-icon.png" alt="OpenInv" style="width:100%;height:100%;object-fit:cover;border-radius:20px">
+        <img src="assets/img/openinv-mark.png" alt="OpenInv" style="width:100%;height:100%;object-fit:cover;border-radius:20px">
       </div>
       <h2>Sound Effect Search</h2>
       <p>Sign in to search, preview and save free sound effects in one place.</p>
