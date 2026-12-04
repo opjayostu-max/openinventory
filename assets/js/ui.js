@@ -57,3 +57,28 @@ document.addEventListener('click',function(e){
   if(!b)return;
   b.classList.remove('tapped');void b.offsetWidth;b.classList.add('tapped');
 });
+
+/* 3D tilt on cards and magnetic buttons (fine pointers only) */
+(function(){
+  if(!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+  var CARD='.card,.feat-card,.step,.sound-card,.meme-card,.mini-card',MAG='.btn,.menu-btn';
+  document.addEventListener('pointermove',function(e){
+    var t=e.target.closest&&e.target.closest(CARD);
+    if(t&&!t.closest('.legal-grid')&&t.getBoundingClientRect().height<520){
+      var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      t.style.setProperty('--ry',(x*6).toFixed(2)+'deg');
+      t.style.setProperty('--rx',(-y*6).toFixed(2)+'deg');
+    }
+    var m=e.target.closest&&e.target.closest(MAG);
+    if(m&&!m.disabled){
+      var b=m.getBoundingClientRect();
+      m.style.setProperty('--tx',((e.clientX-b.left-b.width/2)*.12).toFixed(1)+'px');
+      m.style.setProperty('--ty',((e.clientY-b.top-b.height/2)*.18).toFixed(1)+'px');
+    }
+  },{passive:true});
+  document.addEventListener('pointerout',function(e){
+    var t=e.target.closest&&e.target.closest(CARD+','+MAG);
+    if(!t||(e.relatedTarget&&t.contains(e.relatedTarget))) return;
+    ['--rx','--ry','--tx','--ty'].forEach(function(p){t.style.removeProperty(p);});
+  },{passive:true});
+})();
