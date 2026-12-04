@@ -169,3 +169,49 @@ html body .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;strok
 @media (prefers-color-scheme:light){
   html body :is(.card,.feat-card,.step,.sound-card,.meme-card,.mini-card):hover{box-shadow:0 18px 40px -20px rgba(0,0,0,.22),0 0 0 1px rgba(10,122,52,.14)!important;border-color:rgba(10,122,52,.4)!important}
 }
+
+/* features: no borders, including hover */
+html body :is(#features .card,.feat-card),
+html body :is(#features .card,.feat-card):hover,
+html body #features .card.rv.in:hover{border:0!important;box-shadow:none!important;outline:0}
+
+/* Sounds and Memes: one clean layout */
+html body #app h1{background:none!important;color:var(--text)!important;-webkit-text-fill-color:currentColor;font-size:clamp(34px,5vw,48px)!important}
+html body #app .search-bar input{border:1px solid transparent;border-radius:999px;background:var(--card)!important;min-height:54px;padding:0 62px 0 22px;text-overflow:ellipsis}
+html body #app .search-bar input:focus{border-color:var(--green)}
+html body #app .search-btn{border-radius:50%;background:var(--accent);color:#000;right:7px}
+html body #app .tabs{border:0;border-radius:999px;background:var(--card)!important;padding:4px}
+html body #app .tab{border-radius:999px}
+html body #app .tab[aria-selected="true"]{background:var(--thumb);color:var(--text)}
+html body #app .filter-bar select{border:0;border-radius:999px;background-color:var(--card)!important;color:var(--text);min-height:40px;padding:0 14px}
+html body #app .sound-card{border:0;border-radius:22px}
+html body #app .play-btn{border:0;width:46px;height:46px}
+html body #app .play-btn.playing{background:var(--accent)!important;color:#000}
+html body #app :is(.save-btn,.dl-btn){border:0;border-radius:999px;background:var(--tint);color:var(--text);min-height:40px;padding:0 16px}
+html body #app .save-btn.saved{background:rgba(30,215,96,.16);color:var(--green)}
+html body .user-pill{border:0;background:none!important;padding:0}
+
+@media (max-width:760px){
+  html body header :is(.user-email,.mobile-home,.mobile-dash){display:none!important}
+  html body header .nav-in{gap:8px}
+  html body header .nav-cta{margin-left:auto;min-width:0}
+  html body main>.wrap{padding-top:28px!important}
+  html body #app>div:first-child{text-align:left!important;margin-bottom:18px!important}
+  html body #app .search-bar{margin-bottom:14px}
+  html body #app .tabs{width:100%;flex-wrap:nowrap;margin-bottom:18px}
+  html body #app .tab{flex:1 1 0;min-width:0;padding:0 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body #app .filter-bar:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
+  html body #app .filter-bar select{width:100%;min-width:0}
+  html body #app .result-count{grid-column:1/-1;margin:4px 4px 0}
+  html body #app .sounds-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  html body #app .sound-card{padding:18px}
+  html body #app .card-title{font-size:17px}
+  html body #app .card-actions{gap:12px}
+  html body #app .card-btn-row{margin-left:auto}
+  html body #app .state-box{min-height:220px}
+}
+@media (prefers-color-scheme:light){
+  html body #app .tabs{background:#e8e8ed!important}
+  html body #app .tab{background:transparent!important}
+  html body #app .tab[aria-selected="true"]{background:#fff!important;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+}
