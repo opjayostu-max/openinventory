@@ -13,6 +13,7 @@
 
 /* phone tab bar */
 (function(){
+  if(document.querySelector('.tabbar')) return;
   var here=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
   var nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','Tabs');
   [['index','Home'],['dashboard','Dashboard'],['sounds','Sounds'],['memes','Memes']].forEach(function(p){
