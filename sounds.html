@@ -256,7 +256,20 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <!-- tabs -->
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-search" aria-selected="true">Results</button>
+        <button class="tab" role="tab" id="tab-popular" aria-selected="false">Popular</button>
         <button class="tab" role="tab" id="tab-saved" aria-selected="false">Saved <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
+      </div>
+
+      <!-- POPULAR SOUNDS PANEL -->
+      <div id="panel-popular" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+          <h2 style="font-size:18px;font-weight:600;margin:0">Popular Sound Effects</h2>
+          <button class="btn btn-ghost btn-sm" id="popular-refresh" type="button">Refresh</button>
+        </div>
+        <div id="popular-state" class="state-box">
+          <div class="spinner"></div><p>Loading popular sounds…</p>
+        </div>
+        <div class="sounds-grid" id="popular-grid"></div>
       </div>
 
       <!-- SEARCH RESULTS PANEL -->
@@ -365,6 +378,7 @@ var savedIds={};   /* "source:id" -> db row id */
 var currentAudio=null;
 var currentPlayBtn=null;
 var activeTab='search';
+var popularLoaded=false;
 
 /* ================================================================
    DOM REFS
@@ -385,9 +399,14 @@ var sortSelect=document.getElementById('sort-select');
 var sourceSelect=document.getElementById('source-select');
 var msgBar=document.getElementById('msg-bar');
 var tabSearch=document.getElementById('tab-search');
+var tabPopular=document.getElementById('tab-popular');
 var tabSaved=document.getElementById('tab-saved');
 var panelSearch=document.getElementById('panel-search');
+var panelPopular=document.getElementById('panel-popular');
 var panelSaved=document.getElementById('panel-saved');
+var popularState=document.getElementById('popular-state');
+var popularGrid=document.getElementById('popular-grid');
+var popularRefresh=document.getElementById('popular-refresh');
 var savedState=document.getElementById('saved-state');
 var savedGrid=document.getElementById('saved-grid');
 var savedBadge=document.getElementById('saved-count-badge');
@@ -487,15 +506,19 @@ if(sb){
    TABS
    ================================================================ */
 tabSearch.addEventListener('click',function(){ switchTab('search'); });
+tabPopular.addEventListener('click',function(){ switchTab('popular'); });
 tabSaved.addEventListener('click',function(){ switchTab('saved'); });
 function switchTab(t){
   activeTab=t;
   tabSearch.setAttribute('aria-selected',t==='search'?'true':'false');
+  tabPopular.setAttribute('aria-selected',t==='popular'?'true':'false');
   tabSaved.setAttribute('aria-selected',t==='saved'?'true':'false');
   panelSearch.hidden=t!=='search';
+  panelPopular.hidden=t!=='popular';
   panelSaved.hidden=t!=='saved';
   stopAudio();
   if(t==='saved') loadSaved();
+  if(t==='popular' && !popularLoaded) loadPopular();
 }
 
 /* ================================================================
@@ -715,6 +738,49 @@ function rankResults(q,list){
   use.sort(function(a,b){ return (b.sc-a.sc)||(a.i-b.i); });
   return use.map(function(o){ return o.x; });
 }
+
+/* ================================================================
+   POPULAR SOUNDS (curated popular queries across providers)
+   ================================================================ */
+var POPULAR_QUERIES=['whoosh','cinematic impact','horror suspense','ambient','ui notification','funny','nature wind','futuristic robot'];
+
+function loadPopular(){
+  popularLoaded=true;
+  popularGrid.innerHTML='';
+  popularState.innerHTML='<div class="spinner"></div><p>Loading popular sounds…</p>';
+  popularState.style.display='flex';
+
+  var jobs=POPULAR_QUERIES.map(function(q){
+    return Promise.all([
+      fetchFreesoundProxy(q),
+      fetchOpenverse(q).catch(function(){ return []; })
+    ]).then(function(arrs){
+      return dedupe(arrs[0].concat(arrs[1])).filter(isCleanSound).slice(0,2);
+    }).catch(function(){ return []; });
+  });
+
+  Promise.all(jobs).then(function(arrs){
+    var all=[];
+    arrs.forEach(function(a){ all=all.concat(a); });
+    all=dedupe(all).slice(0,12);
+    popularState.style.display='none';
+    popularGrid.innerHTML='';
+    if(all.length===0){
+      var p=document.createElement('p');
+      p.textContent='No popular sounds available right now.';
+      popularState.appendChild(p);
+      popularState.style.display='flex';
+      return;
+    }
+    all.forEach(function(r){ popularGrid.appendChild(buildCard(r,false)); });
+  });
+}
+
+popularRefresh.addEventListener('click',function(){
+  popularLoaded=false;
+  POPULAR_QUERIES.sort(function(){ return Math.random()-0.5; });
+  loadPopular();
+});
 
 /* ================================================================
    CARD BUILDER
