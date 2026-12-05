@@ -200,6 +200,8 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
         <a href="dashboard.html">Dashboard</a>
         <a href="sounds.html" class="active">Sound Effects</a>
         <a href="memes.html">Meme Engine</a>
+        <a href="remix.html">Remix Studio</a>
+        <a href="videosound.html" class="btn-primary" style="padding:6px 12px;font-size:13px;margin-left:8px;border-radius:10px">Open Sound Studio</a>
         <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
@@ -256,8 +258,32 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <!-- tabs -->
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-search" aria-selected="true">Results</button>
+        <button class="tab" role="tab" id="tab-smart" aria-selected="false">Smart Search</button>
         <button class="tab" role="tab" id="tab-popular" aria-selected="false">Popular</button>
         <button class="tab" role="tab" id="tab-saved" aria-selected="false">Saved <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
+      </div>
+
+      <!-- SMART SEARCH PANEL -->
+      <div id="panel-smart" hidden>
+        <div style="max-width:720px;margin:0 auto 16px">
+          <textarea id="smart-q" rows="3" placeholder="Describe the sound you want, e.g. A dark cinematic impact followed by a deep echo." style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;resize:vertical"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" id="smart-go" type="button">Smart Search</button>
+            <button class="btn btn-ghost btn-sm" id="smart-clear" type="button">Clear</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px" id="smart-examples"></div>
+        </div>
+        <div class="filter-bar" id="smart-filter-bar" hidden>
+          <select id="smart-cat"><option value="all">Category: All</option></select>
+          <select id="smart-src"><option value="all">Source: All</option><option value="freesound">Freesound</option><option value="archive">Internet Archive</option><option value="openverse">Openverse</option><option value="wikimedia">Wikimedia</option><option value="nasa">NASA</option></select>
+          <select id="smart-dur"><option value="all">Duration: Any</option><option value="short">Short (&lt;5s)</option><option value="medium">Medium (5-30s)</option><option value="long">Long (&gt;30s)</option><option value="unknown">Unknown duration</option></select>
+          <select id="smart-lic"><option value="all">License: Any</option><option value="cc0">CC0/Public domain</option><option value="cc">Creative Commons</option><option value="commercial">Commercial use OK</option></select>
+          <button class="btn btn-ghost btn-sm" id="smart-clear-filters" type="button">Clear filters</button>
+          <span class="result-count" id="smart-count"></span>
+        </div>
+        <div id="smart-state" class="state-box"><p>Describe a sound above to discover relevant effects.</p></div>
+        <div class="sounds-grid" id="smart-grid"></div>
+        <div id="smart-recs" style="margin-top:32px"></div>
       </div>
 
       <!-- POPULAR SOUNDS PANEL -->
@@ -287,6 +313,8 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
             <option value="freesound">Freesound</option>
             <option value="archive">Internet Archive</option>
             <option value="openverse">Other free libraries</option>
+            <option value="wikimedia">Wikimedia Commons</option>
+            <option value="nasa">NASA Audio</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -399,6 +427,7 @@ var sortSelect=document.getElementById('sort-select');
 var sourceSelect=document.getElementById('source-select');
 var msgBar=document.getElementById('msg-bar');
 var tabSearch=document.getElementById('tab-search');
+var tabSmart=document.getElementById('tab-smart');
 var tabPopular=document.getElementById('tab-popular');
 var tabSaved=document.getElementById('tab-saved');
 var panelSearch=document.getElementById('panel-search');
@@ -506,20 +535,49 @@ if(sb){
    TABS
    ================================================================ */
 tabSearch.addEventListener('click',function(){ switchTab('search'); });
+tabSmart.addEventListener('click',function(){ switchTab('smart'); });
 tabPopular.addEventListener('click',function(){ switchTab('popular'); });
 tabSaved.addEventListener('click',function(){ switchTab('saved'); });
 function switchTab(t){
   activeTab=t;
   tabSearch.setAttribute('aria-selected',t==='search'?'true':'false');
+  tabSmart.setAttribute('aria-selected',t==='smart'?'true':'false');
   tabPopular.setAttribute('aria-selected',t==='popular'?'true':'false');
   tabSaved.setAttribute('aria-selected',t==='saved'?'true':'false');
   panelSearch.hidden=t!=='search';
+  panelSmart.hidden=t!=='smart';
   panelPopular.hidden=t!=='popular';
   panelSaved.hidden=t!=='saved';
   stopAudio();
   if(t==='saved') loadSaved();
   if(t==='popular' && !popularLoaded) loadPopular();
 }
+
+/* smart search wiring */
+var smartExamples=['A dark cinematic impact followed by a deep echo.','Scary footsteps in an abandoned building.','Futuristic laser weapon charging and firing.','Soft rain with distant thunder.','A powerful engine starting and accelerating.','A mysterious magical sound for a fantasy video.'];
+var exWrap=document.getElementById('smart-examples');
+if(exWrap){ smartExamples.forEach(function(ex){
+  var b=document.createElement('button');
+  b.className='chip';
+  b.style.cursor='pointer';
+  b.textContent=ex;
+  b.addEventListener('click',function(){ document.getElementById('smart-q').value=ex; runSmartSearch(); });
+  exWrap.appendChild(b);
+}); }
+var smartGo=document.getElementById('smart-go');
+if(smartGo) smartGo.addEventListener('click',runSmartSearch);
+var smartClear=document.getElementById('smart-clear');
+if(smartClear) smartClear.addEventListener('click',function(){
+  var q=document.getElementById('smart-q'); if(q) q.value='';
+  var g=document.getElementById('smart-grid'); if(g) g.innerHTML='';
+  var r=document.getElementById('smart-recs'); if(r) r.innerHTML='';
+  var s=document.getElementById('smart-state'); if(s){ s.innerHTML='<p>Describe a sound above to discover relevant effects.</p>'; s.style.display='flex'; }
+  var fb=document.getElementById('smart-filter-bar'); if(fb) fb.hidden=true;
+});
+['smart-cat','smart-src','smart-dur','smart-lic'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('change',renderSmart);
+});
 
 /* ================================================================
    SAFETY FILTER (blocks 18+, sexualization, cuss words)
@@ -594,9 +652,11 @@ function doSearch(q){
   Promise.all([
     fetchFreesoundProxy(q),
     fetchOpenverse(q).catch(function(){ return []; }),
-    fetchArchiveProxy(q)
+    fetchArchiveProxy(q),
+    fetchWikimedia(q).catch(function(){ return []; }),
+    fetchNASA(q).catch(function(){ return []; })
   ]).then(function(arrs){
-    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1], arrs[2])).filter(isCleanSound));
+    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1], arrs[2], arrs[3], arrs[4])).filter(isCleanSound));
     if(allResults.length===0){
       resultsState.innerHTML='';
       var p=document.createElement('p');
@@ -633,7 +693,7 @@ function renderResults(){
     return;
   }
 
-  list.forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
+  list.filter(function(r){ return r.preview_url; }).forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
 }
 
 function fetchArchiveProxy(q){
@@ -772,7 +832,7 @@ function loadPopular(){
       popularState.style.display='flex';
       return;
     }
-    all.forEach(function(r){ popularGrid.appendChild(buildCard(r,false)); });
+    all.forEach(function(r){ var c=buildCard(r,false); if(c) popularGrid.appendChild(c); });
   });
 }
 
@@ -783,9 +843,362 @@ popularRefresh.addEventListener('click',function(){
 });
 
 /* ================================================================
+   API: WIKIMEDIA COMMONS (public MediaWiki API, no key)
+   ================================================================ */
+function fetchWikimedia(q){
+  var e=encodeURIComponent(q);
+  var url='https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch='+e+'&srlimit=10&format=json&origin=*';
+  return fetch(url).then(function(r){ if(!r.ok) throw new Error('Wikimedia '+r.status); return r.json(); })
+    .then(function(d){
+      var pages=(d.query&&d.query.search)||[];
+      return pages.map(function(p){
+        var title=p.title||'';
+        var id=title.replace(/^File:/,'');
+        var ext=(id.split('.').pop()||'').toLowerCase();
+        if(!['mp3','ogg','wav','flac','oga','opus','m4a'].includes(ext)) return null;
+        var pageUrl='https://commons.wikimedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+        return {
+          source:'wikimedia',
+          badge:'Wikimedia',
+          id:'wm_'+title,
+          raw_id:title,
+          name:id.replace(/\.[^.]+$/,'').replace(/_/g,' '),
+          artist:'',
+          duration:0,
+          tags:[],
+          preview_url:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(title.replace(/ /g,'_'))+'?download',
+          licence:'See source',
+          licence_url:pageUrl,
+          page_url:pageUrl
+        };
+      }).filter(Boolean);
+    }).catch(function(){ return []; });
+}
+
+/* ================================================================
+   API: NASA AUDIO (via Internet Archive collection, no key)
+   ================================================================ */
+function fetchNASA(q){
+  var e=encodeURIComponent(q);
+  var url='https://archive.org/advancedsearch.php?q=collection:nasa+AND+mediatype:audio+AND+'+e+'&fl[]=identifier&fl[]=title&fl[]=creator&rows=10&output=json';
+  return fetch(url).then(function(r){ if(!r.ok) return []; return r.json(); })
+    .then(function(d){
+      var docs=(d.response&&d.response.docs)||[];
+      return Promise.all(docs.map(function(x){
+        var id=x.identifier;
+        /* fetch actual file list from metadata to get a real audio URL */
+        return fetch('https://archive.org/metadata/'+encodeURIComponent(id)+'/files').then(function(r){ if(!r.ok) return null; return r.json(); })
+          .then(function(meta){
+            var files=(meta&&meta.result)||[];
+            var audio=files.filter(function(f){ return /\.(mp3|ogg|wav|flac|oga|opus|m4a)$/i.test(f.name||''); })[0];
+            if(!audio) return null;
+            return {
+              source:'archive',
+              badge:'NASA Audio',
+              id:'nasa_'+id,
+              raw_id:id,
+              name:x.title||id,
+              artist:x.creator||'NASA',
+              duration:Math.round((audio.length||0)),
+              tags:['nasa','space'],
+              preview_url:'https://archive.org/download/'+id+'/'+encodeURIComponent(audio.name),
+              licence:'Public domain (NASA)',
+              licence_url:'https://archive.org/details/'+id,
+              page_url:'https://archive.org/details/'+id
+            };
+          }).catch(function(){ return null; });
+      })).then(function(arr){ return arr.filter(Boolean); });
+    }).catch(function(){ return []; });
+}
+
+/* ================================================================
+   SMART SOUND DISCOVERY
+   ================================================================ */
+var STOP_WORDS={a:1,an:1,the:1,and:1,or:1,of:1,with:1,for:1,to:1,in:1,on:1,at:1,by:1,is:1,it:1,that:1,this:1,as:1,from:1,be:1,are:1,was:1,were:1,has:1,have:1,had:1,but:1,not:1,so:1,if:1,then:1,than:1,too:1,very:1,just:1,about:1,into:1,over:1,after:1,before:1,between:1,through:1,during:1,without:1,within:1,along:1,followed:1,following:1};
+function smartKeywords(text){
+  var t=String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+  var words=t.split(/\s+/).filter(function(w){ return w.length>2 && !STOP_WORDS[w]; });
+  /* dedupe preserving order */
+  var seen={}, out=[];
+  words.forEach(function(w){ if(!seen[w]){ seen[w]=1; out.push(w); } });
+  return out;
+}
+
+var smartResults=[];
+
+function runSmartSearch(){
+  var q=document.getElementById('smart-q').value.trim();
+  if(!q) return;
+  var kws=smartKeywords(q);
+  if(kws.length===0){ showMsg('Describe the sound in more words.','err'); return; }
+  var grid=document.getElementById('smart-grid');
+  var state=document.getElementById('smart-state');
+  var filterBar=document.getElementById('smart-filter-bar');
+  grid.innerHTML='';
+  state.innerHTML='<div class="spinner"></div><p>Searching all providers…</p>';
+  state.style.display='flex';
+  filterBar.hidden=true;
+
+  var term=kws.slice(0,4).join(' ');
+  Promise.all([
+    fetchFreesoundProxy(term),
+    fetchOpenverse(term).catch(function(){ return []; }),
+    fetchArchiveProxy(term),
+    fetchWikimedia(term).catch(function(){ return []; }),
+    fetchNASA(term).catch(function(){ return []; })
+  ]).then(function(arrs){
+    var all=dedupe(arrs[0].concat(arrs[1],arrs[2],arrs[3],arrs[4])).filter(isCleanSound);
+    /* rank by keyword overlap with name+tags+description */
+    var scored=all.map(function(r){
+      var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
+      var sc=0;
+      kws.forEach(function(kw){
+        if(text.indexOf(kw)!==-1) sc+=2;
+        if((r.name||'').toLowerCase().indexOf(kw)!==-1) sc+=2;
+        if((r.tags||[]).join(' ').toLowerCase().indexOf(kw)!==-1) sc+=1;
+      });
+      /* category bonus from categoryKeyFor */
+      var ck=categoryKeyFor(r);
+      if(q.toLowerCase().indexOf(ck)!==-1) sc+=1;
+      return {r:r, sc:sc};
+    }).filter(function(o){ return o.sc>0; });
+    scored.sort(function(a,b){ return b.sc-a.sc; });
+    smartResults=scored.map(function(o){ return o.r; });
+    state.style.display='none';
+    grid.innerHTML='';
+    if(smartResults.length===0){
+      state.innerHTML='<p>No matching sounds found. Try different words.</p>';
+      state.style.display='flex';
+      return;
+    }
+    filterBar.hidden=false;
+    populateSmartCategories();
+    renderSmart();
+    showSmartRecs();
+  }).catch(function(err){
+    state.innerHTML='<div class="error-box">Search failed: '+(err&&err.message||'Network error')+'</div>';
+    state.style.display='flex';
+  });
+}
+
+function isCommerciallyUsable(lic){
+  var l=String(lic||'').toLowerCase();
+  if(/cc0|public domain|pdm/.test(l)) return true;
+  if(/cc\s*by(?!.*nc)/.test(l) && !/nc/.test(l)) return true;
+  return false;
+}
+
+function populateSmartCategories(){
+  var sel=document.getElementById('smart-cat');
+  if(!sel) return;
+  var cats={};
+  smartResults.forEach(function(r){ var c=categoryKeyFor(r); cats[c]=1; });
+  var prev=sel.value;
+  sel.innerHTML='<option value="all">Category: All</option>';
+  Object.keys(cats).sort().forEach(function(c){
+    var o=document.createElement('option');
+    o.value=c; o.textContent=c.charAt(0).toUpperCase()+c.slice(1);
+    sel.appendChild(o);
+  });
+  if(prev && cats[prev]) sel.value=prev;
+}
+
+function renderSmart(){
+  var grid=document.getElementById('smart-grid');
+  var count=document.getElementById('smart-count');
+  var cat=document.getElementById('smart-cat').value;
+  var src=document.getElementById('smart-src').value;
+  var dur=document.getElementById('smart-dur').value;
+  var lic=document.getElementById('smart-lic').value;
+  grid.innerHTML='';
+  var list=smartResults.filter(function(r){
+    if(src!=='all' && r.source!==src) return false;
+    if(cat!=='all' && categoryKeyFor(r)!==cat) return false;
+    if(dur==='short' && (r.duration||0)>5) return false;
+    if(dur==='medium' && ((r.duration||0)<5||(r.duration||0)>30)) return false;
+    if(dur==='long' && (r.duration||0)<=30) return false;
+    if(dur==='unknown' && (r.duration||0)>0) return false;
+    var l=String(r.licence||'').toLowerCase();
+    if(lic==='cc0' && !/cc0|public domain|pdm/.test(l)) return false;
+    if(lic==='cc' && !/cc|creative commons/.test(l)) return false;
+    if(lic==='commercial' && !isCommerciallyUsable(r.licence)) return false;
+    return true;
+  });
+  count.textContent=list.length+' result'+(list.length!==1?'s':'');
+  list.forEach(function(r){ var c=buildCard(r,false); if(c) grid.appendChild(c); });
+  if(list.length===0){
+    var p=document.createElement('p'); p.textContent='No results for selected filters.';
+    var st=document.getElementById('smart-state');
+    if(st){ st.appendChild(p); st.style.display='flex'; }
+  }
+}
+
+function showSmartRecs(){
+  var recs=document.getElementById('smart-recs');
+  recs.innerHTML='';
+  if(smartResults.length<2) return;
+  var top=smartResults.slice(0,3);
+  var related=[];
+  top.forEach(function(r){
+    var ck=categoryKeyFor(r);
+    smartResults.forEach(function(r2){
+      if(r2!==r && categoryKeyFor(r2)===ck && related.indexOf(r2)===-1) related.push(r2);
+    });
+  });
+  related=related.slice(0,6);
+  if(related.length===0) return;
+  var h=document.createElement('h3');
+  h.textContent='Related sounds';
+  h.style.cssText='font-size:16px;font-weight:600;margin:0 0 12px';
+  recs.appendChild(h);
+  var g=document.createElement('div');
+  g.className='sounds-grid';
+  related.forEach(function(r){ var c=buildCard(r,false); if(c) g.appendChild(c); });
+  recs.appendChild(g);
+}
+
+/* ================================================================
    CARD BUILDER
    ================================================================ */
+/* ================================================================
+   VISUAL THUMBNAILS — category-matched SVG icons
+   ================================================================ */
+var _iconCache={};
+function soundIconSvg(key){
+  /* returns a data: URI SVG for a category key */
+  var palette={
+    thunder:'#4a6fa5', rain:'#5b8def', explosion:'#e85d3a', gunshot:'#8b5a3c',
+    footsteps:'#a0826d', car:'#6b7280', keyboard:'#374151', magic:'#9b59b6',
+    notification:'#1ed760', horror:'#1f1f2e', whoosh:'#0ea5e9', ambient:'#10b981',
+    nature:'#22c55e', ui:'#3b82f6', mechanical:'#64748b', funny:'#f59e0b',
+    default:'#1ed760'
+  };
+  var color=palette[key]||palette.default;
+  var shapes={
+    thunder:'<path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#fbbf24"/>',
+    rain:'<path d="M8 4c-2 3-4 5-4 7a4 4 0 0 0 8 0c0-2-2-4-4-7z" fill="#60a5fa"/><path d="M16 8c-1.5 2.2-3 3.8-3 5.2a3 3 0 0 0 6 0c0-1.4-1.5-3-3-5.2z" fill="#93c5fd"/>',
+    explosion:'<circle cx="12" cy="12" r="4" fill="#fbbf24"/><path d="M12 2l1.5 4.5L18 5l-3 4 4 2-4 1 2 5-4-2.5L12 20l-1-4.5-4 2.5 2-5-4-1 4-2-3-4 4.5 1.5z" fill="#ef4444" opacity=".85"/>',
+    gunshot:'<path d="M3 12h6l2-4 3 8 2-4h5" stroke="#f87171" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    footsteps:'<ellipse cx="7" cy="8" rx="3" ry="4" fill="#a0826d"/><ellipse cx="17" cy="16" rx="3" ry="4" fill="#a0826d"/>',
+    car:'<path d="M3 13l2-5h10l3 5v4H3z" fill="#9ca3af"/><circle cx="6" cy="17" r="2" fill="#1f2937"/><circle cx="16" cy="17" r="2" fill="#1f2937"/>',
+    keyboard:'<rect x="2" y="6" width="20" height="12" rx="2" fill="#4b5563"/><rect x="4" y="8" width="2" height="2" fill="#9ca3af"/><rect x="7" y="8" width="2" height="2" fill="#9ca3af"/><rect x="10" y="8" width="2" height="2" fill="#9ca3af"/><rect x="13" y="8" width="2" height="2" fill="#9ca3af"/><rect x="16" y="8" width="2" height="2" fill="#9ca3af"/>',
+    magic:'<path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5 2.5-7.5-6-4.5h7.5z" fill="#c084fc"/>',
+    notification:'<path d="M12 2a7 7 0 0 0-7 7v4l-2 3h18l-2-3V9a7 7 0 0 0-7-7z" fill="#fbbf24"/><circle cx="12" cy="20" r="2" fill="#fbbf24"/>',
+    horror:'<circle cx="12" cy="12" r="9" fill="#1f1f2e" stroke="#7c3aed" stroke-width="1.5"/><circle cx="9" cy="10" r="1.5" fill="#a78bfa"/><circle cx="15" cy="10" r="1.5" fill="#a78bfa"/>',
+    whoosh:'<path d="M3 12c4-6 8-6 12 0s8 6 12 0" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    ambient:'<circle cx="12" cy="12" r="3" fill="#34d399"/><circle cx="12" cy="12" r="7" fill="none" stroke="#34d399" stroke-width="1" opacity=".5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#34d399" stroke-width=".8" opacity=".3"/>',
+    nature:'<path d="M12 22V12M12 12c-4-1-7-4-7-8 4 0 7 3 7 8zM12 12c4-1 7-4 7-8-4 0-7 3-7 8z" stroke="#4ade80" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    ui:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#60a5fa"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    mechanical:'<circle cx="12" cy="12" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#94a3b8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>',
+    funny:'<circle cx="12" cy="12" r="9" fill="#fbbf24"/><circle cx="9" cy="10" r="1.3" fill="#1f2937"/><circle cx="15" cy="10" r="1.3" fill="#1f2937"/><path d="M8 15c1.5 2 6.5 2 8 0" stroke="#1f2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+    default:'<circle cx="12" cy="12" r="6" fill="#1ed760" opacity=".9"/><path d="M10 9v6l5-3z" fill="#04170d"/>'
+  };
+  var shape=shapes[key]||shapes.default;
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48"><rect width="24" height="24" rx="6" fill="'+color+'" opacity=".18"/>'+shape+'</svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+
+function categoryKeyFor(r){
+  var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
+  /* weapons & impacts */
+  if(/gun|shot|rifle|pistol|weapon|bullet|firearm/.test(text)) return 'weapon';
+  if(/explos|blast|boom|impact|crash|collision/.test(text)) return 'impact';
+  /* vehicles & engines */
+  if(/car|engine|motor|vehicle|truck|train|plane|helicopter|boat|ship/.test(text)) return 'vehicle';
+  /* animals & wildlife */
+  if(/animal|bird|dog|cat|lion|tiger|wolf|bear|horse|cow|sheep|insect|bee|frog|snake|wildlife/.test(text)) return 'animal';
+  /* weather & natural disasters */
+  if(/thunder|lightning|storm|hurricane|tornado|earthquake/.test(text)) return 'storm';
+  if(/rain|rainfall|snow|wind|weather/.test(text)) return 'weather';
+  /* sci-fi & futuristic */
+  if(/sci.?fi|futuristic|robot|laser|spaceship|alien|cyber/.test(text)) return 'scifi';
+  /* fantasy & magic */
+  if(/magic|spell|wizard|fantasy|enchant|sorcery/.test(text)) return 'magic';
+  /* horror & suspense */
+  if(/horror|scary|creepy|suspense|ghost|monster|zombie/.test(text)) return 'horror';
+  /* ui & technology */
+  if(/notif|alert|ping|beep|ui|interface|click|button|keyboard|typing/.test(text)) return 'ui';
+  /* music & instruments */
+  if(/music|instrument|guitar|piano|drum|violin|flute|orchestra|melody/.test(text)) return 'music';
+  /* human actions & movement */
+  if(/footstep|foot step|walk|run|jump|clap|cheer|laugh|cry|human/.test(text)) return 'human';
+  /* water & underwater */
+  if(/water|underwater|ocean|sea|wave|splash|bubble/.test(text)) return 'water';
+  /* machinery & industrial */
+  if(/machine|mechanical|industrial|factory|gear|motor/.test(text)) return 'machinery';
+  /* cartoon & comedy */
+  if(/funny|comedy|laugh|cartoon|silly|boing/.test(text)) return 'comedy';
+  /* cinematic transitions */
+  if(/whoosh|swoosh|swish|transition|sweep|rise|drop/.test(text)) return 'transition';
+  /* ambience / nature */
+  if(/ambient|atmosphere/.test(text)) return 'ambient';
+  if(/nature|forest|bird/.test(text)) return 'nature';
+  return 'default';
+}
+
+/* ================================================================
+   VISUAL THUMBNAILS — category-matched SVG icons
+   ================================================================ */
+function soundIconSvg(key){
+  var palette={
+    weapon:'#dc2626', impact:'#f97316', vehicle:'#64748b', animal:'#22c55e',
+    storm:'#3b82f6', weather:'#60a5fa', scifi:'#8b5cf6', magic:'#a855f7',
+    horror:'#7c3aed', ui:'#3b82f6', music:'#ec4899', human:'#f59e0b',
+    water:'#06b6d4', machinery:'#94a3b8', comedy:'#fbbf24', transition:'#0ea5e9',
+    ambient:'#10b981', nature:'#4ade80', default:'#1ed760'
+  };
+  var shapes={
+    weapon:'<rect x="6" y="10" width="12" height="3" rx="1" fill="#ef4444"/><rect x="4" y="9" width="3" height="5" rx="1" fill="#dc2626"/><circle cx="19" cy="11.5" r="1.2" fill="#fca5a5"/>',
+    impact:'<circle cx="12" cy="12" r="3" fill="#fb923c"/><path d="M12 3l1.2 3.6L17 5l-2.4 3.2 3.2 1.6-3.2.8 1.6 4-3.2-2-1 4-1-4-3.2 2 1.6-4-3.2-.8 3.2-1.6L7 5l3.8 1.6z" fill="#fdba74" opacity=".9"/>',
+    vehicle:'<path d="M2 14l3-6h10l4 6v4H2z" fill="#94a3b8"/><circle cx="6" cy="18" r="2" fill="#1f2937"/><circle cx="16" cy="18" r="2" fill="#1f2937"/><rect x="6" y="9" width="8" height="4" rx="1" fill="#cbd5e1"/>',
+    animal:'<circle cx="9" cy="9" r="4" fill="#86efac"/><circle cx="17" cy="11" r="3" fill="#86efac"/><circle cx="8" cy="8" r="1" fill="#1f2937"/><circle cx="10" cy="8" r="1" fill="#1f2937"/>',
+    storm:'<path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#fbbf24"/><circle cx="18" cy="6" r="3" fill="#60a5fa" opacity=".6"/>',
+    weather:'<path d="M8 4c-2 3-4 5-4 7a4 4 0 0 0 8 0c0-2-2-4-4-7z" fill="#60a5fa"/><path d="M16 8c-1.5 2.2-3 3.8-3 5.2a3 3 0 0 0 6 0c0-1.4-1.5-3-3-5.2z" fill="#93c5fd"/>',
+    scifi:'<circle cx="12" cy="12" r="6" fill="none" stroke="#a78bfa" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="#a78bfa"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/>',
+    magic:'<path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5 2.5-7.5-6-4.5h7.5z" fill="#c084fc"/>',
+    horror:'<circle cx="12" cy="12" r="9" fill="#1f1f2e" stroke="#7c3aed" stroke-width="1.5"/><circle cx="9" cy="10" r="1.5" fill="#a78bfa"/><circle cx="15" cy="10" r="1.5" fill="#a78bfa"/>',
+    ui:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#60a5fa"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    music:'<path d="M9 18V6l10-2v12" stroke="#ec4899" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="7" cy="18" r="2.5" fill="#ec4899"/><circle cx="17" cy="16" r="2.5" fill="#ec4899"/>',
+    human:'<circle cx="12" cy="7" r="3" fill="#fbbf24"/><path d="M12 10v6M9 13h6M10 20l2-4 2 4" stroke="#fbbf24" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    water:'<path d="M3 15c3-2 6-2 9 0s6 2 9 0" stroke="#22d3ee" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="7" cy="8" r="2" fill="#22d3ee" opacity=".6"/>',
+    machinery:'<circle cx="12" cy="12" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#94a3b8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>',
+    comedy:'<circle cx="12" cy="12" r="9" fill="#fbbf24"/><circle cx="9" cy="10" r="1.3" fill="#1f2937"/><circle cx="15" cy="10" r="1.3" fill="#1f2937"/><path d="M8 15c1.5 2 6.5 2 8 0" stroke="#1f2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+    transition:'<path d="M3 12c4-6 8-6 12 0s8 6 12 0" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    ambient:'<circle cx="12" cy="12" r="3" fill="#34d399"/><circle cx="12" cy="12" r="7" fill="none" stroke="#34d399" stroke-width="1" opacity=".5"/>',
+    nature:'<path d="M12 22V12M12 12c-4-1-7-4-7-8 4 0 7 3 7 8z" stroke="#4ade80" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    default:'<circle cx="12" cy="12" r="6" fill="#1ed760" opacity=".9"/><path d="M10 9v6l5-3z" fill="#04170d"/>'
+  };
+  var color=palette[key]||palette.default;
+  var shape=shapes[key]||shapes.default;
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48"><rect width="24" height="24" rx="6" fill="'+color+'" opacity=".18"/>'+shape+'</svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+
+function categoryKeyFor(r){
+  var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
+  if(/gun|shot|rifle|pistol|weapon|bullet|firearm/.test(text)) return 'weapon';
+  if(/explos|blast|boom|impact|crash|collision/.test(text)) return 'impact';
+  if(/car|engine|motor|vehicle|truck|train|plane|helicopter|boat|ship/.test(text)) return 'vehicle';
+  if(/animal|bird|dog|cat|lion|tiger|wolf|bear|horse|cow|sheep|insect|bee|frog|snake|wildlife/.test(text)) return 'animal';
+  if(/thunder|lightning|storm|hurricane|tornado|earthquake/.test(text)) return 'storm';
+  if(/rain|rainfall|snow|wind|weather/.test(text)) return 'weather';
+  if(/sci.?fi|futuristic|robot|laser|spaceship|alien|cyber/.test(text)) return 'scifi';
+  if(/magic|spell|wizard|fantasy|enchant|sorcery/.test(text)) return 'magic';
+  if(/horror|scary|creepy|suspense|ghost|monster|zombie/.test(text)) return 'horror';
+  if(/notif|alert|ping|beep|ui|interface|click|button|keyboard|typing/.test(text)) return 'ui';
+  if(/music|instrument|guitar|piano|drum|violin|flute|orchestra|melody/.test(text)) return 'music';
+  if(/footstep|foot step|walk|run|jump|clap|cheer|laugh|cry|human/.test(text)) return 'human';
+  if(/water|underwater|ocean|sea|wave|splash|bubble/.test(text)) return 'water';
+  if(/machine|mechanical|industrial|factory|gear|motor/.test(text)) return 'machinery';
+  if(/funny|comedy|laugh|cartoon|silly|boing/.test(text)) return 'comedy';
+  if(/whoosh|swoosh|swish|transition|sweep|rise|drop/.test(text)) return 'transition';
+  if(/ambient|atmosphere/.test(text)) return 'ambient';
+  if(/nature|forest|bird/.test(text)) return 'nature';
+  return 'default';
+}
+
 function buildCard(r, isSaved){
+  if(!r||!r.preview_url) return null;
   var key=r.source+':'+r.raw_id;
   var div=document.createElement('div');
   div.className='sound-card';
@@ -940,6 +1353,28 @@ function buildCard(r, isSaved){
   actions.appendChild(licLink);
   actions.appendChild(btnRow);
 
+  /* thumbnail */
+  var thumb=document.createElement('div');
+  thumb.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);margin-bottom:4px;display:flex;align-items:center;justify-content:center';
+  var img=document.createElement('img');
+  img.loading='lazy';
+  img.alt=r.name;
+  img.src=soundIconSvg(categoryKeyFor(r));
+  img.style.cssText='width:100%;height:100%;object-fit:cover';
+  thumb.appendChild(img);
+  div.appendChild(thumb);
+
+  /* thumbnail */
+  var thumb=document.createElement('div');
+  thumb.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);margin-bottom:4px;display:flex;align-items:center;justify-content:center';
+  var img=document.createElement('img');
+  img.loading='lazy';
+  img.alt=r.name;
+  img.src=soundIconSvg(categoryKeyFor(r));
+  img.style.cssText='width:100%;height:100%;object-fit:cover';
+  thumb.appendChild(img);
+  div.appendChild(thumb);
+
   div.appendChild(top);
   div.appendChild(meta);
   if(r.tags.length) div.appendChild(tags);
@@ -1040,7 +1475,7 @@ function loadSaved(){
         licence_url:'',
         page_url:row.page_url||''
       };
-      savedGrid.appendChild(buildCard(r,true));
+      var c=buildCard(r,true); if(c) savedGrid.appendChild(c);
     });
     if(rows.length===0) savedState.style.display='flex'; else savedState.style.display='none';
     updateSavedBadge();
