@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound Remix Studio | OpenInv</title>
+<style>
+:root{--bg:#07070a;--card:#111117;--line:rgba(255,255,255,.08);--text:#f2f2f5;--muted:rgba(255,255,255,.62);--green:#1ed760;--lav:#1ed760;--r:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.wrap{width:min(1100px,100%-32px);margin-inline:auto;padding:24px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+.btn-primary{background:#f2f2f4;color:#0b0b0d}.btn-primary:hover{background:var(--green)}
+.track{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.wave{width:100%;height:60px;background:#09090d;border-radius:8px;display:block}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=range]{width:120px}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.preset{padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer;text-align:center;font-size:13px}
+.preset:hover{border-color:var(--lav)}
+.master{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="letter-spacing:-.03em">Sound Remix Studio</h1>
+  <p style="color:var(--muted);max-width:640px">Layer sound effects, apply effects, and export a WAV composition. All processing happens locally in your browser.</p>
+
+  <div style="margin:16px 0">
+    <label style="font-size:13px;color:var(--muted)">Add audio URL</label><br>
+    <input id="url-input" placeholder="https://.../sound.mp3" style="width:70%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#09090d;color:#fff;font:inherit">
+    <button class="btn btn-primary" id="add-url" type="button">Add Track</button>
+  </div>
+
+  <div id="tracks"></div>
+
+  <h3 style="margin-top:20px">Remix Presets</h3>
+  <div class="preset-grid" id="presets"></div>
+
+  <div class="master">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="play-all">Play</button>
+      <button class="btn" id="stop-all">Stop</button>
+      <label style="font-size:13px;color:var(--muted)">Master volume</label>
+      <input type="range" id="master-vol" min="0" max="1" step="0.01" value="0.9">
+      <button class="btn" id="export-wav">Export WAV</button>
+      <span id="status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+    <canvas id="master-wave" class="wave" style="margin-top:12px"></canvas>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ctx=null;
+  function getCtx(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); return ctx; }
+
+  var tracks=[]; /* {buffer, gainNode, source, volume, speed, reverse, loop, fadeIn, fadeOut, pan} */
+  var playing=false;
+  var sources=[];
+
+  function setStatus(t){ document.getElementById('status').textContent=t; }
+
+  function loadBuffer(url){
+    return fetch(url,{mode:'cors'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){ return getCtx().decodeAudioData(ab); });
+  }
+
+  function addTrack(buffer, name){
+    tracks.push({buffer:buffer,name:name||'Track',volume:0.8,speed:1,reverse:false,loop:false,fadeIn:0,fadeOut:0,echo:0,reverb:0,bass:0});
+    renderTracks();
+  }
+
+  document.getElementById('add-url').addEventListener('click',function(){
+    var url=document.getElementById('url-input').value.trim();
+    if(!url) return;
+    setStatus('Loading…');
+    loadBuffer(url).then(function(b){ addTrack(b,url.split('/').pop()); setStatus('Loaded'); })
+      .catch(function(e){ setStatus('Failed: '+e.message+' (CORS or format)'); });
+  });
+
+  function renderTracks(){
+    var c=document.getElementById('tracks');
+    c.innerHTML='';
+    tracks.forEach(function(t,i){
+      var d=document.createElement('div');
+      d.className='track';
+      d.innerHTML=
+        '<div style="display:flex;justify-content:space-between;align-items:center"><strong>'+t.name+'</strong><button class="btn" data-rm="'+i+'">Remove</button></div>'+
+        '<canvas class="wave" data-idx="'+i+'"></canvas>'+
+        '<div class="controls">'+
+          '<label>Vol <input type="range" min="0" max="1" step="0.01" value="'+t.volume+'" data-vol="'+i+'"></label>'+
+          '<label>Speed <input type="range" min="0.25" max="2" step="0.05" value="'+t.speed+'" data-spd="'+i+'"></label>'+
+          '<label><input type="checkbox" '+(t.reverse?'checked':'')+' data-rev="'+i+'"> Reverse</label>'+
+          '<label><input type="checkbox" '+(t.loop?'checked':'')+' data-loop="'+i+'"> Loop</label>'+
+          '<label>FadeIn <input type="number" min="0" max="5" step="0.1" value="'+t.fadeIn+'" data-fi="'+i+'" style="width:50px"></label>'+
+          '<label>FadeOut <input type="number" min="0" max="5" step="0.1" value="'+t.fadeOut+'" data-fo="'+i+'" style="width:50px"></label>'+
+          '<label>Echo <input type="range" min="0" max="1" step="0.05" value="'+t.echo+'" data-echo="'+i+'"></label>'+
+          '<label>Bass <input type="range" min="0" max="1" step="0.05" value="'+t.bass+'" data-bass="'+i+'"></label>'+
+        '</div>';
+      c.appendChild(d);
+      drawWave(d.querySelector('canvas'),t.buffer);
+    });
+    /* wire events */
+    c.querySelectorAll('[data-rm]').forEach(function(b){ b.addEventListener('click',function(){ tracks.splice(+b.dataset.rm,1); renderTracks(); }); });
+    c.querySelectorAll('[data-vol]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.vol].volume=+el.value; }); });
+    c.querySelectorAll('[data-spd]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.spd].speed=+el.value; }); });
+    c.querySelectorAll('[data-rev]').forEach(function(el){ el.addEventListener('change',function(){ tracks[+el.dataset.rev].reverse=el.checked; }); });
+    c.querySelectorAll('[data-loop]').forEach(function(el){ el.addEventListener('change',function(){ tracks[+el.dataset.loop].loop=el.checked; }); });
+    c.querySelectorAll('[data-fi]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.fi].fadeIn=+el.value; }); });
+    c.querySelectorAll('[data-fo]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.fo].fadeOut=+el.value; }); });
+    c.querySelectorAll('[data-echo]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.echo].echo=+el.value; }); });
+    c.querySelectorAll('[data-bass]').forEach(function(el){ el.addEventListener('input',function(){ tracks[+el.dataset.bass].bass=+el.value; }); });
+  }
+
+  function drawWave(canvas, buffer){
+    var c=canvas.getContext('2d');
+    canvas.width=canvas.clientWidth*2; canvas.height=120;
+    c.fillStyle='#09090d'; c.fillRect(0,0,canvas.width,canvas.height);
+    var data=buffer.getChannelData(0);
+    var step=Math.ceil(data.length/canvas.width);
+    c.strokeStyle='#1ed760'; c.lineWidth=1; c.beginPath();
+    for(var i=0;i<canvas.width;i++){
+      var min=1,max=-1;
+      for(var j=0;j<step;j++){ var v=data[i*step+j]; if(v<min)min=v; if(v>max)max=v; }
+      c.moveTo(i,(1+min)*canvas.height/2);
+      c.lineTo(i,(1+max)*canvas.height/2);
+    }
+    c.stroke();
+  }
+
+  function buildChain(t, ctx, dest){
+    /* returns source node */
+    var buffer=t.buffer;
+    if(t.reverse){
+      var copy=ctx.createBuffer(buffer.numberOfChannels,buffer.length,buffer.sampleRate);
+      for(var ch=0;ch<buffer.numberOfChannels;ch++){
+        var src=buffer.getChannelData(ch), dst=copy.getChannelData(ch);
+        for(var i=0;i<buffer.length;i++) dst[i]=src[buffer.length-1-i];
+      }
+      buffer=copy;
+    }
+    var src=ctx.createBufferSource();
+    src.buffer=buffer;
+    src.playbackRate.value=t.speed;
+    src.loop=t.loop;
+
+    var gain=ctx.createGain();
+    gain.gain.value=t.volume;
+
+    /* fades */
+    var dur=buffer.duration;
+    if(t.fadeIn>0){ gain.gain.setValueAtTime(0,ctx.currentTime); gain.gain.linearRampToValueAtTime(t.volume,ctx.currentTime+t.fadeIn); }
+    if(t.fadeOut>0){ gain.gain.setValueAtTime(t.volume,ctx.currentTime+dur-t.fadeOut); gain.gain.linearRampToValueAtTime(0,ctx.currentTime+dur); }
+
+    /* bass boost */
+    var bass=ctx.createBiquadFilter();
+    bass.type='lowshelf'; bass.frequency.value=200; bass.gain.value=t.bass*12;
+
+    /* echo */
+    var delay=ctx.createDelay(1); delay.delayTime.value=0.3;
+    var fb=ctx.createGain(); fb.gain.value=t.echo*0.5;
+    var dry=ctx.createGain(); dry.gain.value=1;
+    var wet=ctx.createGain(); wet.gain.value=t.echo;
+
+    src.connect(bass);
+    bass.connect(gain);
+    gain.connect(dry);
+    dry.connect(dest);
+    gain.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(dest);
+
+    return src;
+  }
+
+  document.getElementById('play-all').addEventListener('click',function(){
+    if(playing) return;
+    if(tracks.length===0){ setStatus('Add tracks first'); return; }
+    var c=getCtx();
+    var master=document.getElementById('master-vol');
+    var masterGain=c.createGain();
+    masterGain.gain.value=+master.value;
+    masterGain.connect(c.destination);
+    sources=[];
+    tracks.forEach(function(t){
+      var src=buildChain(t,c,masterGain);
+      src.start(0);
+      sources.push(src);
+    });
+    playing=true;
+    setStatus('Playing');
+  });
+
+  document.getElementById('stop-all').addEventListener('click',function(){
+    sources.forEach(function(s){ try{s.stop();}catch(e){} });
+    sources=[]; playing=false; setStatus('Stopped');
+  });
+
+  /* presets */
+  var presets={
+    'Cinematic Impact':{speed:0.9,echo:0.4,bass:0.6,fadeIn:0.05,fadeOut:0.3},
+    'Horror Atmosphere':{speed:0.7,echo:0.7,bass:0.3,fadeIn:1,fadeOut:1},
+    'Sci-Fi Remix':{speed:1.2,echo:0.3,bass:0.2},
+    'Retro Remix':{speed:1.0,bass:0.8,echo:0.2},
+    'Gaming Montage':{speed:1.1,echo:0.1,bass:0.4},
+    'Dreamy Ambient':{speed:0.8,echo:0.8,bass:0.2,fadeIn:1.5,fadeOut:1.5},
+    'Glitch Effect':{speed:1.5,echo:0.6,bass:0.1},
+    'Epic Trailer':{speed:0.85,echo:0.5,bass:0.9,fadeIn:0.2,fadeOut:0.5}
+  };
+  var pg=document.getElementById('presets');
+  Object.keys(presets).forEach(function(name){
+    var d=document.createElement('div');
+    d.className='preset'; d.textContent=name;
+    d.addEventListener('click',function(){
+      var p=presets[name];
+      tracks.forEach(function(t){
+        if(p.speed!==undefined) t.speed=p.speed;
+        if(p.echo!==undefined) t.echo=p.echo;
+        if(p.bass!==undefined) t.bass=p.bass;
+        if(p.fadeIn!==undefined) t.fadeIn=p.fadeIn;
+        if(p.fadeOut!==undefined) t.fadeOut=p.fadeOut;
+      });
+      renderTracks();
+      setStatus('Preset applied: '+name);
+    });
+    pg.appendChild(d);
+  });
+
+  /* WAV export via OfflineAudioContext */
+  document.getElementById('export-wav').addEventListener('click',function(){
+    if(tracks.length===0){ setStatus('No tracks'); return; }
+    setStatus('Rendering…');
+    var totalDur=Math.max.apply(null,tracks.map(function(t){ return t.buffer.duration/t.speed; }));
+    var offline=new OfflineAudioContext(2,Math.ceil(totalDur*44100),44100);
+    var master=offline.createGain(); master.gain.value=+document.getElementById('master-vol').value;
+    master.connect(offline.destination);
+    tracks.forEach(function(t){
+      var buffer=t.buffer;
+      if(t.reverse){ var copy=offline.createBuffer(buffer.numberOfChannels,buffer.length,buffer.sampleRate); for(var ch=0;ch<buffer.numberOfChannels;ch++){var s=buffer.getChannelData(ch),d=copy.getChannelData(ch);for(var i=0;i<buffer.length;i++)d[i]=s[buffer.length-1-i];} buffer=copy; }
+      var src=offline.createBufferSource();
+      src.buffer=buffer; src.playbackRate.value=t.speed; src.loop=t.loop;
+      var gain=offline.createGain(); gain.gain.value=t.volume;
+      var bass=offline.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=200; bass.gain.value=t.bass*12;
+      src.connect(bass); bass.connect(gain); gain.connect(master);
+      src.start(0);
+    });
+    offline.startRendering().then(function(rendered){
+      var wav=audioBufferToWav(rendered);
+      var blob=new Blob([wav],{type:'audio/wav'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='remix.wav';
+      a.click();
+      setStatus('Exported');
+    }).catch(function(e){ setStatus('Export failed: '+e.message); });
+  });
+
+  function audioBufferToWav(buffer){
+    var numCh=buffer.numberOfChannels, sr=buffer.sampleRate, len=buffer.length;
+    var dataLength=len*numCh*2;
+    var ab=new ArrayBuffer(44+dataLength);
+    var view=new DataView(ab);
+    function wstr(off,s){ for(var i=0;i<s.length;i++) view.setUint8(off+i,s.charCodeAt(i)); }
+    wstr(0,'RIFF'); view.setUint32(4,36+dataLength,true); wstr(8,'WAVE'); wstr(12,'fmt '); view.setUint32(16,16,true);
+    view.setUint16(20,1,true); view.setUint16(22,numCh,true); view.setUint32(24,sr,true);
+    view.setUint32(28,sr*numCh*2,true); view.setUint16(32,numCh*2,true); view.setUint16(34,16,true);
+    wstr(36,'data'); view.setUint32(40,dataLength,true);
+    var off=44, chans=[];
+    for(var c=0;c<numCh;c++) chans.push(buffer.getChannelData(c));
+    for(var i=0;i<len;i++){
+      for(var c=0;c<numCh;c++){
+        var s=Math.max(-1,Math.min(1,chans[c][i]));
+        view.setInt16(off,s<0?s*0x8000:s*0x7FFF,true); off+=2;
+      }
+    }
+    return ab;
+  }
+})();
+</script>
+</body>
+</html>
