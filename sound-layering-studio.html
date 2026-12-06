@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="OpenInv">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound Layering Studio | OpenInv</title>
+<meta name="description" content="Multitrack DAW with timeline, mix console, effects, and WAV export. All audio processing happens locally in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src https: blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/openinv-touch.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:image" content="https://openinventory-delta.vercel.app/assets/img/openinv-og.png">
+<link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
+:root{
+  --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
+  --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
+  --green:#1ed760;--lav:#1ed760;--r:12px;--r-sm:10px;
+  color-scheme:light dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+
+/* Navigation */
+.glow{position:absolute;inset:0 0 auto 0;height:600px;pointer-events:none;overflow:hidden;z-index:0}
+.glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.4}
+.glow::before{width:460px;height:460px;left:-80px;top:-100px;background:radial-gradient(circle,#1a2f5a,transparent 70%)}
+.glow::after{width:420px;height:420px;right:-80px;top:40px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.3}
+
+header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em;flex:none}
+.brand-mark{display:flex;align-items:center;height:26px}
+.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+.brand-mark .dark-logo{mix-blend-mode:screen}
+.brand-mark .light-logo{mix-blend-mode:multiply}
+.brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
+@media (prefers-color-scheme: dark){
+  .brand-mark .light-logo{display:none}
+}
+.mobile-home{display:none}
+@media (max-width:760px){.mobile-home{display:inline-flex}}
+@media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
+.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
+.links a{text-decoration:none;transition:color .2s}
+.links a:hover,.links a.active{color:#fff}
+.nav-cta{display:flex;align-items:center;gap:8px}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer;place-items:center}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+.btn-primary{background:#f2f2f4;color:#0b0b0d}
+.btn-primary:hover{background:var(--green)}
+.btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04)}
+.btn-sm{padding:9px 16px;font-size:14px;border-radius:12px}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:10px;flex:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Studio Layout */
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+.main-content{padding:52px 0 80px;position:relative;z-index:1}
+.studio-header{text-align:center;margin-bottom:24px}
+.studio-header h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.studio-header p{color:var(--muted);max-width:640px;margin:0 auto}
+
+/* Control Bar */
+.control-bar{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.control-bar .time-display{font-size:13px;color:var(--muted)}
+.control-bar .time-display span{font-weight:600;color:var(--text)}
+
+/* Tracks Section */
+.tracks-section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.tracks-section h3{font-size:16px;font-weight:600;margin:0 0 12px;color:var(--text)}
+
+/* Add Track Panel */
+#add-track-panel{display:none;margin-top:16px}
+#add-track-panel h4{font-size:14px;font-weight:600;margin:0 0 12px}
+
+/* Status */
+#status{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* Responsive */
+@media(max-width:760px){
+  .control-bar{flex-direction:column;align-items:flex-start}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(prefers-color-scheme:light){
+  #app h1{background:linear-gradient(#1d1d1f,#515154)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+<link rel="stylesheet" href="assets/css/ui.css">
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv"></span></a>
+      <nav class="links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="sounds.html">Sound Engine</a>
+        <a href="memes.html">Meme Engine</a>
+        <a href="videosound.html">Video Studio</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm mobile-home" href="dashboard.html">Dashboard</a>
+        <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
+        <div class="user-pill" id="nav-user">
+          <span class="user-email" id="nav-user-email"></span>
+          <button class="btn btn-ghost btn-sm" id="nav-signout" type="button">Sign out</button>
+        </div>
+        <button class="menu-btn" id="menu" aria-expanded="false" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="studio-header">
+    <h1>Sound Layering Studio</h1>
+    <p>Multitrack DAW with timeline, mix console, effects, and WAV export. All audio processing happens locally in your browser.</p>
+  </section>
+
+  <div id="app" hidden>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+      <button class="btn btn-primary" id="btn-play" type="button">▶ Play</button>
+      <button class="btn btn-ghost" id="btn-stop" type="button">■ Stop</button>
+      <span class="time-display"><span id="time-display">0:00 / 0:00</span></span>
+      <button class="btn btn-ghost" id="btn-export" type="button">Export WAV</button>
+      <button class="btn btn-primary" id="btn-new-project" type="button">New Project</button>
+    </div>
+
+    <!-- Tracks Section -->
+    <section class="tracks-section">
+      <h3>Tracks</h3>
+
+      <!-- Timeline -->
+      <div id="timeline-container" style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px">
+        <div id="time-ruler" style="display:flex;height:40px;background:var(--card);border-bottom:1px solid var(--line);gap:8px;padding:0 8px;align-items:center"></div>
+        <div id="timeline-track-container" style="overflow-x:auto;overflow-y:hidden;height:260px;position:relative"></div>
+      </div>
+
+      <!-- Add Track Panel -->
+      <div id="add-track-panel">
+        <h4>Add Track</h4>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="track-file" accept="audio/*" style="flex:1">
+          <button class="btn btn-primary" id="btn-add-track" type="button">Add Track</button>
+          <button class="btn btn-ghost" id="btn-clear-track" type="button">Clear</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">Supports MP3, WAV, OGG files. Drag clips to position them on tracks.</p>
+      </div>
+    </section>
+
+    <div id="status"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<script>
+(function(){
+/* ================================================================
+   CONFIG
+   ================================================================ */
+var SUPABASE_URL      = 'https://lyytexyeumzibgzywzhh.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
+
+/* ================================================================
+   STATE
+   ================================================================ */
+var audioCtx = null;
+var currentProject = {
+  id: 'project-' + Date.now(),
+  name: 'Untitled',
+  tracks: [],
+  playing: false,
+  playheadTime: 0,
+  playbackTimer: null,
+  masterGain: null,
+  sources: []
+};
+
+var sampleRate = 44100;
+var pixelsPerSecond = 50;
+var zoomLevels = [20, 35, 50, 75, 100, 150, 200];
+var currentZoomIndex = 3; // 50px/s default
+
+/* ================================================================
+   DOM REFS
+   ================================================================ */
+var btnPlay, btnStop, timeDisplay, btnExport, btnNewProject;
+var btnAddTrack, trackFile, btnClearTrack;
+var timelineContainer, timeRuler, timelineTrackContainer;
+var statusEl;
+
+function initDomRefs(){
+  btnPlay = document.getElementById('btn-play');
+  btnStop = document.getElementById('btn-stop');
+  timeDisplay = document.getElementById('time-display');
+  btnExport = document.getElementById('btn-export');
+  btnNewProject = document.getElementById('btn-new-project');
+  btnAddTrack = document.getElementById('btn-add-track');
+  trackFile = document.getElementById('track-file');
+  btnClearTrack = document.getElementById('btn-clear-track');
+  timelineContainer = document.getElementById('timeline-track-container');
+  timeRuler = document.getElementById('time-ruler');
+  timelineTrackContainer = document.getElementById('timeline-track-container');
+  statusEl = document.getElementById('status');
+}
+
+/* ================================================================
+   AUDIO ENGINE
+   ================================================================ */
+function getAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function formatTime(seconds){
+  var mins = Math.floor(Math.abs(seconds) / 60);
+  var secs = Math.floor(Math.abs(seconds) % 60);
+  var sign = seconds < 0 ? '-' : '';
+  return sign + mins + ':' + (secs < 10 ? '0' : '') + secs;
+}
+
+function roundToNearestSnap(time, snapValue){
+  if(snapValue <= 0) return time;
+  return Math.round(time / snapValue) * snapValue;
+}
+
+/* ================================================================
+   TRACK MANAGEMENT
+   ================================================================ */
+function createTrack(name){
+  return {
+    id: Date.now() + '-' + Math.random().toString(36).substr(2,9),
+    name: name || 'Track ' + (currentProject.tracks.length + 1),
+    clips: [],
+    volume: 1,
+    pan: 0,
+    muted: false,
+    solo: false,
+    effects: {
+      eqLow: {gain: 0, freq: 100},
+      eqMid: {gain: 0, freq: 1000},
+      eqHigh: {gain: 0, freq: 8000},
+      reverb: 0,
+      delay: 0,
+      compressor: 0,
+      distort: 0
+    }
+  };
+}
+
+function createClip(buffer, name){
+  return {
+    id: 'clip-' + Date.now() + '-' + Math.random().toString(36).substr(2,9),
+    name: name || 'Clip',
+    buffer: buffer,
+    start: 0,
+    duration: buffer.duration,
+    volume: 1,
+    pan: 0,
+    muted: false,
+    solo: false,
+    fadeIn: 0,
+    fadeOut: 0,
+    reverse: false,
+    loop: false,
+    speed: 1
+  };
+}
+
+/* ================================================================
+   TIMELINE RENDERING
+   ================================================================ */
+function calculateProjectDuration(){
+  var maxTime = sampleRate;
+  currentProject.tracks.forEach(function(track){
+    track.clips.forEach(function(clip){
+      var end = clip.start + clip.duration / clip.speed;
+      if(end > maxTime) maxTime = end;
+    });
+  });
+  return maxTime;
+}
+
+function renderTimeRuler(){
+  if(!timeRuler) return;
+  timeRuler.innerHTML = '';
+  var duration = calculateProjectDuration();
+  var visibleWidth = timelineTrackContainer.clientWidth;
+
+  // Calculate step based on duration
+  var stepSeconds;
+  if(duration > 300) stepSeconds = 30;
+  else if(duration > 60) stepSeconds = 10;
+  else if(duration > 10) stepSeconds = 5;
+  else if(duration > 4) stepSeconds = 1;
+  else if(duration > 1) stepSeconds = 0.5;
+  else stepSeconds = 0.25;
+
+  for(var sec = 0; sec <= duration; sec += stepSeconds){
+    var mark = document.createElement('div');
+    mark.style.cssText = 'flex:flex-start;justify-content:center;align-items:flex-end;gap:4px;height:100%';
+
+    var bar = document.createElement('span');
+    bar.textContent = (sec % 4 === 0 ? '|' : '│');
+    bar.style.color = sec % 4 === 0 ? 'var(--text)' : 'var(--muted)';
+    bar.style.fontSize = (sec % 4 === 0 ? '14px' : '12px');
+    bar.style.fontWeight = sec % 4 === 0 ? '600' : '400';
+    bar.style.lineHeight = '1';
+
+    var label = document.createElement('span');
+    label.textContent = sec % 4 === 0 ? formatTime(sec) : '';
+    label.style.color = 'var(--muted)';
+    label.style.fontSize = '11px';
+    label.style.whiteSpace = 'nowrap';
+
+    mark.appendChild(bar);
+    mark.appendChild(label);
+    timeRuler.appendChild(mark);
+  }
+}
+
+function drawClipWaveform(ctx, data, width, height){
+  if(data.length === 0) return;
+
+  ctx.fillStyle = '#09090d';
+  ctx.fillRect(0, 0, width, height);
+
+  var step = Math.max(1, Math.floor(data.length / (width / 2)));
+  ctx.strokeStyle = '#1ed760';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+
+  for(var i = 0; i < width / 2; i++){
+    var min = 1, max = -1;
+    for(var j = 0; j < step; j++){
+      var idx = i * step + j;
+      if(idx >= data.length) break;
+      var v = data[idx];
+      if(v < min) min = v;
+      if(v > max) max = v;
+    }
+    var y1 = height / 2 + (1 + min) * height / 4;
+    var y2 = height / 2 + (1 + max) * height / 4;
+    ctx.moveTo(i, Math.min(y1, y2));
+    ctx.lineTo(i, Math.max(y1, y2));
+  }
+  ctx.stroke();
+}
+
+function renderTrack(track, trackIndex){
+  var trackElem = document.createElement('div');
+  trackElem.className = 'track-row';
+  trackElem.style.cssText = 'display:flex;flex-direction:column;min-width:' + (calculateProjectDuration() * pixelsPerSecond) + 'px';
+
+  // Track header with name and controls
+  var header = document.createElement('div');
+  header.className = 'track-header';
+  header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)';
+
+  var title = document.createElement('strong');
+  title.textContent = track.name;
+  title.style.fontSize = '14px';
+  title.style.fontWeight = '600';
+
+  var controls = document.createElement('div');
+  controls.style.cssText = 'display:flex;gap:8px;align-items:center';
+
+  var volLabel = document.createElement('label');
+  volLabel.textContent = 'V';
+  volLabel.style.cssText = 'font-size:11px;color:var(--muted);cursor:pointer';
+
+  var volSlider = document.createElement('input');
+  volSlider.type = 'range';
+  volSlider.min = '0';
+  volSlider.max = '1';
+  volSlider.step = '0.01';
+  volSlider.value = track.volume;
+  volSlider.style.cssText = 'width:70px';
+
+  var panLabel = document.createElement('label');
+  panLabel.textContent = 'P';
+  panLabel.style.cssText = 'font-size:11px;color:var(--muted);cursor:pointer';
+
+  var panSlider = document.createElement('input');
+  panSlider.type = 'range';
+  panSlider.min = '-1';
+  panSlider.max = '1';
+  panSlider.step = '0.05';
+  panSlider.value = track.pan;
+  panSlider.style.cssText = 'width:70px';
+
+  var muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.textContent = track.muted ? '🔊' : '🔇';
+  muteBtn.title = 'Mute ' + track.name;
+  muteBtn.style.cssText = 'width:26px;height:26px;border-radius:50%;background:transparent;border:1px solid var(--line);font-size:12px';
+
+  var soloBtn = document.createElement('button');
+  soloBtn.type = 'button';
+  soloBtn.textContent = track.solo ? '🎵' : '⊕';
+  soloBtn.title = 'Solo ' + track.name;
+  soloBtn.style.cssText = 'width:26px;height:26px;border-radius:50%;background:transparent;border:1px solid var(--line);font-size:12px';
+
+  controls.appendChild(volLabel);
+  controls.appendChild(volSlider);
+  controls.appendChild(panLabel);
+  controls.appendChild(panSlider);
+  controls.appendChild(muteBtn);
+  controls.appendChild(soloBtn);
+
+  header.appendChild(title);
+  header.appendChild(controls);
+  trackElem.appendChild(header);
+
+  // Clip area
+  var clipArea = document.createElement('div');
+  clipArea.className = 'clip-area';
+  clipArea.style.cssText = 'height:' + (200) + 'px;background:#09090d;border:1px dashed var(--line);position:relative;cursor:default';
+
+  // Render clips with drag support
+  track.clips.forEach(function(clip, clipIndex){
+    var clipElem = renderClip(clip, clipIndex, trackIndex, track);
+    clipArea.appendChild(clipElem);
+  });
+
+  trackElem.appendChild(clipArea);
+
+  // Store events for controls
+  volSlider.addEventListener('input', function(){
+    track.volume = parseFloat(this.value);
+  });
+
+  panSlider.addEventListener('input', function(){
+    track.pan = parseFloat(this.value);
+  });
+
+  muteBtn.addEventListener('click', function(){
+    track.muted = !track.muted;
+    this.textContent = track.muted ? '🔊' : '🔇';
+  });
+
+  soloBtn.addEventListener('click', function(){
+    track.solo = !track.solo;
+    this.textContent = track.solo ? '🎵' : '⊕';
+  });
+
+  return trackElem;
+}
+
+function renderClip(clip, clipIndex, trackIndex, track){
+  var duration = clip.duration / clip.speed;
+  var x = clip.start * pixelsPerSecond;
+  var width = Math.max(20, duration * pixelsPerSecond);
+
+  var clipElem = document.createElement('div');
+  clipElem.className = 'clip';
+  clipElem.style.cssText = 'position:absolute;top:8px;height:' + (184) + 'px;background:linear-gradient(180deg,rgba(30,215,96,.3),rgba(30,215,96,.15));border:1px solid rgba(30,215,96,.45);border-radius:6px;cursor:move;z-index:2;box-sizing:border-box';
+  clipElem.style.left = x + 'px';
+  clipElem.style.width = width + 'px';
+  clipElem.dataset.clipId = clip.id;
+  clipElem.dataset.trackIndex = trackIndex;
+  clipElem.dataset.clipIndex = clipIndex;
+
+  // Waveform canvas
+  var canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = 184;
+  canvas.style.cssText = 'width:' + width + 'px;height:' + 184 + 'px;display:block';
+
+  if(clip.buffer && clip.buffer.length > 0){
+    var channelData = clip.buffer.getChannelData(0);
+    var tempCanvas = document.createElement('canvas');
+    tempCanvas.width = width;
+    tempCanvas.height = 184;
+    var tempCtx = tempCanvas.getContext('2d');
+    drawClipWaveform(tempCtx, channelData, width, 184);
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(tempCanvas, 0, 0, width, 184);
+  }
+
+  clipElem.appendChild(canvas);
+
+  // Clip label
+  var label = document.createElement('div');
+  label.style.cssText = 'position:absolute;bottom:2px;left:4px;font-size:10px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 10px)';
+  label.textContent = clip.name;
+  clipElem.appendChild(label);
+
+  // Drag support for positioning
+  clipElem.addEventListener('mousedown', function(e){
+    e.preventDefault();
+    var startY = e.clientY;
+    var startX = e.clientX;
+    var clipStartX = clip.start;
+    var dragging = false;
+
+    function onMouseMove(e2){
+      if(!dragging){
+        var dy = Math.abs(e2.clientY - startY);
+        var dx = Math.abs(e2.clientX - startX);
+        if(dy > 3 || dx > 3) dragging = true;
+        return;
+      }
+      var deltaX = e2.clientX - startX;
+      var newTime = clipStartX + (deltaX / pixelsPerSecond);
+      clip.start = Math.max(0, newTime);
+      // Redraw the clip at new position
+      var container = clipElem.parentNode;
+      container.innerHTML = '';
+      container.appendChild(renderClip(clip, clipIndex, trackIndex, track));
+    }
+
+    function onMouseUp(){
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    }
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  });
+
+  return clipElem;
+}
+
+function renderTimeline(){
+  if(!timelineTrackContainer) return;
+
+  // Clear and rebuild
+  timelineTrackContainer.innerHTML = '';
+
+  // Render each track
+  currentProject.tracks.forEach(function(track, trackIndex){
+    var trackElem = renderTrack(track, trackIndex);
+    timelineTrackContainer.appendChild(trackElem);
+  });
+
+  // Resize tracks to match time ruler width
+  var duration = calculateProjectDuration();
+  timelineTrackContainer.style.minWidth = (duration * pixelsPerSecond) + 'px';
+
+  // Set width of timeline container based on zoom
+  timelineTrackContainer.style.width = '100%';
+
+  // Render time ruler
+  renderTimeRuler();
+}
+
+/* ================================================================
+   PLAYBACK
+   ================================================================ */
+function startPlayback(){
+  if(currentProject.playing) return;
+  if(currentProject.tracks.length === 0) return;
+
+  var ctx = getAudioCtx();
+  currentProject.playheadTime = 0;
+
+  // Resume audio context if suspended
+  if(ctx.state === 'suspended'){
+    ctx.resume();
+  }
+
+  // Start playback timer
+  currentProject.startTime = ctx.currentTime;
+  currentProject.playing = true;
+  updatePlayhead();
+}
+
+function updatePlayhead(){
+  if(!currentProject.playing) return;
+
+  var ctx = getAudioCtx();
+  var elapsed = ctx.currentTime - currentProject.startTime + currentProject.playheadTime;
+  currentProject.playheadTime = elapsed;
+
+  // Update display
+  var timeDisplay = document.getElementById('time-display');
+  if(timeDisplay){
+    var duration = calculateProjectDuration();
+    timeDisplay.textContent = formatTime(elapsed) + ' / ' + formatTime(duration);
+  }
+
+  // Schedule next update
+  requestAnimationFrame(updatePlayhead);
+}
+
+function stopPlayback(){
+  currentProject.playing = false;
+  currentProject.sources.forEach(function(s){
+    try{ s.stop(); }catch(e){}
+  });
+  currentProject.sources = [];
+
+  var timeDisplay = document.getElementById('time-display');
+  if(timeDisplay){
+    var duration = calculateProjectDuration();
+    timeDisplay.textContent = '0:00 / ' + formatTime(duration);
+  }
+}
+
+/* ================================================================
+   PLAYBACK CONTROLS
+   ================================================================ */
+function setupPlaybackControls(){
+  if(btnPlay){
+    btnPlay.addEventListener('click', function(){
+      if(!currentProject.playing){
+        if(currentProject.tracks.length === 0){
+          statusEl.textContent = 'Add tracks first';
+          return;
+        }
+        startPlayback();
+        btnPlay.textContent = '⏸ Pause';
+      } else {
+        stopPlayback();
+        btnPlay.textContent = '▶ Play';
+      }
+    });
+  }
+
+  if(btnStop){
+    btnStop.addEventListener('click', function(){
+      stopPlayback();
+      if(btnPlay) btnPlay.textContent = '▶ Play';
+    });
+  }
+}
+
+/* ================================================================
+   WAV ENCODING
+   ================================================================ */
+function audioBufferToWav(buffer){
+  var numCh = buffer.numberOfChannels, sr = buffer.sampleRate, len = buffer.length;
+  var dataLength = len * numCh * 2;
+  var ab = new ArrayBuffer(44 + dataLength);
+  var view = new DataView(ab);
+  function wstr(off, s){
+    for(var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+  }
+  wstr(0, 'RIFF'); view.setUint32(4, 36 + dataLength, true); wstr(8, 'WAVE'); wstr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, numCh, true); view.setUint32(24, sr, true);
+  view.setUint32(28, sr * numCh * 2, true); view.setUint16(32, numCh * 2, true); view.setUint16(34, 16, true);
+  wstr(36, 'data'); view.setUint32(40, dataLength, true);
+
+  var off = 44;
+  var chans = [];
+  for(var c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
+
+  for(var i = 0; i < len; i++){
+    for(var c = 0; c < numCh; c++){
+      var s = Math.max(-1, Math.min(1, chans[c][i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      off += 2;
+    }
+  }
+  return ab;
+}
+
+/* ================================================================
+   EVENT HANDLERS
+   ================================================================ */
+function setupEventHandlers(){
+  // Add track button
+  if(btnAddTrack){
+    btnAddTrack.addEventListener('click', function(){
+      if(trackFile && trackFile.files && trackFile.files[0]){
+        var file = trackFile.files[0];
+        var reader = new FileReader();
+        reader.onload = function(e){
+          var arrayBuffer = e.target.result;
+          var ctx = getAudioCtx();
+          ctx.decodeAudioData(arrayBuffer, function(buffer){
+            var name = file.name.replace(/\.[^/.]+$/, '');
+            var track = createTrack('Track ' + (currentProject.tracks.length + 1));
+            var clip = createClip(buffer, name);
+            track.clips.push(clip);
+            currentProject.tracks.push(track);
+            renderTimeline();
+            statusEl.textContent = 'Added track: ' + name;
+            trackFile.value = '';
+          }, function(err){
+            statusEl.textContent = 'Decode error: ' + err.message;
+          });
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    });
+  }
+
+  // Clear track button
+  if(btnClearTrack){
+    btnClearTrack.addEventListener('click', function(){
+      trackFile.value = '';
+    });
+  }
+
+  // New project button
+  if(btnNewProject){
+    btnNewProject.addEventListener('click', function(){
+      if(confirm('Create new project? Unsaved changes will be lost.')){
+        currentProject.tracks = [];
+        currentProject.playing = false;
+        currentProject.playheadTime = 0;
+        currentProject.sources = [];
+        renderTimeline();
+        statusEl.textContent = 'New project created';
+      }
+    });
+  }
+
+  // Export button
+  if(btnExport){
+    btnExport.addEventListener('click', function(){
+      if(currentProject.tracks.length === 0){
+        statusEl.textContent = 'No tracks to export';
+        return;
+      }
+
+      statusEl.textContent = 'Rendering...';
+
+      var duration = calculateProjectDuration();
+      var offline = new OfflineAudioContext(2, Math.ceil(duration * sampleRate), sampleRate);
+      var masterGain = offline.createGain();
+      masterGain.gain.value = 0.9;
+      masterGain.connect(offline.destination);
+
+      currentProject.tracks.forEach(function(track){
+        if(track.muted) return;
+
+        track.clips.forEach(function(clip){
+          if(clip.muted) return;
+
+          var buffer = clip.buffer;
+          if(clip.reverse){
+            var copy = offline.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+            for(var ch = 0; ch < buffer.numberOfChannels; ch++){
+              var src = buffer.getChannelData(ch);
+              var dst = copy.getChannelData(ch);
+              for(var i = 0; i < buffer.length; i++){
+                dst[i] = src[buffer.length - 1 - i];
+              }
+            }
+            buffer = copy;
+          }
+
+          var source = offline.createBufferSource();
+          source.buffer = buffer;
+          source.loop = clip.loop;
+          source.playbackRate.value = clip.speed;
+
+          var gain = offline.createGain();
+          gain.gain.value = clip.volume;
+
+          // Fade in/out
+          if(clip.fadeIn > 0){
+            gain.gain.setValueAtTime(0, 0);
+            gain.gain.linearRampToValueAtTime(clip.volume, clip.fadeIn);
+          }
+          if(clip.fadeOut > 0){
+            gain.gain.setValueAtTime(clip.volume, buffer.duration / clip.speed - clip.fadeOut);
+            gain.gain.linearRampToValueAtTime(0, buffer.duration / clip.speed);
+          }
+
+          source.connect(gain);
+          gain.connect(masterGain);
+          source.start(0);
+        });
+      });
+
+      offline.startRendering().then(function(rendered){
+        var wav = audioBufferToWav(rendered);
+        var blob = new Blob([wav], {type: 'audio/wav'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sound-layering-studio-export.wav';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        statusEl.textContent = 'Exported: sound-layering-studio-export.wav';
+      }).catch(function(e){
+        statusEl.textContent = 'Export failed: ' + e.message;
+      });
+    });
+  }
+}
+
+/* ================================================================
+   INITIALIZATION
+   ================================================================ */
+function init(){
+  initDomRefs();
+  setupPlaybackControls();
+  setupEventHandlers();
+
+  // Show app
+  var app = document.getElementById('app');
+  if(app) app.hidden = false;
+
+  statusEl.textContent = 'Add audio tracks to begin';
+}
+
+// Initialize when DOM is ready
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+<script src="assets/js/ui.js" defer></script>
+</body>
+</html>

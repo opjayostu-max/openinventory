@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="OpenInv">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dashboard | OpenInv</title>
-<meta name="description" content="OpenInv Dashboard: access Sound Effects, Video Copyright Check, Meme Search, and Game Mod Links on mobile and desktop.">
+<meta name="description" content="OpenInv Dashboard: access Sound Engine, Meme Engine, and Video Studio on mobile and desktop.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -92,8 +92,9 @@ a.row:hover,a.row:active{background:var(--card-hover)}
       <nav class="links" aria-label="Main">
         <a href="index.html">Home</a>
         <a href="dashboard.html" class="active">Dashboard</a>
-        <a href="sounds.html">Sound Effects</a>
+        <a href="sounds.html">Sound Engine</a>
         <a href="memes.html">Meme Engine</a>
+        <a href="videosound.html">Video Studio</a>
       </nav>
       <div class="nav-cta">
         <a class="btn btn-ghost btn-sm" id="nav-signin" href="index.html">Sign in</a>
@@ -123,10 +124,11 @@ a.row:hover,a.row:active{background:var(--card-hover)}
     <section class="tools">
       <h2 class="sec-title">Tools</h2>
       <div class="list">
-        <a class="row" href="sounds.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><div><b>Sound Effects</b><small id="saved-stat">Open Sound Searcher</small></div><span class="chev"></span></a>
+        <a class="row" href="sounds.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><div><b>Sound Engine</b><small id="saved-stat">Search, preview, save sounds</small></div><span class="chev"></span></a>
+        <a class="row" href="sound-layering-studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="16" height="4" rx="2"/><path d="M12 6v4M12 14v4M8 18h8"/></svg><div><b>Layering Studio</b><small>Multitrack DAW, timeline, mix console, export WAV</small></div><span class="chev"></span></a>
         <a class="row" href="memes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg><div><b>Meme Engine</b><small>Search, remix and save</small></div><span class="chev"></span></a>
-        <div class="row soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>Video Copyright Check</b><small>In development</small></div><em>Soon</em></div>
-        <div class="row soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg><div><b>Game Mod Links</b><small>In development</small></div><em>Soon</em></div>
+        <a class="row" href="videosound.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><div><b>Video Studio</b><small>Multi-track timeline, effects, mixer, export</small></div><span class="chev"></span></a>
+        <a class="row" href="index.html#features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Game Mod Links</b><small>In development</small></div><em>Soon</em></a>
       </div>
     </section>
     <section class="saved-box">
