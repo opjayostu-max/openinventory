@@ -85,8 +85,8 @@ html body :is(.btn,.ico-btn,.tab,.cat-btn,.media-btn,.save-btn,.dl-btn,.act-btn)
 .tabbar{display:none}
 @media (max-width:760px){
   html body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
-  .tabbar a{display:grid;place-items:center;min-height:48px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+  .tabbar a{display:grid;place-items:center;min-height:48px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}
   .tabbar a[aria-current]{color:var(--green);background:rgba(30,215,96,.12)}
   .mob-bar{display:none!important}
   html body :is(input:not([type=checkbox]),select,textarea){font-size:16px}
@@ -158,9 +158,6 @@ html body .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;strok
   html body .card:hover .tag{transform:translateX(3px)}
   html body :is(.btn,.menu-btn){translate:var(--tx,0) var(--ty,0);transition:translate .25s var(--ease),transform .2s var(--ease),background-color .25s,border-color .25s,color .25s,box-shadow .3s}
   html body .btn-primary:hover{box-shadow:0 8px 24px -8px rgba(30,215,96,.55)}
-  html body .links a{position:relative}
-  html body .links a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
-  html body .links a:hover::after,html body .links a.active::after{transform:scaleX(1)}
   /* staggered reveal */
   .rv:nth-child(2){transition-delay:.06s}.rv:nth-child(3){transition-delay:.12s}
   .rv:nth-child(4){transition-delay:.18s}.rv:nth-child(5){transition-delay:.24s}.rv:nth-child(6){transition-delay:.3s}
@@ -215,3 +212,13 @@ html body .user-pill{border:0;background:none!important;padding:0}
   html body #app .tab{background:transparent!important}
   html body #app .tab[aria-selected="true"]{background:#fff!important;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 }
+
+/* header v2: same on every page (sticky pill, pill links, no underline, no duplicate menu on phones) */
+header.nav{position:sticky;margin-top:12px;z-index:30}
+html body .links{gap:2px}
+html body .links a{padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;transition:color .25s var(--ease),background-color .25s var(--ease)}
+html body .links a::after{content:none!important;display:none!important}
+html body .links a:hover{color:var(--text);background:var(--tint)}
+html body .links a.active,html body .links a[aria-current]{color:var(--text);background:var(--tint)}
+@media (max-width:1100px) and (min-width:761px){html body .links a{padding:8px 10px;font-size:13.5px}}
+@media (max-width:760px){html body:has(.tabbar) .menu-btn{display:none!important}}

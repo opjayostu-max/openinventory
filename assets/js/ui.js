@@ -16,7 +16,7 @@
   if(document.querySelector('.tabbar')) return;
   var here=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
   var nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','Tabs');
-  [['index','Home'],['dashboard','Dashboard'],['sounds','Sounds'],['memes','Memes']].forEach(function(p){
+  [['index','Home'],['dashboard','Dashboard'],['sounds','Sounds'],['memes','Memes'],['studio','Studio']].forEach(function(p){
     var a=document.createElement('a');a.href=p[0]+'.html';a.textContent=p[1];
     if(p[0]===here) a.setAttribute('aria-current','page');
     nav.appendChild(a);

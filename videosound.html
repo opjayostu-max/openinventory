@@ -299,6 +299,7 @@ video{max-width:100%;max-height:100%;border-radius:3px}
   }
 
   /* Video */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function importVideo(){ document.getElementById('video-file').click(); }
   document.getElementById('import-video').addEventListener('click',importVideo);
   document.getElementById('import-video-2').addEventListener('click',importVideo);
@@ -348,7 +349,9 @@ video{max-width:100%;max-height:100%;border-radius:3px}
     if(empty) empty.style.display='none';
     var d=document.createElement('div');
     d.className='library-item';
-    d.innerHTML='<div class="name">'+name+'</div><div class="meta">'+buf.duration.toFixed(1)+'s · click to add at playhead</div>';
+    var dn=document.createElement('div'); dn.className='name'; dn.textContent=name;
+    var dm=document.createElement('div'); dm.className='meta'; dm.textContent=buf.duration.toFixed(1)+'s · click to add at playhead';
+    d.appendChild(dn); d.appendChild(dm);
     d.addEventListener('click',function(){
       tracks[0].clips.push({id:clipIdCounter++,buffer:buf,start:playheadTime,duration:buf.duration,volume:1,mute:false,solo:false,fadeIn:0,fadeOut:0,speed:1,name:name});
       renderTimeline(); pushHistory();
@@ -409,7 +412,7 @@ video{max-width:100%;max-height:100%;border-radius:3px}
       row.style.width=(118+dur*pixelsPerSecond)+'px';
       var label=document.createElement('div');
       label.className='track-label';
-      label.innerHTML='<div class="tname" style="color:'+t.color+'">'+t.name+'</div><div class="tvol">Vol '+(t.volume*100|0)+'% · Pan '+(t.pan>0?'+':'')+t.pan.toFixed(2)+'</div>';
+      label.innerHTML='<div class="tname" style="color:'+esc(t.color)+'">'+esc(t.name)+'</div><div class="tvol">Vol '+(t.volume*100|0)+'% · Pan '+(t.pan>0?'+':'')+t.pan.toFixed(2)+'</div>';
       row.appendChild(label);
       var trackArea=document.createElement('div');
       trackArea.style.position='relative'; trackArea.style.flex='1'; trackArea.style.height='72px';
@@ -500,7 +503,7 @@ video{max-width:100%;max-height:100%;border-radius:3px}
       '<button data-tab="automation" class="'+(inspectorTab==='automation'?'active':'')+'">Automation</button>'+
       '<button data-tab="audio" class="'+(inspectorTab==='audio'?'active':'')+'">Audio</button>'+
       '</div>'+
-      '<div class="section"><div class="section-title" style="margin-top:0">Track: '+t.name+'</div>'+
+      '<div class="section"><div class="section-title" style="margin-top:0">Track: '+esc(t.name)+'</div>'+
       '<label>Track type</label><select id="tr-type"><option value="audio" '+(t.voicePri?'':'selected')+'>Audio</option><option value="voice" '+(t.voicePri?'selected':'')+'>Voice (duck others)</option></select>'+
       '<label>Ducking amount</label><input type="range" min="0" max="1" step="0.01" value="'+(t.duck||0)+'" id="tr-duck">'+
       '</div>'+
@@ -927,7 +930,7 @@ video{max-width:100%;max-height:100%;border-radius:3px}
     tracks.forEach(function(t){
       var ch=document.createElement('div');
       ch.className='mixer-ch';
-      ch.innerHTML='<div class="ch-name" style="color:'+t.color+'">'+t.name+'</div>'+
+      ch.innerHTML='<div class="ch-name" style="color:'+esc(t.color)+'">'+esc(t.name)+'</div>'+
         '<div class="meter"><div class="meter-fill" id="meter-'+t.id+'" style="height:0%"></div></div>'+
         '<input type="range" min="0" max="1" step="0.01" value="'+t.volume+'" data-mvol="'+t.id+'" style="writing-mode:vertical-lr;direction:rtl;height:70px">'+
         '<div style="font-size:9px;color:var(--muted)">Vol</div>'+
