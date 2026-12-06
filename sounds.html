@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Effects | OpenInv</title>
 <meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org https://commons.wikimedia.org https://archive.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
@@ -638,6 +638,17 @@ function showMsg(t,type){
   setTimeout(function(){ msgBar.className='msg-bar'; },4000);
 }
 
+/* ================================================================
+   FETCH WITH TIMEOUT HELPER
+   ================================================================ */
+function fetchWithTimeout(url, options, timeoutMs) {
+  if (timeoutMs === undefined) timeoutMs = 10000; // 10 second default timeout
+  var controller = new AbortController();
+  var timeoutId = setTimeout(function() { controller.abort(); }, timeoutMs);
+  return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+    .finally(function() { clearTimeout(timeoutId); });
+}
+
 function doSearch(q){
   stopAudio();
   allResults=[];
@@ -648,30 +659,50 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  Promise.all([
+  // Use Promise.allSettled so one failed provider doesn't block others
+  Promise.allSettled([
     fetchFreesoundProxy(q),
     fetchOpenverse(q).catch(function(){ return []; }),
     fetchArchiveProxy(q),
     fetchWikimedia(q).catch(function(){ return []; }),
     fetchNASA(q).catch(function(){ return []; })
-  ]).then(function(arrs){
-    allResults=rankResults(q, dedupe(arrs[0].concat(arrs[1], arrs[2], arrs[3], arrs[4])).filter(isCleanSound));
-    if(allResults.length===0){
-      resultsState.innerHTML='';
-      var p=document.createElement('p');
-      p.textContent='No results for "'+q+'". Try a different term.';
+  ]).then(function(results){
+    var all = [];
+    results.forEach(function(r){
+      if(r.status === 'fulfilled' && Array.isArray(r.value)){
+        all = all.concat(r.value);
+      } else if(r.status === 'rejected'){
+        console.warn('Provider failed:', r.reason);
+      }
+    });
+
+    allResults = rankResults(q, dedupe(all).filter(isCleanSound));
+
+    // Always clear loading state
+    if(allResults.length === 0){
+      resultsState.innerHTML = '';
+      var p = document.createElement('p');
+      p.textContent = 'No results for "'+q+'". Try a different term.';
       resultsState.appendChild(p);
-      resultsState.style.display='flex';
+      resultsState.style.display = 'flex';
       return;
     }
     renderResults();
-  }).catch(function(err){
-    resultsState.innerHTML='';
-    var box=document.createElement('div');
-    box.className='error-box';
-    box.textContent='Search failed: '+(err&&err.message||'Network error');
-    resultsState.appendChild(box);
   });
+  // No catch needed - allSettled never rejects
+
+  // Fallback timeout to ensure loading state clears
+  setTimeout(function(){
+    if(resultsState.style.display !== 'none' && resultsState.querySelector('.spinner')){
+      resultsState.innerHTML = '';
+      var p = document.createElement('p');
+      p.textContent = 'Search timed out. Some providers may be slow. Showing available results...';
+      resultsState.appendChild(p);
+      resultsState.style.display = 'flex';
+      // Try to render whatever we have
+      if(allResults.length > 0) renderResults();
+    }
+  }, 15000);
 }
 
 function renderResults(){
@@ -696,36 +727,40 @@ function renderResults(){
 }
 
 function fetchArchiveProxy(q){
-  return fetch('/api/archive?q='+encodeURIComponent(q)).then(function(r){
-    if(!r.ok) return [];
-    return r.json().then(function(d){ return d.results||[]; });
-  }).catch(function(){ return []; });
+  return fetchWithTimeout('/api/archive?q='+encodeURIComponent(q))
+    .then(function(r){
+      if(!r.ok) return [];
+      return r.json().then(function(d){ return d.results||[]; });
+    })
+    .catch(function(){ return []; });
 }
 
 /* ================================================================
    API: FREESOUND (via Vercel /api/freesound proxy)
    ================================================================ */
 function fetchFreesoundProxy(q){
-  return fetch('/api/freesound?q='+encodeURIComponent(q)).then(function(r){
-    return r.json().catch(function(){ return {}; }).then(function(d){
-      if(!r.ok) throw new Error(d.error||('Freesound '+r.status));
-      return (d.results||[]).map(function(s){
-        return {
-          source:'freesound',
-          id:'fs_'+s.id,
-          raw_id:String(s.id),
-          name:s.name||'Untitled',
-          artist:s.username||'',
-          duration:Math.round(s.duration||0),
-          tags:(s.tags||[]).slice(0,5),
-          preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
-          licence:s.license||'',
-          licence_url:s.license||'',
-          page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
-        };
-      }).filter(function(s){ return s.preview_url; });
-    });
-  }).catch(function(){ return []; });
+  return fetchWithTimeout('/api/freesound?q='+encodeURIComponent(q))
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        if(!r.ok) throw new Error(d.error||('Freesound '+r.status));
+        return (d.results||[]).map(function(s){
+          return {
+            source:'freesound',
+            id:'fs_'+s.id,
+            raw_id:String(s.id),
+            name:s.name||'Untitled',
+            artist:s.username||'',
+            duration:Math.round(s.duration||0),
+            tags:(s.tags||[]).slice(0,5),
+            preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
+            licence:s.license||'',
+            licence_url:s.license||'',
+            page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
+          };
+        }).filter(function(s){ return s.preview_url; });
+      });
+    })
+    .catch(function(){ return []; });
 }
 
 /* ================================================================
@@ -756,7 +791,7 @@ function ovMap(x){
   };
 }
 function ovGet(extra){
-  return fetch('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}})
+  return fetchWithTimeout('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}})
     .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
     .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); });
 }
@@ -766,10 +801,15 @@ function fetchOpenverse(q){
   var jobs=[
     ovGet('q='+e+'&source=freesound'),
     ovGet('q='+e+'&category=sound_effect&excluded_source=freesound,wikimedia_audio,inaturalist,jamendo')
-  ].map(function(p){ return p.then(function(v){ return {v:v}; },function(err){ return {err:err}; }); });
-  return Promise.all(jobs).then(function(res){
-    if(res[0].err && res[1].err) throw res[0].err;
-    return (res[0].v||[]).concat(res[1].v||[]);
+  ];
+  return Promise.allSettled(jobs).then(function(results){
+    var all = [];
+    results.forEach(function(r){
+      if(r.status === 'fulfilled' && Array.isArray(r.value)){
+        all = all.concat(r.value);
+      }
+    });
+    return all;
   });
 }
 
@@ -810,17 +850,27 @@ function loadPopular(){
   popularState.style.display='flex';
 
   var jobs=POPULAR_QUERIES.map(function(q){
-    return Promise.all([
+    return Promise.allSettled([
       fetchFreesoundProxy(q),
       fetchOpenverse(q).catch(function(){ return []; })
-    ]).then(function(arrs){
-      return dedupe(arrs[0].concat(arrs[1])).filter(isCleanSound).slice(0,2);
-    }).catch(function(){ return []; });
+    ]).then(function(results){
+      var all = [];
+      results.forEach(function(r){
+        if(r.status === 'fulfilled' && Array.isArray(r.value)){
+          all = all.concat(r.value);
+        }
+      });
+      return dedupe(all).filter(isCleanSound).slice(0,2);
+    });
   });
 
-  Promise.all(jobs).then(function(arrs){
+  Promise.allSettled(jobs).then(function(results){
     var all=[];
-    arrs.forEach(function(a){ all=all.concat(a); });
+    results.forEach(function(r){
+      if(r.status === 'fulfilled' && Array.isArray(r.value)){
+        all = all.concat(r.value);
+      }
+    });
     all=dedupe(all).slice(0,12);
     popularState.style.display='none';
     popularGrid.innerHTML='';
@@ -847,7 +897,8 @@ popularRefresh.addEventListener('click',function(){
 function fetchWikimedia(q){
   var e=encodeURIComponent(q);
   var url='https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch='+e+'&srlimit=10&format=json&origin=*';
-  return fetch(url).then(function(r){ if(!r.ok) throw new Error('Wikimedia '+r.status); return r.json(); })
+  return fetchWithTimeout(url)
+    .then(function(r){ if(!r.ok) throw new Error('Wikimedia '+r.status); return r.json(); })
     .then(function(d){
       var pages=(d.query&&d.query.search)||[];
       return pages.map(function(p){
@@ -871,7 +922,8 @@ function fetchWikimedia(q){
           page_url:pageUrl
         };
       }).filter(Boolean);
-    }).catch(function(){ return []; });
+    })
+    .catch(function(){ return []; });
 }
 
 /* ================================================================
@@ -880,13 +932,15 @@ function fetchWikimedia(q){
 function fetchNASA(q){
   var e=encodeURIComponent(q);
   var url='https://archive.org/advancedsearch.php?q=collection:nasa+AND+mediatype:audio+AND+'+e+'&fl[]=identifier&fl[]=title&fl[]=creator&rows=10&output=json';
-  return fetch(url).then(function(r){ if(!r.ok) return []; return r.json(); })
+  return fetchWithTimeout(url)
+    .then(function(r){ if(!r.ok) return []; return r.json(); })
     .then(function(d){
       var docs=(d.response&&d.response.docs)||[];
-      return Promise.all(docs.map(function(x){
+      // Limit concurrent metadata fetches to avoid overwhelming archive.org
+      return Promise.all(docs.slice(0,5).map(function(x){
         var id=x.identifier;
-        /* fetch actual file list from metadata to get a real audio URL */
-        return fetch('https://archive.org/metadata/'+encodeURIComponent(id)+'/files').then(function(r){ if(!r.ok) return null; return r.json(); })
+        return fetchWithTimeout('https://archive.org/metadata/'+encodeURIComponent(id)+'/files', {}, 8000)
+          .then(function(r){ if(!r.ok) return null; return r.json(); })
           .then(function(meta){
             var files=(meta&&meta.result)||[];
             var audio=files.filter(function(f){ return /\.(mp3|ogg|wav|flac|oga|opus|m4a)$/i.test(f.name||''); })[0];
@@ -905,9 +959,11 @@ function fetchNASA(q){
               licence_url:'https://archive.org/details/'+id,
               page_url:'https://archive.org/details/'+id
             };
-          }).catch(function(){ return null; });
+          })
+          .catch(function(){ return null; });
       })).then(function(arr){ return arr.filter(Boolean); });
-    }).catch(function(){ return []; });
+    })
+    .catch(function(){ return []; });
 }
 
 /* ================================================================
@@ -939,16 +995,25 @@ function runSmartSearch(){
   filterBar.hidden=true;
 
   var term=kws.slice(0,4).join(' ');
-  Promise.all([
+  // Use Promise.allSettled so one failed provider doesn't block others
+  Promise.allSettled([
     fetchFreesoundProxy(term),
     fetchOpenverse(term).catch(function(){ return []; }),
     fetchArchiveProxy(term),
     fetchWikimedia(term).catch(function(){ return []; }),
     fetchNASA(term).catch(function(){ return []; })
-  ]).then(function(arrs){
-    var all=dedupe(arrs[0].concat(arrs[1],arrs[2],arrs[3],arrs[4])).filter(isCleanSound);
+  ]).then(function(results){
+    var all = [];
+    results.forEach(function(r){
+      if(r.status === 'fulfilled' && Array.isArray(r.value)){
+        all = all.concat(r.value);
+      } else if(r.status === 'rejected'){
+        console.warn('Smart Search provider failed:', r.reason);
+      }
+    });
+    var filtered = dedupe(all).filter(isCleanSound);
     /* rank by keyword overlap with name+tags+description */
-    var scored=all.map(function(r){
+    var scored=filtered.map(function(r){
       var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
       var sc=0;
       kws.forEach(function(kw){
@@ -974,10 +1039,23 @@ function runSmartSearch(){
     populateSmartCategories();
     renderSmart();
     showSmartRecs();
-  }).catch(function(err){
-    state.innerHTML='<div class="error-box">Search failed: '+(err&&err.message||'Network error')+'</div>';
-    state.style.display='flex';
   });
+  // Fallback timeout to ensure loading state clears
+  setTimeout(function(){
+    if(state.style.display !== 'none' && state.querySelector('.spinner')){
+      state.innerHTML = '';
+      var p = document.createElement('p');
+      p.textContent = 'Search timed out. Some providers may be slow. Showing available results...';
+      state.appendChild(p);
+      state.style.display = 'flex';
+      if(smartResults.length > 0) {
+        filterBar.hidden=false;
+        populateSmartCategories();
+        renderSmart();
+        showSmartRecs();
+      }
+    }
+  }, 15000);
 }
 
 function isCommerciallyUsable(lic){

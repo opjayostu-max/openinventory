@@ -557,6 +557,14 @@ video{max-width:100%;max-height:100%;border-radius:3px}
     });
     document.getElementById('ins-split').addEventListener('click',splitClipAtPlayhead);
     document.getElementById('ins-ripple').addEventListener('click',function(){ rippleDelete(c); });
+
+    // Inspector tab buttons
+    el.querySelectorAll('.ins-tabs button[data-tab]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        inspectorTab = this.dataset.tab;
+        renderInspector();
+      });
+    });
   }
 
   function splitClipAtPlayhead(){
@@ -728,16 +736,6 @@ video{max-width:100%;max-height:100%;border-radius:3px}
     rafId=requestAnimationFrame(tick);
     setStatus('Playing');
   }
-    var tick=function(){
-      if(!playing) return;
-      playheadTime=startOffset+(getCtx().currentTime-startTime);
-      if(video.duration && playheadTime>video.duration){ stop(); return; }
-      updatePlayhead();
-      rafId=requestAnimationFrame(tick);
-    };
-    rafId=requestAnimationFrame(tick);
-    setStatus('Playing');
-  }
   function stop(){
     if(rafId) cancelAnimationFrame(rafId);
     if(meterRaf) cancelAnimationFrame(meterRaf);
@@ -877,6 +875,20 @@ video{max-width:100%;max-height:100%;border-radius:3px}
   document.getElementById('redo').addEventListener('click',redo);
   document.getElementById('clear-proj').addEventListener('click',function(){ if(confirm('Clear project?')){ tracks=[newTrack()]; selectedClip=null; selectedTrack=null; markers=[]; region=null; renderTimeline(); renderMixer(); renderInspector(); pushHistory(); setStatus('Cleared'); } });
 
+  /* Zoom */
+  document.getElementById('zoom').addEventListener('input',function(){
+    pixelsPerSecond=+this.value;
+    document.getElementById('zoom-val').textContent=Math.round(pixelsPerSecond)+' px/s';
+    renderTimeline();
+  });
+  document.getElementById('fit').addEventListener('click',function(){
+    var dur=Math.max(...tracks.flatMap(function(t){return t.clips.map(function(c){return c.start+c.duration/(c.speed||1)+5;});}), video.duration||0);
+    pixelsPerSecond=Math.max(10, Math.floor(118/(dur||1)));
+    document.getElementById('zoom').value=pixelsPerSecond;
+    document.getElementById('zoom-val').textContent=pixelsPerSecond+' px/s';
+    renderTimeline();
+  });
+
   /* Save/Load */
   var dbReq=indexedDB.open('vsd-projects',2);
   var db=null;
@@ -959,6 +971,17 @@ video{max-width:100%;max-height:100%;border-radius:3px}
     if((e.ctrlKey||e.metaKey)&&e.key==='y'){ e.preventDefault(); redo(); }
     if(e.key==='ArrowLeft'){ playheadTime=Math.max(0,playheadTime- (e.shiftKey?1:0.1)); video.currentTime=playheadTime; updatePlayhead(); }
     if(e.key==='ArrowRight'){ playheadTime=Math.min(video.duration||Infinity,playheadTime+(e.shiftKey?1:0.1)); video.currentTime=playheadTime; updatePlayhead(); }
+    if(e.key==='?'){ e.preventDefault(); document.getElementById('shortcuts-modal').classList.add('show'); }
+  });
+
+  // Shortcuts modal close
+  document.getElementById('close-shortcuts').addEventListener('click',function(){
+    document.getElementById('shortcuts-modal').classList.remove('show');
+  });
+
+  // Close shortcuts modal on backdrop click
+  document.getElementById('shortcuts-modal').addEventListener('click',function(e){
+    if(e.target === this) this.classList.remove('show');
   });
 
   /* Init */
