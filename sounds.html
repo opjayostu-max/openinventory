@@ -702,7 +702,7 @@ function doSearch(q){
       // Try to render whatever we have
       if(allResults.length > 0) renderResults();
     }
-  }, 15000);
+  }, 25000);
 }
 
 function renderResults(){
@@ -760,7 +760,7 @@ function fetchFreesoundProxy(q){
         }).filter(function(s){ return s.preview_url; });
       });
     })
-    .catch(function(){ return []; });
+    .catch(function(err){ console.warn('Freesound proxy failed',err); return []; });
 }
 
 /* ================================================================
@@ -790,26 +790,26 @@ function ovMap(x){
     page_url:(x.foreign_landing_url&&String(x.foreign_landing_url).indexOf('https://')===0)?x.foreign_landing_url:''
   };
 }
-function ovGet(extra){
-  return fetchWithTimeout('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}})
+function ovGet(extra,tries){
+  tries=tries==null?1:tries;
+  return fetchWithTimeout('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}},12000)
     .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
-    .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); });
+    .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); })
+    .catch(function(err){
+      if(tries>0) return new Promise(function(res){ setTimeout(res,700); }).then(function(){ return ovGet(extra,tries-1); });
+      console.warn('Openverse failed',err); return [];
+    });
 }
 function fetchOpenverse(q){
   var e=encodeURIComponent(q);
-  /* A: Freesound, the best sound effect library. B: other libraries tagged sound effect (no music, no nature recordings, no Wikimedia). */
-  var jobs=[
+  /* A: Freesound via Openverse. B: other libraries tagged sound effect. C: broad fallback if both are empty. */
+  return Promise.all([
     ovGet('q='+e+'&source=freesound'),
     ovGet('q='+e+'&category=sound_effect&excluded_source=freesound,wikimedia_audio,inaturalist,jamendo')
-  ];
-  return Promise.allSettled(jobs).then(function(results){
-    var all = [];
-    results.forEach(function(r){
-      if(r.status === 'fulfilled' && Array.isArray(r.value)){
-        all = all.concat(r.value);
-      }
-    });
-    return all;
+  ]).then(function(r){
+    var all=r[0].concat(r[1]);
+    if(all.length) return all;
+    return ovGet('q='+e+'&excluded_source=wikimedia_audio,inaturalist');
   });
 }
 

@@ -16,7 +16,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:12.5px;-webkit-font-smoothing:antialiased}
-.app{display:grid;grid-template-rows:46px 1fr;height:100vh}
+.app{display:grid;grid-template-rows:44px 46px minmax(0,1fr);height:100vh;height:100dvh}
+.sitebar{display:flex;align-items:center;gap:2px;padding:0 10px;background:#0b0b10;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.sitebar::-webkit-scrollbar{display:none}
+.sitebar a{color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:999px;flex:none;transition:background-color .2s,color .2s}
+.sitebar a:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.sitebar a.active{color:var(--text);background:rgba(255,255,255,.1)}
+.sitebar a.home{color:var(--green);font-weight:600;margin-right:4px}
+.sitebar .sp{flex:1}
 .topbar{background:linear-gradient(180deg,rgba(18,18,26,.98),rgba(10,10,16,.98));border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 10px;backdrop-filter:blur(14px);z-index:10}
 .topbar .brand{font-weight:700;font-size:13px;letter-spacing:-.02em;margin-right:8px;display:flex;align-items:center;gap:7px}
 .topbar .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
@@ -31,14 +38,14 @@ body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-ser
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .status{font-size:10.5px;color:var(--muted);margin-left:auto;padding:3px 9px;background:rgba(255,255,255,.025);border-radius:5px;border:1px solid var(--line);font-family:var(--font-mono)}
 
-.workspace{display:grid;grid-template-columns:250px 1fr 300px;height:calc(100vh - 46px);overflow:hidden}
+.workspace{display:grid;grid-template-columns:250px 1fr 300px;min-height:0;overflow:hidden}
 @media(max-width:1100px){.workspace{grid-template-columns:220px 1fr 270px}}
-@media(max-width:900px){.workspace{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}.left,.right{max-height:180px;overflow:auto}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.left{max-height:170px;overflow:auto}.right{max-height:none;overflow:visible}.center{min-height:560px}.topbar{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;padding:0 8px}.topbar::-webkit-scrollbar{display:none}.topbar>*{flex:none}.topbar .status{display:none}.timeline-toolbar{flex-wrap:nowrap;overflow-x:auto}.btn{min-height:32px}.btn-icon{width:32px;height:32px}}
 .left,.right{background:var(--bg2);border:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
 .left{border-right:1px solid var(--line);border-top:none;border-bottom:none;border-left:none}
 .right{border-left:1px solid var(--line);border-top:none;border-bottom:none;border-right:none}
 .center{display:grid;grid-template-rows:1fr 290px;min-width:0;overflow:hidden;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-@media(max-width:900px){.center{grid-template-rows:180px 1fr}}
+@media(max-width:900px){.center{grid-template-rows:200px 1fr}}
 
 .video-area{background:#000;display:flex;flex-direction:column;position:relative;min-height:0;overflow:hidden;border-bottom:1px solid var(--line)}
 .video-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;background:radial-gradient(ellipse at center,#0a0a12,#000)}
@@ -119,6 +126,15 @@ video{max-width:100%;max-height:100%;border-radius:3px}
 </head>
 <body>
 <div class="app">
+  <nav class="sitebar" aria-label="Site">
+    <a class="home" href="dashboard.html">&#8249; Dashboard</a>
+    <a href="index.html">Home</a>
+    <a href="sounds.html">Sounds</a>
+    <a href="memes.html">Memes</a>
+    <a href="studio.html">Video Studio</a>
+    <a href="videosound.html" class="active" aria-current="page">Sound Mixer</a>
+    <a href="sound-layering-studio.html">Layering</a>
+  </nav>
   <div class="topbar">
     <div class="brand"><span class="dot"></span>Video Studio</div>
     <div class="sep"></div>
