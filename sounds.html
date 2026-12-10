@@ -1,42 +1,35 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="apple-mobile-web-app-title" content="OpenInv">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Free Sound Effects Search | OpenInv</title>
-<meta name="description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://openinventory-delta.vercel.app/sounds.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.freesound.org; connect-src 'self' https://*.supabase.co https://api.openverse.org https://commons.wikimedia.org https://archive.org; media-src https: blob:; base-uri 'self'; form-action 'self';">
+<title>Sound Effects — OpenInv</title>
+<meta name="description" content="Search, preview and save sound effects from Wikimedia Commons. Free for logged-in OpenInv users.">
+<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://*.freesound.org; connect-src 'self' https://*.supabase.co https://commons.wikimedia.org; media-src https://upload.wikimedia.org https://*.freesound.org blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
-<link rel="apple-touch-icon" href="assets/img/openinv-touch.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="OpenInv">
-<meta property="og:title" content="Sound Effects | OpenInv">
-<meta property="og:description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta property="og:url" content="https://openinventory-delta.vercel.app/sounds.html">
-<meta property="og:image" content="https://openinventory-delta.vercel.app/assets/img/openinv-og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sound Effects | OpenInv">
-<meta name="twitter:description" content="Search, preview and save sound effects from Freesound and other free libraries. Free for logged-in OpenInv users.">
-<meta name="twitter:image" content="https://openinventory-delta.vercel.app/assets/img/openinv-og.png">
+<link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
+<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
 :root{
   --bg:#07070a;--bg2:#0d0d12;--card:#111117;--line:rgba(255,255,255,.08);
   --text:#f2f2f5;--muted:rgba(255,255,255,.62);--faint:rgba(255,255,255,.38);
-  --green:#1ed760;--lav:#1ed760;--r:22px;--r-sm:14px;
+  --green:#36d67e;--lav:#b9abff;--r:22px;--r-sm:14px;
   color-scheme:light dark;
 }
-
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f2f2f4;--bg2:#e8e8ec;--card:#ffffff;--line:rgba(0,0,0,.1);
+    --text:#07070a;--muted:rgba(7,7,10,.6);--faint:rgba(7,7,10,.38);
+    --green:#2aa85e;--lav:#6b5cff;
+  }
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -56,27 +49,23 @@ img,svg{max-width:100%}
 /* nav */
 header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em;flex:none}
-.brand-mark{display:flex;align-items:center;height:26px}
-.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
-.brand-mark .dark-logo{mix-blend-mode:screen}
-.brand-mark .light-logo{mix-blend-mode:multiply}
-.brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
+.brand-mark{display:block;width:28px;height:28px}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
 @media (prefers-color-scheme: dark){
   .brand-mark .light-logo{display:none}
 }
-
-.mobile-home{display:none}
-@media (max-width:760px){.mobile-home{display:inline-flex}}
-@media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
-.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
+@media (prefers-color-scheme: light){
+  .brand-mark .dark-logo{display:none}
+}
+.links{display:flex;gap:22px;font-size:14.5px;color:var(--muted)}
 .links a{text-decoration:none;transition:color .2s}
 .links a:hover,.links a.active{color:#fff}
 .nav-cta{display:flex;align-items:center;gap:8px}
 .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer;place-items:center}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
 .btn-primary{background:#f2f2f4;color:#0b0b0d}
 .btn-primary:hover{background:var(--green)}
 .btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
@@ -87,14 +76,14 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
 /* user pill */
-.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px}
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px}
 .user-pill.show{display:inline-flex}
 .user-email{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* auth wall */
 .auth-wall{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:16px;padding:40px 20px}
-.auth-wall .ico-big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(30,215,96,.1);border:1px solid rgba(30,215,96,.2);margin-bottom:8px}
-.auth-wall h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;font-weight:600;margin:0}
+.auth-wall .ico-big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:rgba(185,171,255,.1);border:1px solid rgba(185,171,255,.2);margin-bottom:8px}
+.auth-wall h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;font-weight:550;margin:0}
 .auth-wall p{color:var(--muted);max-width:380px;margin:0}
 .auth-wall .cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 
@@ -109,27 +98,27 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
 /* tabs */
 .tabs{display:flex;gap:6px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;width:fit-content;margin:0 auto 32px}
-.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:9px 20px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:9px 20px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
 .tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
 
 /* filter bar */
 .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
-.filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;cursor:pointer}
+.filter-bar select{background:#09090d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer}
 .source-badge{font-size:11px;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
-.badge-fs{background:rgba(30,215,96,.15);color:var(--lav)}
-.badge-jm{background:rgba(30,215,96,.12);color:var(--green)}
-.result-count{font-size:14px;color:var(--faint);margin-left:auto}
+.badge-fs{background:rgba(185,171,255,.15);color:var(--lav)}
+.badge-jm{background:rgba(54,214,126,.12);color:var(--green)}
+.result-count{font-size:13.5px;color:var(--faint);margin-left:auto}
 
 /* sound cards grid */
 .sounds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .sound-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s}
 .sound-card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.card-title{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.card-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint)}
+.card-title{font-size:15px;font-weight:550;letter-spacing:-.01em;line-height:1.35;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--faint)}
 .card-meta svg{width:14px;height:14px;flex:none}
 .card-tags{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
+.chip{font-size:11.5px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
 
 /* audio player */
 .preview-wrap{display:flex;align-items:center;gap:10px}
@@ -143,15 +132,12 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .time-row{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
 
 /* save btn */
-.save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.save-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
 .save-btn:hover{border-color:rgba(255,255,255,.28);color:#fff}
-.save-btn.saved{background:rgba(30,215,96,.12);border-color:rgba(30,215,96,.3);color:var(--green)}
-.save-btn svg,.dl-btn svg{width:14px;height:14px;flex:none}
-.dl-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap}
-.dl-btn:hover{border-color:rgba(30,215,96,.45);color:var(--lav)}
-.card-btn-row{display:flex;align-items:center;gap:6px}
+.save-btn.saved{background:rgba(54,214,126,.12);border-color:rgba(54,214,126,.3);color:var(--green)}
+.save-btn svg{width:14px;height:14px;flex:none}
 .card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.licence-link{font-size:12px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
+.licence-link{font-size:11.5px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
 .licence-link:hover{color:var(--muted)}
 
 /* loading + empty states */
@@ -162,41 +148,32 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .error-box{background:rgba(255,95,95,.08);border:1px solid rgba(255,95,95,.2);border-radius:var(--r-sm);padding:14px 18px;font-size:14px;color:#ffb3b3;border-radius:14px}
 
 /* msg banner */
-.msg-bar{display:none;padding:10px 16px;border-radius:12px;font-size:14px;border:1px solid transparent;margin-bottom:20px}
+.msg-bar{display:none;padding:10px 16px;border-radius:12px;font-size:13.5px;border:1px solid transparent;margin-bottom:20px}
 .msg-bar.show{display:block}
-.msg-bar.ok{background:rgba(30,215,96,.1);border-color:rgba(30,215,96,.32);color:#9df2c2}
+.msg-bar.ok{background:rgba(54,214,126,.1);border-color:rgba(54,214,126,.32);color:#9df2c2}
 .msg-bar.err{background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.32);color:#ffb3b3}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:44px!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:color .18s,background .18s}
+.pw-eye:hover,.pw-eye:focus-visible{color:#fff;background:rgba(255,255,255,.07);outline:none}
+.pw-eye svg{width:18px;height:18px;display:block}
+.pw-eye .eye-off{display:none}
+.pw-eye[aria-pressed="true"]{color:var(--lav)}
+.pw-eye[aria-pressed="true"] .eye-on{display:none}
+.pw-eye[aria-pressed="true"] .eye-off{display:block}
 
 /* responsive */
 @media(max-width:760px){
   .links{display:none}
   .menu-btn{display:grid}
   .sounds-grid{grid-template-columns:1fr}
-  .filter-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .filter-bar select{width:100%;min-width:0;text-overflow:ellipsis}
-  .result-count{grid-column:1/-1;margin-left:0}
-  .sounds-grid>*{min-width:0}
-  .sound-card{padding:16px;border-radius:18px}
-  .sound-card:hover{transform:none}
-  .card-top{flex-wrap:wrap;gap:6px 10px}
-  .card-title{flex:1 1 0;min-width:0;-webkit-line-clamp:3}
-  .card-top>div{flex:1 1 100%;min-width:0;margin-top:0!important}
-  .tabs{width:100%;margin-bottom:22px}
-  .tab{flex:1 1 0;min-width:0;padding:10px 8px;font-size:13px;white-space:nowrap}
-  .card-actions{gap:10px}
-  .card-btn-row{margin-left:auto}
-  .play-btn{width:44px;height:44px}
-  .save-btn,.dl-btn{min-height:40px}
-  header .btn{white-space:nowrap}
-  #saved-count-badge{margin-left:2px!important}
-  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .filter-bar{flex-direction:column;align-items:flex-start}
+  .result-count{margin-left:0}
 }
-@media(prefers-color-scheme:light){#app h1{background:linear-gradient(#1d1d1f,#515154)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
 </style>
-<link rel="stylesheet" href="assets/css/ui.css">
 </head>
 <body>
 
@@ -205,17 +182,14 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 <header class="nav">
   <div class="wrap">
     <div class="nav-in">
-      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv"></span></a>
+      <a class="brand" href="index.html" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span>OpenInv</a>
       <nav class="links" aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="sounds.html" class="active">Sound Engine</a>
-        <a href="memes.html">Meme Engine</a>
-        <a href="studio.html">Video Studio</a>
+        <a href="sounds.html" class="active">Sound Effects</a>
+        <a href="index.html#features">Features</a>
         <a href="index.html#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm mobile-home" href="dashboard.html">Dashboard</a>
         <button class="btn btn-ghost btn-sm" id="nav-signin" type="button">Sign in</button>
         <div class="user-pill" id="nav-user">
           <span class="user-email" id="nav-user-email"></span>
@@ -234,11 +208,11 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
     <!-- AUTH WALL (shown when logged out) -->
     <div id="auth-wall" class="auth-wall" hidden>
-      <div class="ico-big" style="padding:0;overflow:hidden;border:none;background:transparent">
-        <img src="assets/img/openinv-mark.png" alt="OpenInv" style="width:100%;height:100%;object-fit:cover;border-radius:20px">
+      <div class="ico-big">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
       </div>
       <h2>Sound Effect Search</h2>
-      <p>Sign in to search, preview and save free sound effects in one place.</p>
+      <p>Sign in to search, preview and save free sound effects — all in one place.</p>
       <div class="cta">
         <button class="btn btn-primary" id="wall-signin">Sign in</button>
         <a class="btn btn-ghost" href="index.html">Back to home</a>
@@ -250,13 +224,15 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
       <!-- header -->
       <div style="text-align:center;margin-bottom:36px">
-        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Sounds</h1>
+        <div style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500;margin-bottom:10px">Sound Effects</div>
+        <h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:550;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent">Find the perfect sound.</h1>
+        <p style="color:var(--muted);font-size:17px;margin:0">Free Creative Commons &amp; Public Domain audio. Preview, pick, save.</p>
       </div>
 
       <!-- search -->
       <form id="search-form" autocomplete="off">
         <div class="search-bar">
-          <input id="q" type="search" placeholder="Search sounds" aria-label="Search sounds" autocomplete="off" spellcheck="false" required>
+          <input id="q" type="search" placeholder="Search: explosion, rain, click, game over…" autocomplete="off" spellcheck="false" required>
           <button class="search-btn" type="submit" aria-label="Search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
           </button>
@@ -267,45 +243,8 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
       <!-- tabs -->
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tab-search" aria-selected="true">Results</button>
-        <button class="tab" role="tab" id="tab-smart" aria-selected="false">Smart Search</button>
-        <button class="tab" role="tab" id="tab-popular" aria-selected="false">Popular</button>
-        <button class="tab" role="tab" id="tab-saved" aria-selected="false">Saved <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
-      </div>
-
-      <!-- SMART SEARCH PANEL -->
-      <div id="panel-smart" hidden>
-        <div style="max-width:720px;margin:0 auto 16px">
-          <textarea id="smart-q" rows="3" placeholder="Describe the sound you want, e.g. A dark cinematic impact followed by a deep echo." style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;resize:vertical"></textarea>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-            <button class="btn btn-primary btn-sm" id="smart-go" type="button">Smart Search</button>
-            <button class="btn btn-ghost btn-sm" id="smart-clear" type="button">Clear</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px" id="smart-examples"></div>
-        </div>
-        <div class="filter-bar" id="smart-filter-bar" hidden>
-          <select id="smart-cat"><option value="all">Category: All</option></select>
-          <select id="smart-src"><option value="all">Source: All</option><option value="freesound">Freesound</option><option value="archive">Internet Archive</option><option value="openverse">Openverse</option><option value="wikimedia">Wikimedia</option><option value="nasa">NASA</option></select>
-          <select id="smart-dur"><option value="all">Duration: Any</option><option value="short">Short (&lt;5s)</option><option value="medium">Medium (5-30s)</option><option value="long">Long (&gt;30s)</option><option value="unknown">Unknown duration</option></select>
-          <select id="smart-lic"><option value="all">License: Any</option><option value="cc0">CC0/Public domain</option><option value="cc">Creative Commons</option><option value="commercial">Commercial use OK</option></select>
-          <button class="btn btn-ghost btn-sm" id="smart-clear-filters" type="button">Clear filters</button>
-          <span class="result-count" id="smart-count"></span>
-        </div>
-        <div id="smart-state" class="state-box"><p>Describe a sound above to discover relevant effects.</p></div>
-        <div class="sounds-grid" id="smart-grid"></div>
-        <div id="smart-recs" style="margin-top:32px"></div>
-      </div>
-
-      <!-- POPULAR SOUNDS PANEL -->
-      <div id="panel-popular" hidden>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-          <h2 style="font-size:18px;font-weight:600;margin:0">Popular Sound Effects</h2>
-          <button class="btn btn-ghost btn-sm" id="popular-refresh" type="button">Refresh</button>
-        </div>
-        <div id="popular-state" class="state-box">
-          <div class="spinner"></div><p>Loading popular sounds…</p>
-        </div>
-        <div class="sounds-grid" id="popular-grid"></div>
+        <button class="tab" role="tab" id="tab-search" aria-selected="true">Search Results</button>
+        <button class="tab" role="tab" id="tab-saved" aria-selected="false">My Saved Sounds <span id="saved-count-badge" style="background:rgba(255,255,255,.12);border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>
       </div>
 
       <!-- SEARCH RESULTS PANEL -->
@@ -321,10 +260,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
           <select id="source-select">
             <option value="all">Source: All</option>
             <option value="freesound">Freesound</option>
-            <option value="archive">Internet Archive</option>
-            <option value="openverse">Other free libraries</option>
             <option value="wikimedia">Wikimedia Commons</option>
-            <option value="nasa">NASA Audio</option>
           </select>
           <span class="result-count" id="result-count"></span>
         </div>
@@ -339,7 +275,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
       <div id="panel-saved" hidden>
         <div id="saved-state" class="state-box">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <p>No saved sounds yet. Search and hit Save. Your account syncs them across devices.</p>
+          <p>No saved sounds yet. Search and hit Save on any result.</p>
         </div>
         <div class="sounds-grid" id="saved-grid"></div>
       </div>
@@ -352,17 +288,23 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 <dialog id="signin-dlg" aria-labelledby="sdlg-t">
   <div style="padding:26px;max-width:400px">
     <h2 id="sdlg-t" style="margin:0 0 8px;font-size:20px;letter-spacing:-.02em">Sign in to OpenInv</h2>
-    <p style="color:var(--muted);font-size:15px;margin:0 0 20px">Sign in with your OpenInv account to use Sound Effects.</p>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 20px">Sign in with your OpenInv account to use Sound Effects.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;flex-direction:column;gap:6px">
-        <label style="font-size:14px;color:var(--muted)" for="d-email">Email</label>
+        <label style="font-size:13.5px;color:var(--muted)" for="d-email">Email</label>
         <input id="d-email" type="email" autocomplete="email" placeholder="you@example.com" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;width:100%">
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <label style="font-size:14px;color:var(--muted)" for="d-pass">Password</label>
-        <input id="d-pass" type="password" autocomplete="current-password" placeholder="Your password" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;width:100%">
+        <label style="font-size:13.5px;color:var(--muted)" for="d-pass">Password</label>
+        <div class="pw-wrap">
+          <input id="d-pass" type="password" autocomplete="current-password" placeholder="Your password" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;width:100%">
+          <button class="pw-eye" type="button" id="d-pass-eye" aria-label="Show password" aria-pressed="false">
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
       </div>
-      <div id="d-msg" style="display:none;padding:10px 14px;border-radius:10px;font-size:14px;border:1px solid rgba(255,95,95,.3);background:rgba(255,95,95,.08);color:#ffb3b3"></div>
+      <div id="d-msg" style="display:none;padding:10px 14px;border-radius:10px;font-size:13.5px;border:1px solid rgba(255,95,95,.3);background:rgba(255,95,95,.08);color:#ffb3b3"></div>
       <button class="btn btn-primary" id="d-submit" type="button" style="width:100%;margin-top:4px">Sign in</button>
       <button class="btn btn-ghost" id="d-close" type="button" style="width:100%">Cancel</button>
     </div>
@@ -403,7 +345,7 @@ function rateLimit(k,n,ms){
 var sb=null;
 if(SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY'&&window.supabase){
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
-    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}   /* default storage key, same as index.html, so login is shared */
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true,storageKey:'openinv-auth'}
   });
 }
 
@@ -416,7 +358,6 @@ var savedIds={};   /* "source:id" -> db row id */
 var currentAudio=null;
 var currentPlayBtn=null;
 var activeTab='search';
-var popularLoaded=false;
 
 /* ================================================================
    DOM REFS
@@ -437,16 +378,9 @@ var sortSelect=document.getElementById('sort-select');
 var sourceSelect=document.getElementById('source-select');
 var msgBar=document.getElementById('msg-bar');
 var tabSearch=document.getElementById('tab-search');
-var tabSmart=document.getElementById('tab-smart');
-var tabPopular=document.getElementById('tab-popular');
 var tabSaved=document.getElementById('tab-saved');
 var panelSearch=document.getElementById('panel-search');
-var panelSmart=document.getElementById('panel-smart');
-var panelPopular=document.getElementById('panel-popular');
 var panelSaved=document.getElementById('panel-saved');
-var popularState=document.getElementById('popular-state');
-var popularGrid=document.getElementById('popular-grid');
-var popularRefresh=document.getElementById('popular-refresh');
 var savedState=document.getElementById('saved-state');
 var savedGrid=document.getElementById('saved-grid');
 var savedBadge=document.getElementById('saved-count-badge');
@@ -472,7 +406,6 @@ function renderNav(user){
   }
 }
 
-var _didInitUrl=false;
 function showApp(user){
   currentUser=user;
   renderNav(user);
@@ -480,12 +413,6 @@ function showApp(user){
     authWall.hidden=true;
     app.hidden=false;
     loadSaved();
-    if(!_didInitUrl){
-      _didInitUrl=true;
-      var qp=new URLSearchParams(location.search).get('q');
-      if(qp && isCleanText(qp)){ qInput.value=qp; doSearch(qp); }
-      else if(location.hash==='#saved'){ switchTab('saved'); }
-    }
   } else {
     authWall.hidden=false;
     app.hidden=true;
@@ -500,6 +427,21 @@ navSignin.addEventListener('click',openSignin);
 document.getElementById('wall-signin').addEventListener('click',openSignin);
 dClose.addEventListener('click',function(){ signinDlg.close(); });
 signinDlg.addEventListener('click',function(e){ if(e.target===signinDlg) signinDlg.close(); });
+var dPassEye=document.getElementById('d-pass-eye');
+if(dPassEye){
+  dPassEye.addEventListener('click',function(){
+    var show=dPass.type==='password';
+    dPass.type=show?'text':'password';
+    dPassEye.setAttribute('aria-pressed',show?'true':'false');
+    dPassEye.setAttribute('aria-label',show?'Hide password':'Show password');
+    dPass.focus();
+  });
+  signinDlg.addEventListener('close',function(){
+    dPass.type='password';
+    dPassEye.setAttribute('aria-pressed','false');
+    dPassEye.setAttribute('aria-label','Show password');
+  });
+}
 
 navSignout.addEventListener('click',function(){
   if(!sb) return;
@@ -546,75 +488,14 @@ if(sb){
    TABS
    ================================================================ */
 tabSearch.addEventListener('click',function(){ switchTab('search'); });
-tabSmart.addEventListener('click',function(){ switchTab('smart'); });
-tabPopular.addEventListener('click',function(){ switchTab('popular'); });
 tabSaved.addEventListener('click',function(){ switchTab('saved'); });
 function switchTab(t){
   activeTab=t;
   tabSearch.setAttribute('aria-selected',t==='search'?'true':'false');
-  tabSmart.setAttribute('aria-selected',t==='smart'?'true':'false');
-  tabPopular.setAttribute('aria-selected',t==='popular'?'true':'false');
   tabSaved.setAttribute('aria-selected',t==='saved'?'true':'false');
   panelSearch.hidden=t!=='search';
-  panelSmart.hidden=t!=='smart';
-  panelPopular.hidden=t!=='popular';
   panelSaved.hidden=t!=='saved';
   stopAudio();
-  if(t==='saved') loadSaved();
-  if(t==='popular' && !popularLoaded) loadPopular();
-}
-
-/* smart search wiring */
-var smartExamples=['A dark cinematic impact followed by a deep echo.','Scary footsteps in an abandoned building.','Futuristic laser weapon charging and firing.','Soft rain with distant thunder.','A powerful engine starting and accelerating.','A mysterious magical sound for a fantasy video.'];
-var exWrap=document.getElementById('smart-examples');
-if(exWrap){ smartExamples.forEach(function(ex){
-  var b=document.createElement('button');
-  b.className='chip';
-  b.style.cursor='pointer';
-  b.textContent=ex;
-  b.addEventListener('click',function(){ document.getElementById('smart-q').value=ex; runSmartSearch(); });
-  exWrap.appendChild(b);
-}); }
-var smartGo=document.getElementById('smart-go');
-if(smartGo) smartGo.addEventListener('click',runSmartSearch);
-var smartClear=document.getElementById('smart-clear');
-if(smartClear) smartClear.addEventListener('click',function(){
-  var q=document.getElementById('smart-q'); if(q) q.value='';
-  var g=document.getElementById('smart-grid'); if(g) g.innerHTML='';
-  var r=document.getElementById('smart-recs'); if(r) r.innerHTML='';
-  var s=document.getElementById('smart-state'); if(s){ s.innerHTML='<p>Describe a sound above to discover relevant effects.</p>'; s.style.display='flex'; }
-  var fb=document.getElementById('smart-filter-bar'); if(fb) fb.hidden=true;
-});
-['smart-cat','smart-src','smart-dur','smart-lic'].forEach(function(id){
-  var el=document.getElementById(id);
-  if(el) el.addEventListener('change',renderSmart);
-});
-
-/* ================================================================
-   SAFETY FILTER (blocks 18+, sexualization, cuss words)
-   ================================================================ */
-var BLOCKED_RE=/\b(nsfw|xxx|porn|porno|pornography|hentai|erotic|erotica|sex|sexual|sexy|nude|nudity|naked|boob|boobs|tits|titty|nipple|nipples|pussy|vagina|penis|cock|cocks|dick|dicks|dildo|vibrator|orgasm|moan|moaning|climax|cum|cumming|ejaculate|masturbate|masturbation|fap|blowjob|handjob|rimjob|anal|bdsm|fetish|kink|kinky|slut|whore|hooker|prostitute|stripper|escort|onlyfans|milf|incest|rape|molest|pedo|loli|shota|horny|lingerie|panties|threesome|gangbang|bukkake|creampie|fuck|fucker|fucking|fucked|motherfucker|shit|shitty|bullshit|bitch|bitches|asshole|bastard|cunt|twat|wanker|bollocks|prick|douche|douchebag|jackass|dumbass|dipshit|shithead|fuk|fck|stfu|gtfo|nigga|nigger|faggot|fag|dyke|retard|retarded)\b/i;
-function normSafety(s){
-  return String(s||'').toLowerCase()
-    .replace(/18\s*\+/g,' nsfw ')
-    .replace(/[@]/g,'a').replace(/[$]/g,'s').replace(/[0]/g,'o')
-    .replace(/[1!]/g,'i').replace(/[3]/g,'e').replace(/[4]/g,'a').replace(/[5]/g,'s');
-}
-function isCleanText(s){
-  var raw=String(s||'');
-  if(/18\s*\+/i.test(raw)) return false;
-  if(BLOCKED_RE.test(raw)) return false;
-  if(BLOCKED_RE.test(normSafety(raw))) return false;
-  return true;
-}
-function isCleanSound(item){
-  if(!item) return false;
-  if(!isCleanText(item.name)) return false;
-  if(!isCleanText(item.artist)) return false;
-  if(Array.isArray(item.tags)){
-    for(var i=0;i<item.tags.length;i++){ if(!isCleanText(item.tags[i])) return false; }
-  }
-  return true;
 }
 
 /* ================================================================
@@ -624,19 +505,6 @@ searchForm.addEventListener('submit',function(e){
   e.preventDefault();
   var q=qInput.value.trim();
   if(!q) return;
-  if(!isCleanText(q)){
-    showMsg('Search blocked. OpenInv does not allow 18+, sexual or cuss words.','err');
-    resultsGrid.innerHTML='';
-    filterBar.hidden=true;
-    resultCount.textContent='';
-    resultsState.innerHTML='';
-    var box=document.createElement('div');
-    box.className='error-box';
-    box.textContent='Keep searches clean. OpenInv blocks 18+, sexual and cuss words.';
-    resultsState.appendChild(box);
-    resultsState.style.display='flex';
-    return;
-  }
   if(!rateLimit('search',20,60*1000)){ showMsg('Too many searches. Wait a moment.','err'); return; }
   doSearch(q);
 });
@@ -650,17 +518,6 @@ function showMsg(t,type){
   setTimeout(function(){ msgBar.className='msg-bar'; },4000);
 }
 
-/* ================================================================
-   FETCH WITH TIMEOUT HELPER
-   ================================================================ */
-function fetchWithTimeout(url, options, timeoutMs) {
-  if (timeoutMs === undefined) timeoutMs = 10000; // 10 second default timeout
-  var controller = new AbortController();
-  var timeoutId = setTimeout(function() { controller.abort(); }, timeoutMs);
-  return fetch(url, Object.assign({}, options, { signal: controller.signal }))
-    .finally(function() { clearTimeout(timeoutId); });
-}
-
 function doSearch(q){
   stopAudio();
   allResults=[];
@@ -671,50 +528,24 @@ function doSearch(q){
   resultsState.style.display='flex';
   switchTab('search');
 
-  // Use Promise.allSettled so one failed provider doesn't block others
-  Promise.allSettled([
-    fetchFreesoundProxy(q),
-    fetchOpenverse(q).catch(function(){ return []; }),
-    fetchArchiveProxy(q),
-    fetchWikimedia(q).catch(function(){ return []; }),
-    fetchNASA(q).catch(function(){ return []; })
-  ]).then(function(results){
-    var all = [];
-    results.forEach(function(r){
-      if(r.status === 'fulfilled' && Array.isArray(r.value)){
-        all = all.concat(r.value);
-      } else if(r.status === 'rejected'){
-        console.warn('Provider failed:', r.reason);
-      }
-    });
-
-    allResults = rankResults(q, dedupe(all).filter(isCleanSound));
-
-    // Always clear loading state
-    if(allResults.length === 0){
-      resultsState.innerHTML = '';
-      var p = document.createElement('p');
-      p.textContent = 'No results for "'+q+'". Try a different term.';
+  Promise.all([fetchFreesoundProxy(q), fetchWikimedia(q)]).then(function(arrs){
+    allResults=arrs[0].concat(arrs[1]);
+    if(allResults.length===0){
+      resultsState.innerHTML='';
+      var p=document.createElement('p');
+      p.textContent='No results for "'+q+'". Try a different term.';
       resultsState.appendChild(p);
-      resultsState.style.display = 'flex';
+      resultsState.style.display='flex';
       return;
     }
     renderResults();
+  }).catch(function(err){
+    resultsState.innerHTML='';
+    var box=document.createElement('div');
+    box.className='error-box';
+    box.textContent='Search failed: '+(err&&err.message||'Network error');
+    resultsState.appendChild(box);
   });
-  // No catch needed - allSettled never rejects
-
-  // Fallback timeout to ensure loading state clears
-  setTimeout(function(){
-    if(resultsState.style.display !== 'none' && resultsState.querySelector('.spinner')){
-      resultsState.innerHTML = '';
-      var p = document.createElement('p');
-      p.textContent = 'Search timed out. Some providers may be slow. Showing available results...';
-      resultsState.appendChild(p);
-      resultsState.style.display = 'flex';
-      // Try to render whatever we have
-      if(allResults.length > 0) renderResults();
-    }
-  }, 25000);
 }
 
 function renderResults(){
@@ -735,559 +566,81 @@ function renderResults(){
     return;
   }
 
-  list.filter(function(r){ return r.preview_url; }).forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
-}
-
-function fetchArchiveProxy(q){
-  return fetchWithTimeout('/api/archive?q='+encodeURIComponent(q))
-    .then(function(r){
-      if(!r.ok) return [];
-      return r.json().then(function(d){ return d.results||[]; });
-    })
-    .catch(function(){ return []; });
+  list.forEach(function(r){ resultsGrid.appendChild(buildCard(r,false)); });
 }
 
 /* ================================================================
-   API: FREESOUND (via Vercel /api/freesound proxy)
+   API: FREESOUND (via Netlify Function proxy)
    ================================================================ */
 function fetchFreesoundProxy(q){
-  return fetchWithTimeout('/api/freesound?q='+encodeURIComponent(q))
-    .then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(d){
-        if(!r.ok) throw new Error(d.error||('Freesound '+r.status));
-        return (d.results||[]).map(function(s){
-          return {
-            source:'freesound',
-            id:'fs_'+s.id,
-            raw_id:String(s.id),
-            name:s.name||'Untitled',
-            artist:s.username||'',
-            duration:Math.round(s.duration||0),
-            tags:(s.tags||[]).slice(0,5),
-            preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
-            licence:s.license||'',
-            licence_url:s.license||'',
-            page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
-          };
-        }).filter(function(s){ return s.preview_url; });
-      });
-    })
-    .catch(function(err){ console.warn('Freesound proxy failed',err); return []; });
-}
-
-/* ================================================================
-   API: OPENVERSE (free, no key, CORS) - Freesound and other CC libraries
-   ================================================================ */
-function ovLicence(x){
-  var l=String(x.license||'').toLowerCase(), v=x.license_version||'';
-  if(l==='cc0') return 'CC0';
-  if(l==='pdm') return 'Public domain';
-  return l ? 'CC '+l.toUpperCase()+(v?' '+v:'') : 'See source';
-}
-function ovMap(x){
-  if(!x||!x.url||String(x.url).indexOf('https://')!==0) return null;
-  var fs=x.source==='freesound';
-  return {
-    source: fs?'freesound':'openverse',
-    badge: fs?'Freesound':String(x.source||'Open library'),
-    id:(fs?'fs_':'ov_')+(fs?(x.foreign_identifier||x.id):x.id),
-    raw_id:String(fs?(x.foreign_identifier||x.id):x.id),
-    name:String(x.title||'Untitled').slice(0,120),
-    artist:String(x.creator||'').slice(0,60),
-    duration:Math.round((x.duration||0)/1000),
-    tags:(x.tags||[]).map(function(t){ return t&&t.name; }).filter(Boolean).slice(0,5),
-    preview_url:x.url,
-    licence:ovLicence(x),
-    licence_url:x.license_url||'',
-    page_url:(x.foreign_landing_url&&String(x.foreign_landing_url).indexOf('https://')===0)?x.foreign_landing_url:''
-  };
-}
-function ovGet(extra,tries){
-  tries=tries==null?1:tries;
-  return fetchWithTimeout('https://api.openverse.org/v1/audio/?page_size=20&mature=false&'+extra,{headers:{'Accept':'application/json'}},12000)
-    .then(function(r){ if(!r.ok) throw new Error('Openverse '+r.status); return r.json(); })
-    .then(function(d){ return (d.results||[]).map(ovMap).filter(Boolean); })
-    .catch(function(err){
-      if(tries>0) return new Promise(function(res){ setTimeout(res,700); }).then(function(){ return ovGet(extra,tries-1); });
-      console.warn('Openverse failed',err); return [];
-    });
-}
-function fetchOpenverse(q){
-  var e=encodeURIComponent(q);
-  /* A: Freesound via Openverse. B: other libraries tagged sound effect. C: broad fallback if both are empty. */
-  return Promise.all([
-    ovGet('q='+e+'&source=freesound'),
-    ovGet('q='+e+'&category=sound_effect&excluded_source=freesound,wikimedia_audio,inaturalist,jamendo')
-  ]).then(function(r){
-    var all=r[0].concat(r[1]);
-    if(all.length) return all;
-    return ovGet('q='+e+'&excluded_source=wikimedia_audio,inaturalist');
-  });
-}
-
-/* ================================================================
-   ACCURACY: drop duplicates, then rank by how well the title and tags match the search
-   ================================================================ */
-function dedupe(list){
-  var seen={}; return list.filter(function(x){ var k=x.source+':'+x.raw_id; if(seen[k]) return false; seen[k]=1; return true; });
-}
-function rankResults(q,list){
-  var words=String(q).toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length>1; });
-  if(!words.length) return list;
-  var phrase=words.join(' ');
-  var scored=list.map(function(x,i){
-    var name=x.name.toLowerCase(), tags=(x.tags||[]).join(' ').toLowerCase(), sc=0;
-    words.forEach(function(w){ if(name.indexOf(w)!==-1) sc+=3; if(tags.indexOf(w)!==-1) sc+=1.5; });
-    if(words.length>1 && name.indexOf(phrase)!==-1) sc+=2;
-    var hit=sc>0;
-    if(x.duration>60) sc-=1;
-    if(x.source==='freesound') sc+=0.5;
-    return {x:x,sc:sc,i:i,hit:hit};
-  });
-  var hits=scored.filter(function(o){ return o.hit; });
-  var use=hits.length ? hits : scored;
-  use.sort(function(a,b){ return (b.sc-a.sc)||(a.i-b.i); });
-  return use.map(function(o){ return o.x; });
-}
-
-/* ================================================================
-   POPULAR SOUNDS (curated popular queries across providers)
-   ================================================================ */
-var POPULAR_QUERIES=['whoosh','cinematic impact','horror suspense','ambient','ui notification','funny','nature wind','futuristic robot'];
-
-function loadPopular(){
-  popularLoaded=true;
-  popularGrid.innerHTML='';
-  popularState.innerHTML='<div class="spinner"></div><p>Loading popular sounds…</p>';
-  popularState.style.display='flex';
-
-  var jobs=POPULAR_QUERIES.map(function(q){
-    return Promise.allSettled([
-      fetchFreesoundProxy(q),
-      fetchOpenverse(q).catch(function(){ return []; })
-    ]).then(function(results){
-      var all = [];
-      results.forEach(function(r){
-        if(r.status === 'fulfilled' && Array.isArray(r.value)){
-          all = all.concat(r.value);
-        }
-      });
-      return dedupe(all).filter(isCleanSound).slice(0,2);
-    });
-  });
-
-  Promise.allSettled(jobs).then(function(results){
-    var all=[];
-    results.forEach(function(r){
-      if(r.status === 'fulfilled' && Array.isArray(r.value)){
-        all = all.concat(r.value);
-      }
-    });
-    all=dedupe(all).slice(0,12);
-    popularState.style.display='none';
-    popularGrid.innerHTML='';
-    if(all.length===0){
-      var p=document.createElement('p');
-      p.textContent='No popular sounds available right now.';
-      popularState.appendChild(p);
-      popularState.style.display='flex';
-      return;
-    }
-    all.forEach(function(r){ var c=buildCard(r,false); if(c) popularGrid.appendChild(c); });
-  });
-}
-
-popularRefresh.addEventListener('click',function(){
-  popularLoaded=false;
-  POPULAR_QUERIES.sort(function(){ return Math.random()-0.5; });
-  loadPopular();
-});
-
-/* ================================================================
-   API: WIKIMEDIA COMMONS (public MediaWiki API, no key)
-   ================================================================ */
-function fetchWikimedia(q){
-  var e=encodeURIComponent(q);
-  var url='https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch='+e+'&srlimit=10&format=json&origin=*';
-  return fetchWithTimeout(url)
-    .then(function(r){ if(!r.ok) throw new Error('Wikimedia '+r.status); return r.json(); })
-    .then(function(d){
-      var pages=(d.query&&d.query.search)||[];
-      return pages.map(function(p){
-        var title=p.title||'';
-        var id=title.replace(/^File:/,'');
-        var ext=(id.split('.').pop()||'').toLowerCase();
-        if(!['mp3','ogg','wav','flac','oga','opus','m4a'].includes(ext)) return null;
-        var pageUrl='https://commons.wikimedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+  return fetch('/.netlify/functions/freesound?q='+encodeURIComponent(q)).then(function(r){
+    if(!r.ok) return [];
+    return r.json().then(function(d){
+      return (d.results||[]).map(function(s){
         return {
-          source:'wikimedia',
-          badge:'Wikimedia',
-          id:'wm_'+title,
-          raw_id:title,
-          name:id.replace(/\.[^.]+$/,'').replace(/_/g,' '),
-          artist:'',
-          duration:0,
-          tags:[],
-          preview_url:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(title.replace(/ /g,'_'))+'?download',
-          licence:'See source',
-          licence_url:pageUrl,
-          page_url:pageUrl
+          source:'freesound',
+          id:'fs_'+s.id,
+          raw_id:String(s.id),
+          name:s.name||'Untitled',
+          artist:s.username||'',
+          duration:Math.round(s.duration||0),
+          tags:(s.tags||[]).slice(0,5),
+          preview_url:(s.previews&&(s.previews['preview-hq-mp3']||s.previews['preview-lq-mp3']))||'',
+          licence:s.license||'',
+          licence_url:s.license||'',
+          page_url:'https://freesound.org/people/_/sounds/'+s.id+'/'
         };
-      }).filter(Boolean);
-    })
-    .catch(function(){ return []; });
+      }).filter(function(s){ return s.preview_url; });
+    });
+  }).catch(function(){ return []; });
 }
 
 /* ================================================================
-   API: NASA AUDIO (via Internet Archive collection, no key)
+   API: WIKIMEDIA COMMONS (FREE, NO KEY, CORS)
    ================================================================ */
-function fetchNASA(q){
-  var e=encodeURIComponent(q);
-  var url='https://archive.org/advancedsearch.php?q=collection:nasa+AND+mediatype:audio+AND+'+e+'&fl[]=identifier&fl[]=title&fl[]=creator&rows=10&output=json';
-  return fetchWithTimeout(url)
-    .then(function(r){ if(!r.ok) return []; return r.json(); })
-    .then(function(d){
-      var docs=(d.response&&d.response.docs)||[];
-      // Limit concurrent metadata fetches to avoid overwhelming archive.org
-      return Promise.all(docs.slice(0,5).map(function(x){
-        var id=x.identifier;
-        return fetchWithTimeout('https://archive.org/metadata/'+encodeURIComponent(id)+'/files', {}, 8000)
-          .then(function(r){ if(!r.ok) return null; return r.json(); })
-          .then(function(meta){
-            var files=(meta&&meta.result)||[];
-            var audio=files.filter(function(f){ return /\.(mp3|ogg|wav|flac|oga|opus|m4a)$/i.test(f.name||''); })[0];
-            if(!audio) return null;
-            return {
-              source:'archive',
-              badge:'NASA Audio',
-              id:'nasa_'+id,
-              raw_id:id,
-              name:x.title||id,
-              artist:x.creator||'NASA',
-              duration:Math.round((audio.length||0)),
-              tags:['nasa','space'],
-              preview_url:'https://archive.org/download/'+id+'/'+encodeURIComponent(audio.name),
-              licence:'Public domain (NASA)',
-              licence_url:'https://archive.org/details/'+id,
-              page_url:'https://archive.org/details/'+id
-            };
-          })
-          .catch(function(){ return null; });
-      })).then(function(arr){ return arr.filter(Boolean); });
-    })
-    .catch(function(){ return []; });
-}
-
-/* ================================================================
-   SMART SOUND DISCOVERY
-   ================================================================ */
-var STOP_WORDS={a:1,an:1,the:1,and:1,or:1,of:1,with:1,for:1,to:1,in:1,on:1,at:1,by:1,is:1,it:1,that:1,this:1,as:1,from:1,be:1,are:1,was:1,were:1,has:1,have:1,had:1,but:1,not:1,so:1,if:1,then:1,than:1,too:1,very:1,just:1,about:1,into:1,over:1,after:1,before:1,between:1,through:1,during:1,without:1,within:1,along:1,followed:1,following:1};
-function smartKeywords(text){
-  var t=String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
-  var words=t.split(/\s+/).filter(function(w){ return w.length>2 && !STOP_WORDS[w]; });
-  /* dedupe preserving order */
-  var seen={}, out=[];
-  words.forEach(function(w){ if(!seen[w]){ seen[w]=1; out.push(w); } });
-  return out;
-}
-
-var smartResults=[];
-
-function runSmartSearch(){
-  var q=document.getElementById('smart-q').value.trim();
-  if(!q) return;
-  var kws=smartKeywords(q);
-  if(kws.length===0){ showMsg('Describe the sound in more words.','err'); return; }
-  var grid=document.getElementById('smart-grid');
-  var state=document.getElementById('smart-state');
-  var filterBar=document.getElementById('smart-filter-bar');
-  grid.innerHTML='';
-  state.innerHTML='<div class="spinner"></div><p>Searching all providers…</p>';
-  state.style.display='flex';
-  filterBar.hidden=true;
-
-  var term=kws.slice(0,4).join(' ');
-  // Use Promise.allSettled so one failed provider doesn't block others
-  Promise.allSettled([
-    fetchFreesoundProxy(term),
-    fetchOpenverse(term).catch(function(){ return []; }),
-    fetchArchiveProxy(term),
-    fetchWikimedia(term).catch(function(){ return []; }),
-    fetchNASA(term).catch(function(){ return []; })
-  ]).then(function(results){
-    var all = [];
-    results.forEach(function(r){
-      if(r.status === 'fulfilled' && Array.isArray(r.value)){
-        all = all.concat(r.value);
-      } else if(r.status === 'rejected'){
-        console.warn('Smart Search provider failed:', r.reason);
-      }
-    });
-    var filtered = dedupe(all).filter(isCleanSound);
-    /* rank by keyword overlap with name+tags+description */
-    var scored=filtered.map(function(r){
-      var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
-      var sc=0;
-      kws.forEach(function(kw){
-        if(text.indexOf(kw)!==-1) sc+=2;
-        if((r.name||'').toLowerCase().indexOf(kw)!==-1) sc+=2;
-        if((r.tags||[]).join(' ').toLowerCase().indexOf(kw)!==-1) sc+=1;
-      });
-      /* category bonus from categoryKeyFor */
-      var ck=categoryKeyFor(r);
-      if(q.toLowerCase().indexOf(ck)!==-1) sc+=1;
-      return {r:r, sc:sc};
-    }).filter(function(o){ return o.sc>0; });
-    scored.sort(function(a,b){ return b.sc-a.sc; });
-    smartResults=scored.map(function(o){ return o.r; });
-    state.style.display='none';
-    grid.innerHTML='';
-    if(smartResults.length===0){
-      state.innerHTML='<p>No matching sounds found. Try different words.</p>';
-      state.style.display='flex';
-      return;
-    }
-    filterBar.hidden=false;
-    populateSmartCategories();
-    renderSmart();
-    showSmartRecs();
+function stripHtml(s){ return String(s||'').replace(/<[^>]*>/g,'').trim(); }
+function fetchWikimedia(q){
+  var url='https://commons.wikimedia.org/w/api.php?action=query&generator=search'
+    +'&gsrsearch='+encodeURIComponent(q+' filetype:audio')
+    +'&gsrnamespace=6&gsrlimit=24&prop=imageinfo'
+    +'&iiprop=url|size|mime|extmetadata&format=json&origin=*';
+  return fetch(url).then(function(r){
+    if(!r.ok) throw new Error('Wikimedia '+r.status);
+    return r.json();
+  }).then(function(d){
+    var pages=(d.query&&d.query.pages)||{};
+    return Object.keys(pages).map(function(pid){
+      var p=pages[pid];
+      var ii=(p.imageinfo&&p.imageinfo[0])||{};
+      var mime=ii.mime||'';
+      if(!ii.url||mime.indexOf('midi')!==-1||/\.mid$/i.test(ii.url)) return null;
+      var meta=ii.extmetadata||{};
+      var cleanName=(p.title||'Sound').replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      var ext=(p.title||'').split('.').pop().toUpperCase();
+      var lic=(meta.LicenseShortName&&stripHtml(meta.LicenseShortName.value))||'CC / PD';
+      var licUrl=(meta.LicenseUrl&&meta.LicenseUrl.value)||'https://commons.wikimedia.org/';
+      var artist=(meta.Artist&&stripHtml(meta.Artist.value))||'';
+      return {
+        source:'wikimedia',
+        id:'wm_'+pid,
+        raw_id:String(pid),
+        name:cleanName,
+        artist:artist.slice(0,60),
+        duration:0,
+        tags:[ext||'AUDIO', lic].filter(Boolean),
+        preview_url:ii.url,
+        licence:lic,
+        licence_url:licUrl,
+        page_url:'https://commons.wikimedia.org/wiki/'+encodeURIComponent((p.title||'').replace(/ /g,'_'))
+      };
+    }).filter(Boolean);
   });
-  // Fallback timeout to ensure loading state clears
-  setTimeout(function(){
-    if(state.style.display !== 'none' && state.querySelector('.spinner')){
-      state.innerHTML = '';
-      var p = document.createElement('p');
-      p.textContent = 'Search timed out. Some providers may be slow. Showing available results...';
-      state.appendChild(p);
-      state.style.display = 'flex';
-      if(smartResults.length > 0) {
-        filterBar.hidden=false;
-        populateSmartCategories();
-        renderSmart();
-        showSmartRecs();
-      }
-    }
-  }, 15000);
-}
-
-function isCommerciallyUsable(lic){
-  var l=String(lic||'').toLowerCase();
-  if(/cc0|public domain|pdm/.test(l)) return true;
-  if(/cc\s*by(?!.*nc)/.test(l) && !/nc/.test(l)) return true;
-  return false;
-}
-
-function populateSmartCategories(){
-  var sel=document.getElementById('smart-cat');
-  if(!sel) return;
-  var cats={};
-  smartResults.forEach(function(r){ var c=categoryKeyFor(r); cats[c]=1; });
-  var prev=sel.value;
-  sel.innerHTML='<option value="all">Category: All</option>';
-  Object.keys(cats).sort().forEach(function(c){
-    var o=document.createElement('option');
-    o.value=c; o.textContent=c.charAt(0).toUpperCase()+c.slice(1);
-    sel.appendChild(o);
-  });
-  if(prev && cats[prev]) sel.value=prev;
-}
-
-function renderSmart(){
-  var grid=document.getElementById('smart-grid');
-  var count=document.getElementById('smart-count');
-  var cat=document.getElementById('smart-cat').value;
-  var src=document.getElementById('smart-src').value;
-  var dur=document.getElementById('smart-dur').value;
-  var lic=document.getElementById('smart-lic').value;
-  grid.innerHTML='';
-  var list=smartResults.filter(function(r){
-    if(src!=='all' && r.source!==src) return false;
-    if(cat!=='all' && categoryKeyFor(r)!==cat) return false;
-    if(dur==='short' && (r.duration||0)>5) return false;
-    if(dur==='medium' && ((r.duration||0)<5||(r.duration||0)>30)) return false;
-    if(dur==='long' && (r.duration||0)<=30) return false;
-    if(dur==='unknown' && (r.duration||0)>0) return false;
-    var l=String(r.licence||'').toLowerCase();
-    if(lic==='cc0' && !/cc0|public domain|pdm/.test(l)) return false;
-    if(lic==='cc' && !/cc|creative commons/.test(l)) return false;
-    if(lic==='commercial' && !isCommerciallyUsable(r.licence)) return false;
-    return true;
-  });
-  count.textContent=list.length+' result'+(list.length!==1?'s':'');
-  list.forEach(function(r){ var c=buildCard(r,false); if(c) grid.appendChild(c); });
-  if(list.length===0){
-    var p=document.createElement('p'); p.textContent='No results for selected filters.';
-    var st=document.getElementById('smart-state');
-    if(st){ st.appendChild(p); st.style.display='flex'; }
-  }
-}
-
-function showSmartRecs(){
-  var recs=document.getElementById('smart-recs');
-  recs.innerHTML='';
-  if(smartResults.length<2) return;
-  var top=smartResults.slice(0,3);
-  var related=[];
-  top.forEach(function(r){
-    var ck=categoryKeyFor(r);
-    smartResults.forEach(function(r2){
-      if(r2!==r && categoryKeyFor(r2)===ck && related.indexOf(r2)===-1) related.push(r2);
-    });
-  });
-  related=related.slice(0,6);
-  if(related.length===0) return;
-  var h=document.createElement('h3');
-  h.textContent='Related sounds';
-  h.style.cssText='font-size:16px;font-weight:600;margin:0 0 12px';
-  recs.appendChild(h);
-  var g=document.createElement('div');
-  g.className='sounds-grid';
-  related.forEach(function(r){ var c=buildCard(r,false); if(c) g.appendChild(c); });
-  recs.appendChild(g);
 }
 
 /* ================================================================
    CARD BUILDER
    ================================================================ */
-/* ================================================================
-   VISUAL THUMBNAILS — category-matched SVG icons
-   ================================================================ */
-var _iconCache={};
-function soundIconSvg(key){
-  /* returns a data: URI SVG for a category key */
-  var palette={
-    thunder:'#4a6fa5', rain:'#5b8def', explosion:'#e85d3a', gunshot:'#8b5a3c',
-    footsteps:'#a0826d', car:'#6b7280', keyboard:'#374151', magic:'#9b59b6',
-    notification:'#1ed760', horror:'#1f1f2e', whoosh:'#0ea5e9', ambient:'#10b981',
-    nature:'#22c55e', ui:'#3b82f6', mechanical:'#64748b', funny:'#f59e0b',
-    default:'#1ed760'
-  };
-  var color=palette[key]||palette.default;
-  var shapes={
-    thunder:'<path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#fbbf24"/>',
-    rain:'<path d="M8 4c-2 3-4 5-4 7a4 4 0 0 0 8 0c0-2-2-4-4-7z" fill="#60a5fa"/><path d="M16 8c-1.5 2.2-3 3.8-3 5.2a3 3 0 0 0 6 0c0-1.4-1.5-3-3-5.2z" fill="#93c5fd"/>',
-    explosion:'<circle cx="12" cy="12" r="4" fill="#fbbf24"/><path d="M12 2l1.5 4.5L18 5l-3 4 4 2-4 1 2 5-4-2.5L12 20l-1-4.5-4 2.5 2-5-4-1 4-2-3-4 4.5 1.5z" fill="#ef4444" opacity=".85"/>',
-    gunshot:'<path d="M3 12h6l2-4 3 8 2-4h5" stroke="#f87171" stroke-width="2" fill="none" stroke-linecap="round"/>',
-    footsteps:'<ellipse cx="7" cy="8" rx="3" ry="4" fill="#a0826d"/><ellipse cx="17" cy="16" rx="3" ry="4" fill="#a0826d"/>',
-    car:'<path d="M3 13l2-5h10l3 5v4H3z" fill="#9ca3af"/><circle cx="6" cy="17" r="2" fill="#1f2937"/><circle cx="16" cy="17" r="2" fill="#1f2937"/>',
-    keyboard:'<rect x="2" y="6" width="20" height="12" rx="2" fill="#4b5563"/><rect x="4" y="8" width="2" height="2" fill="#9ca3af"/><rect x="7" y="8" width="2" height="2" fill="#9ca3af"/><rect x="10" y="8" width="2" height="2" fill="#9ca3af"/><rect x="13" y="8" width="2" height="2" fill="#9ca3af"/><rect x="16" y="8" width="2" height="2" fill="#9ca3af"/>',
-    magic:'<path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5 2.5-7.5-6-4.5h7.5z" fill="#c084fc"/>',
-    notification:'<path d="M12 2a7 7 0 0 0-7 7v4l-2 3h18l-2-3V9a7 7 0 0 0-7-7z" fill="#fbbf24"/><circle cx="12" cy="20" r="2" fill="#fbbf24"/>',
-    horror:'<circle cx="12" cy="12" r="9" fill="#1f1f2e" stroke="#7c3aed" stroke-width="1.5"/><circle cx="9" cy="10" r="1.5" fill="#a78bfa"/><circle cx="15" cy="10" r="1.5" fill="#a78bfa"/>',
-    whoosh:'<path d="M3 12c4-6 8-6 12 0s8 6 12 0" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-    ambient:'<circle cx="12" cy="12" r="3" fill="#34d399"/><circle cx="12" cy="12" r="7" fill="none" stroke="#34d399" stroke-width="1" opacity=".5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#34d399" stroke-width=".8" opacity=".3"/>',
-    nature:'<path d="M12 22V12M12 12c-4-1-7-4-7-8 4 0 7 3 7 8zM12 12c4-1 7-4 7-8-4 0-7 3-7 8z" stroke="#4ade80" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
-    ui:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#60a5fa"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    mechanical:'<circle cx="12" cy="12" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#94a3b8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>',
-    funny:'<circle cx="12" cy="12" r="9" fill="#fbbf24"/><circle cx="9" cy="10" r="1.3" fill="#1f2937"/><circle cx="15" cy="10" r="1.3" fill="#1f2937"/><path d="M8 15c1.5 2 6.5 2 8 0" stroke="#1f2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
-    default:'<circle cx="12" cy="12" r="6" fill="#1ed760" opacity=".9"/><path d="M10 9v6l5-3z" fill="#04170d"/>'
-  };
-  var shape=shapes[key]||shapes.default;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48"><rect width="24" height="24" rx="6" fill="'+color+'" opacity=".18"/>'+shape+'</svg>';
-  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
-}
-
-function categoryKeyFor(r){
-  var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
-  /* weapons & impacts */
-  if(/gun|shot|rifle|pistol|weapon|bullet|firearm/.test(text)) return 'weapon';
-  if(/explos|blast|boom|impact|crash|collision/.test(text)) return 'impact';
-  /* vehicles & engines */
-  if(/car|engine|motor|vehicle|truck|train|plane|helicopter|boat|ship/.test(text)) return 'vehicle';
-  /* animals & wildlife */
-  if(/animal|bird|dog|cat|lion|tiger|wolf|bear|horse|cow|sheep|insect|bee|frog|snake|wildlife/.test(text)) return 'animal';
-  /* weather & natural disasters */
-  if(/thunder|lightning|storm|hurricane|tornado|earthquake/.test(text)) return 'storm';
-  if(/rain|rainfall|snow|wind|weather/.test(text)) return 'weather';
-  /* sci-fi & futuristic */
-  if(/sci.?fi|futuristic|robot|laser|spaceship|alien|cyber/.test(text)) return 'scifi';
-  /* fantasy & magic */
-  if(/magic|spell|wizard|fantasy|enchant|sorcery/.test(text)) return 'magic';
-  /* horror & suspense */
-  if(/horror|scary|creepy|suspense|ghost|monster|zombie/.test(text)) return 'horror';
-  /* ui & technology */
-  if(/notif|alert|ping|beep|ui|interface|click|button|keyboard|typing/.test(text)) return 'ui';
-  /* music & instruments */
-  if(/music|instrument|guitar|piano|drum|violin|flute|orchestra|melody/.test(text)) return 'music';
-  /* human actions & movement */
-  if(/footstep|foot step|walk|run|jump|clap|cheer|laugh|cry|human/.test(text)) return 'human';
-  /* water & underwater */
-  if(/water|underwater|ocean|sea|wave|splash|bubble/.test(text)) return 'water';
-  /* machinery & industrial */
-  if(/machine|mechanical|industrial|factory|gear|motor/.test(text)) return 'machinery';
-  /* cartoon & comedy */
-  if(/funny|comedy|laugh|cartoon|silly|boing/.test(text)) return 'comedy';
-  /* cinematic transitions */
-  if(/whoosh|swoosh|swish|transition|sweep|rise|drop/.test(text)) return 'transition';
-  /* ambience / nature */
-  if(/ambient|atmosphere/.test(text)) return 'ambient';
-  if(/nature|forest|bird/.test(text)) return 'nature';
-  return 'default';
-}
-
-/* ================================================================
-   VISUAL THUMBNAILS — category-matched SVG icons
-   ================================================================ */
-function soundIconSvg(key){
-  var palette={
-    weapon:'#dc2626', impact:'#f97316', vehicle:'#64748b', animal:'#22c55e',
-    storm:'#3b82f6', weather:'#60a5fa', scifi:'#8b5cf6', magic:'#a855f7',
-    horror:'#7c3aed', ui:'#3b82f6', music:'#ec4899', human:'#f59e0b',
-    water:'#06b6d4', machinery:'#94a3b8', comedy:'#fbbf24', transition:'#0ea5e9',
-    ambient:'#10b981', nature:'#4ade80', default:'#1ed760'
-  };
-  var shapes={
-    weapon:'<rect x="6" y="10" width="12" height="3" rx="1" fill="#ef4444"/><rect x="4" y="9" width="3" height="5" rx="1" fill="#dc2626"/><circle cx="19" cy="11.5" r="1.2" fill="#fca5a5"/>',
-    impact:'<circle cx="12" cy="12" r="3" fill="#fb923c"/><path d="M12 3l1.2 3.6L17 5l-2.4 3.2 3.2 1.6-3.2.8 1.6 4-3.2-2-1 4-1-4-3.2 2 1.6-4-3.2-.8 3.2-1.6L7 5l3.8 1.6z" fill="#fdba74" opacity=".9"/>',
-    vehicle:'<path d="M2 14l3-6h10l4 6v4H2z" fill="#94a3b8"/><circle cx="6" cy="18" r="2" fill="#1f2937"/><circle cx="16" cy="18" r="2" fill="#1f2937"/><rect x="6" y="9" width="8" height="4" rx="1" fill="#cbd5e1"/>',
-    animal:'<circle cx="9" cy="9" r="4" fill="#86efac"/><circle cx="17" cy="11" r="3" fill="#86efac"/><circle cx="8" cy="8" r="1" fill="#1f2937"/><circle cx="10" cy="8" r="1" fill="#1f2937"/>',
-    storm:'<path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#fbbf24"/><circle cx="18" cy="6" r="3" fill="#60a5fa" opacity=".6"/>',
-    weather:'<path d="M8 4c-2 3-4 5-4 7a4 4 0 0 0 8 0c0-2-2-4-4-7z" fill="#60a5fa"/><path d="M16 8c-1.5 2.2-3 3.8-3 5.2a3 3 0 0 0 6 0c0-1.4-1.5-3-3-5.2z" fill="#93c5fd"/>',
-    scifi:'<circle cx="12" cy="12" r="6" fill="none" stroke="#a78bfa" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="#a78bfa"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/>',
-    magic:'<path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5 2.5-7.5-6-4.5h7.5z" fill="#c084fc"/>',
-    horror:'<circle cx="12" cy="12" r="9" fill="#1f1f2e" stroke="#7c3aed" stroke-width="1.5"/><circle cx="9" cy="10" r="1.5" fill="#a78bfa"/><circle cx="15" cy="10" r="1.5" fill="#a78bfa"/>',
-    ui:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#60a5fa"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    music:'<path d="M9 18V6l10-2v12" stroke="#ec4899" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="7" cy="18" r="2.5" fill="#ec4899"/><circle cx="17" cy="16" r="2.5" fill="#ec4899"/>',
-    human:'<circle cx="12" cy="7" r="3" fill="#fbbf24"/><path d="M12 10v6M9 13h6M10 20l2-4 2 4" stroke="#fbbf24" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
-    water:'<path d="M3 15c3-2 6-2 9 0s6 2 9 0" stroke="#22d3ee" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="7" cy="8" r="2" fill="#22d3ee" opacity=".6"/>',
-    machinery:'<circle cx="12" cy="12" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#94a3b8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>',
-    comedy:'<circle cx="12" cy="12" r="9" fill="#fbbf24"/><circle cx="9" cy="10" r="1.3" fill="#1f2937"/><circle cx="15" cy="10" r="1.3" fill="#1f2937"/><path d="M8 15c1.5 2 6.5 2 8 0" stroke="#1f2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
-    transition:'<path d="M3 12c4-6 8-6 12 0s8 6 12 0" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-    ambient:'<circle cx="12" cy="12" r="3" fill="#34d399"/><circle cx="12" cy="12" r="7" fill="none" stroke="#34d399" stroke-width="1" opacity=".5"/>',
-    nature:'<path d="M12 22V12M12 12c-4-1-7-4-7-8 4 0 7 3 7 8z" stroke="#4ade80" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
-    default:'<circle cx="12" cy="12" r="6" fill="#1ed760" opacity=".9"/><path d="M10 9v6l5-3z" fill="#04170d"/>'
-  };
-  var color=palette[key]||palette.default;
-  var shape=shapes[key]||shapes.default;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48"><rect width="24" height="24" rx="6" fill="'+color+'" opacity=".18"/>'+shape+'</svg>';
-  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
-}
-
-function categoryKeyFor(r){
-  var text=(r.name+' '+(r.tags||[]).join(' ')+' '+(r.description||'')).toLowerCase();
-  if(/gun|shot|rifle|pistol|weapon|bullet|firearm/.test(text)) return 'weapon';
-  if(/explos|blast|boom|impact|crash|collision/.test(text)) return 'impact';
-  if(/car|engine|motor|vehicle|truck|train|plane|helicopter|boat|ship/.test(text)) return 'vehicle';
-  if(/animal|bird|dog|cat|lion|tiger|wolf|bear|horse|cow|sheep|insect|bee|frog|snake|wildlife/.test(text)) return 'animal';
-  if(/thunder|lightning|storm|hurricane|tornado|earthquake/.test(text)) return 'storm';
-  if(/rain|rainfall|snow|wind|weather/.test(text)) return 'weather';
-  if(/sci.?fi|futuristic|robot|laser|spaceship|alien|cyber/.test(text)) return 'scifi';
-  if(/magic|spell|wizard|fantasy|enchant|sorcery/.test(text)) return 'magic';
-  if(/horror|scary|creepy|suspense|ghost|monster|zombie/.test(text)) return 'horror';
-  if(/notif|alert|ping|beep|ui|interface|click|button|keyboard|typing/.test(text)) return 'ui';
-  if(/music|instrument|guitar|piano|drum|violin|flute|orchestra|melody/.test(text)) return 'music';
-  if(/footstep|foot step|walk|run|jump|clap|cheer|laugh|cry|human/.test(text)) return 'human';
-  if(/water|underwater|ocean|sea|wave|splash|bubble/.test(text)) return 'water';
-  if(/machine|mechanical|industrial|factory|gear|motor/.test(text)) return 'machinery';
-  if(/funny|comedy|laugh|cartoon|silly|boing/.test(text)) return 'comedy';
-  if(/whoosh|swoosh|swish|transition|sweep|rise|drop/.test(text)) return 'transition';
-  if(/ambient|atmosphere/.test(text)) return 'ambient';
-  if(/nature|forest|bird/.test(text)) return 'nature';
-  return 'default';
-}
-
 function buildCard(r, isSaved){
-  if(!r||!r.preview_url) return null;
   var key=r.source+':'+r.raw_id;
   var div=document.createElement('div');
   div.className='sound-card';
@@ -1301,14 +654,14 @@ function buildCard(r, isSaved){
   titleEl.textContent=r.name;
   var badge=document.createElement('span');
   badge.className='source-badge '+(r.source==='freesound'?'badge-fs':'badge-jm');
-  badge.textContent=r.source==='freesound'?'Freesound':(r.source==='archive'?'Archive':(r.badge||'Open library'));
+  badge.textContent=r.source==='freesound'?'Freesound':'Wikimedia';
   top.appendChild(titleEl);
   top.appendChild(badge);
 
   /* artist */
   if(r.artist){
     var artistEl=document.createElement('div');
-    artistEl.style.cssText='font-size:13px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    artistEl.style.cssText='font-size:12.5px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     artistEl.textContent=r.artist;
     top.appendChild(artistEl);
   }
@@ -1331,10 +684,12 @@ function buildCard(r, isSaved){
     tags.appendChild(c);
   });
 
-  /* audio preview */
+  /* audio preview - mobile-ready */
   var audio=new Audio();
   audio.preload='none';
   audio.crossOrigin='anonymous';
+  audio.dataset.src=r.preview_url;
+  audio.dataset.loaded='false';
 
   var prev=document.createElement('div');
   prev.className='preview-wrap';
@@ -1366,17 +721,53 @@ function buildCard(r, isSaved){
   prev.appendChild(playBtn);
   prev.appendChild(progWrap);
 
+  var audioErrorShown=false;
+
+  function tryPlayAudio(){
+    if(audio.dataset.loaded==='false'){
+      audio.src=audio.dataset.src;
+      audio.dataset.loaded='true';
+      audio.load();
+    }
+    var promise=audio.play();
+    if(promise!==undefined){
+      promise.catch(function(err){
+        if(err.name==='NotAllowedError'){
+          setTimeout(function(){
+            audio.play().catch(function(err2){
+              if(!audioErrorShown){
+                showMsg('Tap play again to start audio','err');
+                audioErrorShown=true;
+              }
+            });
+          },50);
+        } else if(err.name==='NotSupportedError' || err.name==='DecodeError'){
+          if(!audioErrorShown){
+            showMsg('Format not supported on this device','err');
+            audioErrorShown=true;
+          }
+        } else if(err.name==='AbortError'){
+        } else {
+          if(!audioErrorShown){
+            showMsg('Playback failed: '+err.message,'err');
+            audioErrorShown=true;
+          }
+        }
+      });
+    }
+  }
+
   playBtn.addEventListener('click',function(){
     if(currentAudio&&currentAudio!==audio){
       stopAudio();
     }
     if(audio.paused){
-      if(!audio.src) audio.src=r.preview_url;
-      audio.play().catch(function(){});
+      tryPlayAudio();
       playBtn.classList.add('playing');
       playBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
       currentAudio=audio;
       currentPlayBtn=playBtn;
+      audioErrorShown=false;
     } else {
       audio.pause();
       playBtn.classList.remove('playing');
@@ -1395,6 +786,22 @@ function buildCard(r, isSaved){
     playBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
     progFill.style.width='0%';
     t1.textContent='0:00';
+    currentAudio=null;
+    currentPlayBtn=null;
+  });
+  audio.addEventListener('error',function(e){
+    var err=audio.error;
+    if(err && !audioErrorShown){
+      var msg='Playback error';
+      if(err.code===MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) msg='Format not supported';
+      else if(err.code===MediaError.MEDIA_ERR_NETWORK) msg='Network error loading audio';
+      else if(err.code===MediaError.MEDIA_ERR_DECODE) msg='Decode error';
+      else if(err.code===MediaError.MEDIA_ERR_ABORTED) msg='';
+      if(msg) showMsg(msg,'err');
+      audioErrorShown=true;
+    }
+    playBtn.classList.remove('playing');
+    playBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
   });
   progBar.addEventListener('click',function(e){
     if(!audio.duration) return;
@@ -1428,19 +835,8 @@ function buildCard(r, isSaved){
     }
   });
 
-  var dlBtn=document.createElement('a');
-  dlBtn.className='dl-btn';
-  dlBtn.href='/api/download?url='+encodeURIComponent(r.preview_url)+'&name='+encodeURIComponent(r.name||'sound-effect');
-  dlBtn.setAttribute('download',(r.name||'sound-effect').replace(/[^a-zA-Z0-9._-]+/g,'-')+'.mp3');
-  dlBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>MP3';
-
-  var btnRow=document.createElement('div');
-  btnRow.className='card-btn-row';
-  btnRow.appendChild(dlBtn);
-  btnRow.appendChild(saveBtn);
-
   actions.appendChild(licLink);
-  actions.appendChild(btnRow);
+  actions.appendChild(saveBtn);
 
   div.appendChild(top);
   div.appendChild(meta);
@@ -1457,7 +853,7 @@ function saveSound(r,key,saveBtn){
   if(!sb||!currentUser) return;
   if(!rateLimit('save',30,60*1000)){ showMsg('Too many saves. Wait a moment.','err'); return; }
   saveBtn.disabled=true;
-  sb.from('saved_sounds').upsert({
+  sb.from('saved_sounds').insert({
     user_id:currentUser.id,
     source:r.source,
     sound_id:r.raw_id,
@@ -1467,9 +863,9 @@ function saveSound(r,key,saveBtn){
     licence:r.licence||'',
     duration:r.duration||0,
     tags:r.tags||[]
-  },{onConflict:'user_id,source,sound_id'}).select().then(function(res){
+  }).select().then(function(res){
     saveBtn.disabled=false;
-    if(res.error){ showMsg('Could not save: '+(res.error.message||'Try again.'),'err'); return; }
+    if(res.error){ showMsg('Could not save. '+safeErr(res.error.message),'err'); return; }
     savedIds[key]=res.data[0].id;
     saveBtn.className='save-btn saved';
     saveBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved';
@@ -1531,7 +927,6 @@ function loadSaved(){
       savedIds[key]=row.id;
       var r={
         source:row.source,
-        badge:row.source==='wikimedia'?'Wikimedia':'',
         id:key,
         raw_id:row.sound_id,
         name:row.name,
@@ -1542,7 +937,7 @@ function loadSaved(){
         licence_url:'',
         page_url:row.page_url||''
       };
-      var c=buildCard(r,true); if(c) savedGrid.appendChild(c);
+      savedGrid.appendChild(buildCard(r,true));
     });
     if(rows.length===0) savedState.style.display='flex'; else savedState.style.display='none';
     updateSavedBadge();
@@ -1575,9 +970,7 @@ function shortenLicence(l){
   return 'CC BY';
 }
 
-// Close the IIFE wrapper
 })();
 </script>
-<script src="assets/js/ui.js" defer></script>
 </body>
 </html>
