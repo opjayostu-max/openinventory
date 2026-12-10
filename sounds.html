@@ -1442,28 +1442,6 @@ function buildCard(r, isSaved){
   actions.appendChild(licLink);
   actions.appendChild(btnRow);
 
-  /* thumbnail */
-  var thumb=document.createElement('div');
-  thumb.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);margin-bottom:4px;display:flex;align-items:center;justify-content:center';
-  var img=document.createElement('img');
-  img.loading='lazy';
-  img.alt=r.name;
-  img.src=soundIconSvg(categoryKeyFor(r));
-  img.style.cssText='width:100%;height:100%;object-fit:cover';
-  thumb.appendChild(img);
-  div.appendChild(thumb);
-
-  /* thumbnail */
-  var thumb=document.createElement('div');
-  thumb.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);margin-bottom:4px;display:flex;align-items:center;justify-content:center';
-  var img=document.createElement('img');
-  img.loading='lazy';
-  img.alt=r.name;
-  img.src=soundIconSvg(categoryKeyFor(r));
-  img.style.cssText='width:100%;height:100%;object-fit:cover';
-  thumb.appendChild(img);
-  div.appendChild(thumb);
-
   div.appendChild(top);
   div.appendChild(meta);
   if(r.tags.length) div.appendChild(tags);
