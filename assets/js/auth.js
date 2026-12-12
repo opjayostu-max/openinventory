@@ -141,6 +141,20 @@
   bindCaps(['signup-password','signup-confirm'],'signup-caps');
   bindCaps(['newpw-password','newpw-confirm'],'newpw-caps');
 
+  /* refuse passwords found in known breaches. Only the first 5 hash characters leave the browser (k-anonymity). Fails open. */
+  function isPwned(pw){
+    if(!window.crypto||!crypto.subtle||!window.TextEncoder||!window.fetch) return Promise.resolve(false);
+    return crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)).then(function(buf){
+      var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').toUpperCase();
+      var prefix=hex.slice(0,5), suffix=hex.slice(5);
+      var ctl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){ if(ctl) ctl.abort(); },4000);
+      return fetch('https://api.pwnedpasswords.com/range/'+prefix,{headers:{'Add-Padding':'true'},signal:ctl?ctl.signal:undefined})
+        .then(function(r){ clearTimeout(timer); return r.ok?r.text():''; })
+        .then(function(txt){ return txt.split('\n').some(function(l){ var a=l.trim().split(':'); return a[0]===suffix && parseInt(a[1],10)>0; }); });
+    }).catch(function(){ return false; });
+  }
+
   /* ---------- show / hide password ---------- */
   var EYE='<svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>'+
     '<svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
@@ -411,15 +425,19 @@
     var btn=$('signup-submit');
     busy(btn,true,'Creating account…');
     var notice='Check your inbox. If this email can register, we sent a confirmation link. Already have an account? Sign in.';
-    sb.auth.signUp({
+    isPwned(password).then(function(bad){
+      if(bad) return {pwned:true};
+      return sb.auth.signUp({
       email:email,
       password:password,
       options:{
         emailRedirectTo:redirectUrl(),
         data:{terms_accepted:true,terms_version:TERMS_VERSION,terms_accepted_at:new Date().toISOString()}
       }
+      });
     }).then(function(res){
       busy(btn,false);
+      if(res && res.pwned){ showMsg('That password appears in known data breaches. Choose a different one.','err'); return; }
       if(res.error){
         var m=(res.error.message||'').toLowerCase();
         /* same answer for new and existing emails, so the form cannot reveal who has an account */

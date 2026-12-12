@@ -121,3 +121,5 @@ html.lite #auth-dlg::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter
 @media (prefers-reduced-motion: reduce){
   #auth-dlg[open]{animation:none}
 }
+
+#auth-dlg [hidden]{display:none!important}

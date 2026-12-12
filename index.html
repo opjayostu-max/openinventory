@@ -257,20 +257,6 @@
   .pw-eye[aria-pressed="true"]{color:var(--lav)}
   .pw-eye[aria-pressed="true"] .eye-on{display:none}
   .pw-eye[aria-pressed="true"] .eye-off{display:block}
-  /* Google button, divider, fine print */
-  .btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .15s}
-  .btn-google:hover{background:#f6f7f8;box-shadow:0 1px 6px rgba(0,0,0,.18)}
-  .btn-google:active{transform:scale(.985)}
-  .btn-google:disabled{opacity:.6;cursor:default}
-  .btn-google svg{width:18px;height:18px;flex:none}
-  .btn-google[hidden],.auth-or[hidden]{display:none}
-  .auth-or{display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--faint,var(--muted));font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
-  .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
-  .auth-fine{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
-  .auth-fine[hidden]{display:none}
-  #auth-dlg .dlg-head h2{letter-spacing:-.02em}
-  #auth-dlg .field input{min-height:46px}
-  #auth-dlg .btn-primary[disabled]{opacity:.6;cursor:not-allowed}
   .pw-meta{display:flex;flex-direction:column;gap:6px;margin-top:2px}
   .pw-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
   .pw-bars span{height:4px;border-radius:99px;background:rgba(255,255,255,.1);transition:background .22s}
@@ -363,6 +349,7 @@
     .rv{opacity:1;transform:none}
   }
 </style>
+<link rel="stylesheet" href="assets/css/auth.css">
 </head>
 <body>
 
@@ -692,105 +679,67 @@
   </div>
 </dialog>
 
-<dialog id="auth-dlg" aria-labelledby="auth-dlg-t">
-  <div class="dlg">
-    <div class="dlg-head">
-      <div>
-        <div class="eyebrow">Account</div>
-        <h2 id="auth-dlg-t">Sign in to OpenInv</h2>
-        <p id="auth-dlg-sub">Access your OpenInv account or create a new one.</p>
-      </div>
-      <button class="btn btn-ghost btn-sm" type="button" id="auth-close" aria-label="Close account dialog">Close</button>
+<dialog id="auth-dlg" class="ax" aria-labelledby="auth-dlg-t">
+  <div class="ax-sheet">
+    <button class="ax-x" type="button" id="auth-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <img class="ax-mark" src="assets/img/openinv-mark.png" alt="" width="52" height="52">
+    <h2 id="auth-dlg-t">Sign in</h2>
+    <p class="ax-sub" id="auth-dlg-sub">Use your OpenInv account.</p>
+
+    <div class="ax-seg" role="tablist" aria-label="Account actions" id="auth-tabs">
+      <button class="ax-tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="panel-signin">Sign in</button>
+      <button class="ax-tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="panel-signup">Create account</button>
     </div>
 
-    <div class="auth-tabs" role="tablist" aria-label="Account actions" id="auth-tabs">
-      <button class="auth-tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="panel-signin">Sign in</button>
-      <button class="auth-tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="panel-signup">Create account</button>
-    </div>
+    <div class="ax-msg" id="auth-msg" role="status" aria-live="polite"></div>
 
-    <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
+    <div id="ax-social" hidden>
+      <button class="ax-google" type="button" id="google-btn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg><span>Continue with Google</span></button>
+      <p class="ax-note">By continuing with Google you agree to the <button class="ax-link" type="button" data-open-terms>Terms &amp; Conditions</button> and <a class="ax-link" href="#cookies" id="google-cookie-link">Cookie Policy</a>.</p>
+      <div class="ax-or"><span>or</span></div>
+    </div>
 
     <form id="panel-signin" novalidate>
-      <button class="btn-google" type="button" data-google hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Continue with Google</button>
-      <p class="auth-fine" data-google-fine hidden>By continuing with Google you agree to the Terms &amp; Conditions and Cookie Policy.</p>
-      <div class="auth-or" data-google-or hidden><span>or</span></div>
-      <div class="field">
-        <label for="signin-email">Email</label>
-        <input id="signin-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
+      <div class="ax-group">
+        <div class="ax-row"><input id="signin-email" type="email" autocomplete="email" placeholder=" " autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" required><label for="signin-email">Email</label></div>
+        <div class="ax-row" data-pw><input id="signin-password" type="password" autocomplete="current-password" placeholder=" " required><label for="signin-password">Password</label></div>
       </div>
-      <div class="field">
-        <label for="signin-password">Password</label>
-        <div class="pw-wrap">
-          <input id="signin-password" type="password" autocomplete="current-password" placeholder="Your password" required>
-          <button class="pw-eye" type="button" data-pw-toggle="signin-password" aria-label="Show password" aria-pressed="false">
-            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-          </button>
-        </div>
-        <span class="pw-caps" id="signin-caps">Caps Lock is on</span>
-      </div>
-      <button class="btn btn-primary" type="submit" id="signin-submit" style="width:100%">Sign in</button>
-      <div class="auth-foot">
-        <button class="link-btn" type="button" id="to-reset">Forgot password?</button>
-        <span>New here? <button class="link-btn" type="button" id="to-signup">Create account</button></span>
-      </div>
+      <span class="pw-caps" id="signin-caps">Caps Lock is on</span>
+      <button class="ax-primary" type="submit" id="signin-submit">Sign in</button>
+      <div class="ax-links"><button class="ax-link" type="button" id="to-reset">Forgot password?</button></div>
     </form>
 
     <form id="panel-signup" hidden novalidate>
-      <button class="btn-google" type="button" data-google hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Continue with Google</button>
-      <p class="auth-fine" data-google-fine hidden>By continuing with Google you agree to the Terms &amp; Conditions and Cookie Policy.</p>
-      <div class="auth-or" data-google-or hidden><span>or</span></div>
-      <div class="field">
-        <label for="signup-email">Email</label>
-        <input id="signup-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
+      <div class="ax-group">
+        <div class="ax-row"><input id="signup-email" type="email" autocomplete="email" placeholder=" " autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" required><label for="signup-email">Email</label></div>
+        <div class="ax-row" data-pw><input id="signup-password" type="password" autocomplete="new-password" placeholder=" " required><label for="signup-password">Password</label></div>
+        <div class="ax-row" data-pw><input id="signup-confirm" type="password" autocomplete="new-password" placeholder=" " required><label for="signup-confirm">Confirm password</label></div>
       </div>
-      <div class="field">
-        <label for="signup-password">Password</label>
-        <div class="pw-wrap">
-          <input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
-          <button class="pw-eye" type="button" data-pw-toggle="signup-password" aria-label="Show password" aria-pressed="false">
-            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-          </button>
-        </div>
-        <div class="pw-meta">
-          <div class="pw-bars" id="pw-bars" data-lvl="0"><span></span><span></span><span></span><span></span></div>
-          <div class="pw-row">
-            <span class="pw-lvl" id="pw-lvl" data-lvl="0">Use 8+ characters</span>
-            <span class="pw-caps" id="signup-caps">Caps Lock is on</span>
-          </div>
-        </div>
-      </div>
-      <div class="field">
-        <label for="signup-confirm">Confirm password</label>
-        <div class="pw-wrap">
-          <input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Repeat password" minlength="8" required>
-          <button class="pw-eye" type="button" data-pw-toggle="signup-confirm" aria-label="Show password" aria-pressed="false">
-            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-          </button>
-        </div>
-        <span class="pw-match" id="pw-match"></span>
-      </div>
+      <span class="pw-caps" id="signup-caps">Caps Lock is on</span>
+      <div class="pw-meta"><div class="pw-bars" id="pw-bars" data-lvl="0"><span></span><span></span><span></span><span></span></div><div class="pw-row"><span id="pw-lvl">Use at least 10 characters</span></div><span class="pw-match" id="pw-match"></span></div>
       <label class="agree-row" for="signup-terms">
         <input type="checkbox" id="signup-terms" required>
-        <span>I have read and agree to the <button class="link-btn" type="button" data-open-terms>Terms &amp; Conditions</button>, <button class="link-btn" type="button" data-open-legal>Copyright &amp; Legal Notice</button>, and <a href="#cookies" id="signup-cookie-link">Cookie Policy</a>.</span>
+        <span>I have read and agree to the <button class="ax-link" type="button" data-open-terms>Terms &amp; Conditions</button>, <button class="ax-link" type="button" data-open-legal>Copyright &amp; Legal Notice</button>, and <a class="ax-link" href="#cookies" id="signup-cookie-link">Cookie Policy</a>.</span>
       </label>
-      <button class="btn btn-primary" type="submit" id="signup-submit" style="width:100%">Create account</button>
-      <div class="auth-foot">
-        <span>Already have an account? <button class="link-btn" type="button" id="to-signin">Sign in</button></span>
-      </div>
+      <button class="ax-primary" type="submit" id="signup-submit">Create account</button>
     </form>
 
     <form id="panel-reset" hidden novalidate>
-      <div class="field">
-        <label for="reset-email">Email</label>
-        <input id="reset-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
+      <div class="ax-group">
+        <div class="ax-row"><input id="reset-email" type="email" autocomplete="email" placeholder=" " autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" required><label for="reset-email">Email</label></div>
       </div>
-      <button class="btn btn-primary" type="submit" id="reset-submit" style="width:100%">Send password reset link</button>
-      <div class="auth-foot">
-        <button class="link-btn" type="button" id="back-to-signin">Back to sign in</button>
+      <button class="ax-primary" type="submit" id="reset-submit">Send reset link</button>
+      <div class="ax-links"><button class="ax-link" type="button" id="back-to-signin">Back to sign in</button></div>
+    </form>
+
+    <form id="panel-newpw" hidden novalidate>
+      <div class="ax-group">
+        <div class="ax-row" data-pw><input id="newpw-password" type="password" autocomplete="new-password" placeholder=" " required><label for="newpw-password">New password</label></div>
+        <div class="ax-row" data-pw><input id="newpw-confirm" type="password" autocomplete="new-password" placeholder=" " required><label for="newpw-confirm">Confirm new password</label></div>
       </div>
+      <span class="pw-caps" id="newpw-caps">Caps Lock is on</span>
+      <div class="pw-meta"><div class="pw-bars" id="newpw-bars" data-lvl="0"><span></span><span></span><span></span><span></span></div><div class="pw-row"><span id="newpw-lvl">Use at least 10 characters</span></div><span class="pw-match" id="newpw-match"></span></div>
+      <button class="ax-primary" type="submit" id="newpw-submit">Save password</button>
     </form>
   </div>
 </dialog>
@@ -977,412 +926,12 @@
 })();
 </script>
 <script>
-(function(){
-  /* Supabase configuration: replace with your project URL and anon public key */
-  var SUPABASE_URL='https://lyytexyeumzibgzywzhh.supabase.co';
-  var SUPABASE_ANON_KEY='sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
-  var TERMS_VERSION='2026-11-29';
-
-  var configured=SUPABASE_URL.indexOf('https://')===0 && SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY' && SUPABASE_ANON_KEY.length>20;
-  /* the sign-in library (self-hosted, ~55 KB gzipped) is only fetched when it is needed:
-     when someone opens the account dialog, or a saved session / email-link return is detected */
-  var sb=null, sbLoading=null;
-  function loadSb(){
-    if(sb) return Promise.resolve(sb);
-    if(sbLoading) return sbLoading;
-    sbLoading=new Promise(function(resolve){
-      if(!configured){ resolve(null); return; }
-      var s=document.createElement('script');
-      s.src='assets/js/supabase.js'; s.async=true;
-      s.onload=function(){
-        try{ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); initSession(); }catch(e){ sb=null; sbLoading=null; }
-        resolve(sb);
-      };
-      s.onerror=function(){ sbLoading=null; resolve(null); };
-      document.head.appendChild(s);
-    });
-    return sbLoading;
-  }
-  function notReady(){
-    showMsg('Loading sign-in…','info');
-    loadSb().then(function(c){
-      if(c) showMsg('Ready. Please press the button again.','ok');
-      else showMsg('Could not reach the sign-in service. Check your connection and try again.','err');
-    });
-  }
-
-  var authDlg=document.getElementById('auth-dlg');
-  var authTitle=document.getElementById('auth-dlg-t');
-  var authSub=document.getElementById('auth-dlg-sub');
-  var authTabs=document.getElementById('auth-tabs');
-  var tabSignin=document.getElementById('tab-signin');
-  var tabSignup=document.getElementById('tab-signup');
-  var panelSignin=document.getElementById('panel-signin');
-  var panelSignup=document.getElementById('panel-signup');
-  var panelReset=document.getElementById('panel-reset');
-  var authMsg=document.getElementById('auth-msg');
-
-  var navSignin=document.getElementById('nav-signin');
-  var navSignup=document.getElementById('nav-signup');
-  var navUser=document.getElementById('nav-user');
-  var navUserEmail=document.getElementById('nav-user-email');
-  var navSignout=document.getElementById('nav-signout');
-  var mobileAuth=document.getElementById('mobile-auth');
-  var mobileMenu=document.getElementById('links');
-  var menuBtn=document.getElementById('menu');
-
-  function showMsg(text,type){
-    authMsg.textContent=text;
-    authMsg.className='auth-msg show '+(type||'info');
-  }
-  function clearMsg(){
-    authMsg.textContent='';
-    authMsg.className='auth-msg';
-  }
-
-  function resetPasswordUI(){
-    [].forEach.call(document.querySelectorAll('[data-pw-toggle]'),function(btn){
-      var inp=document.getElementById(btn.getAttribute('data-pw-toggle'));
-      if(inp) inp.type='password';
-      btn.setAttribute('aria-pressed','false');
-      btn.setAttribute('aria-label','Show password');
-    });
-    [].forEach.call(document.querySelectorAll('.pw-caps'),function(el){ el.classList.remove('show'); });
-  }
-
-  function setMode(mode){
-    clearMsg();
-    resetPasswordUI();
-    panelSignin.hidden=(mode!=='signin');
-    panelSignup.hidden=(mode!=='signup');
-    panelReset.hidden=(mode!=='reset');
-    authTabs.style.display=(mode==='reset')?'none':'grid';
-    tabSignin.setAttribute('aria-selected',mode==='signin'?'true':'false');
-    tabSignup.setAttribute('aria-selected',mode==='signup'?'true':'false');
-    if(mode==='signin'){
-      authTitle.textContent='Sign in to OpenInv';
-      authSub.textContent='Welcome back. Sign in with your email and password.';
-    }else if(mode==='signup'){
-      authTitle.textContent='Create your OpenInv account';
-      authSub.textContent='You must accept the Terms & Conditions to register.';
-    }else{
-      authTitle.textContent='Reset your password';
-      authSub.textContent='Enter your email and we will send a password reset link.';
-    }
-    if(!configured){
-      showMsg('Supabase is not configured yet. Add your SUPABASE_URL and SUPABASE_ANON_KEY in index.html to enable live accounts.','info');
-    }else if(!sb && !sbLoading){
-      showMsg('Could not load the sign-in service. Check your connection and try again.','err');
-    }
-  }
-
-  function openAuth(mode){
-    loadSb();
-    showGoogleIfEnabled();
-    setMode(mode||'signin');
-    if(mobileMenu.classList.contains('open')){
-      mobileMenu.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded','false');
-    }
-    if(authDlg.showModal) authDlg.showModal(); else authDlg.setAttribute('open','');
-  }
-
-  [].forEach.call(document.querySelectorAll('[data-open-auth]'),function(el){
-    el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
-    /* start fetching the sign-in library as soon as someone reaches for the button */
-    el.addEventListener('pointerenter',loadSb,{once:true,passive:true});
-    el.addEventListener('touchstart',loadSb,{once:true,passive:true});
-  });
-  document.getElementById('auth-close').addEventListener('click',function(){ authDlg.close(); });
-  authDlg.addEventListener('click',function(e){ if(e.target===authDlg) authDlg.close(); });
-  authDlg.addEventListener('close',resetPasswordUI);
-
-  [].forEach.call(document.querySelectorAll('[data-pw-toggle]'),function(btn){
-    btn.addEventListener('click',function(){
-      var inp=document.getElementById(btn.getAttribute('data-pw-toggle'));
-      if(!inp) return;
-      var show=inp.type==='password';
-      inp.type=show?'text':'password';
-      btn.setAttribute('aria-pressed',show?'true':'false');
-      btn.setAttribute('aria-label',show?'Hide password':'Show password');
-      inp.focus();
-    });
-  });
-
-  (function(){
-    var pw=document.getElementById('signup-password');
-    var cf=document.getElementById('signup-confirm');
-    var bars=document.getElementById('pw-bars');
-    var lvl=document.getElementById('pw-lvl');
-    var match=document.getElementById('pw-match');
-    var signinPw=document.getElementById('signin-password');
-    var signinCaps=document.getElementById('signin-caps');
-    var signupCaps=document.getElementById('signup-caps');
-
-    function scorePassword(v){
-      if(!v) return 0;
-      var s=0;
-      if(v.length>=8) s++;
-      if(/[a-z]/.test(v)&&/[A-Z]/.test(v)) s++;
-      if(/\d/.test(v)) s++;
-      if(/[^A-Za-z0-9]/.test(v)||v.length>=12) s++;
-      return v.length<8?1:Math.max(1,Math.min(4,s));
-    }
-
-    function updateMatch(){
-      if(!cf||!pw||!match) return;
-      if(!cf.value){ match.textContent=''; match.className='pw-match'; return; }
-      if(cf.value===pw.value){ match.textContent='Passwords match'; match.className='pw-match ok'; }
-      else { match.textContent='Passwords do not match'; match.className='pw-match err'; }
-    }
-
-    function updateStrength(){
-      if(!pw||!bars||!lvl) return;
-      var v=pw.value, sc=scorePassword(v);
-      var labels=['Use 8+ characters','Too short — at least 8 characters','Fair — add numbers or symbols','Good password','Strong password'];
-      bars.setAttribute('data-lvl',String(sc));
-      lvl.setAttribute('data-lvl',String(sc));
-      lvl.textContent=labels[sc];
-      updateMatch();
-    }
-
-    function bindCaps(inp,el){
-      if(!inp||!el) return;
-      ['keydown','keyup'].forEach(function(ev){
-        inp.addEventListener(ev,function(e){
-          var on=e.getModifierState&&e.getModifierState('CapsLock');
-          el.classList.toggle('show',!!on);
-        });
-      });
-      inp.addEventListener('blur',function(){ el.classList.remove('show'); });
-    }
-
-    if(pw) pw.addEventListener('input',updateStrength);
-    if(cf) cf.addEventListener('input',updateMatch);
-    bindCaps(signinPw,signinCaps);
-    bindCaps(pw,signupCaps);
-    bindCaps(cf,signupCaps);
-  })();
-  tabSignin.addEventListener('click',function(){ setMode('signin'); });
-  tabSignup.addEventListener('click',function(){ setMode('signup'); });
-  document.getElementById('to-signup').addEventListener('click',function(){ setMode('signup'); });
-  document.getElementById('to-signin').addEventListener('click',function(){ setMode('signin'); });
-  document.getElementById('to-reset').addEventListener('click',function(){ setMode('reset'); });
-  document.getElementById('back-to-signin').addEventListener('click',function(){ setMode('signin'); });
-  document.getElementById('signup-cookie-link').addEventListener('click',function(){ authDlg.close(); });
-
-  function renderUser(user){
-    document.documentElement.classList.toggle('authed',!!(user && user.email));
-    if(user && user.email){
-      navSignin.style.display='none';
-      navSignup.style.display='none';
-      navUserEmail.textContent=user.email;
-      navUserEmail.title=user.email;
-      navUser.classList.add('show');
-      mobileAuth.innerHTML='<span class="user-email" style="font-size:13.5px;color:var(--muted)">'+user.email.replace(/[<>&"]/g,'')+'</span><button class="btn btn-ghost btn-sm" type="button" id="mobile-signout">Sign out</button>';
-      document.getElementById('mobile-signout').addEventListener('click',handleSignOut);
-    }else{
-      navSignin.style.display='';
-      navSignup.style.display='';
-      navUserEmail.textContent='';
-      navUser.classList.remove('show');
-      mobileAuth.innerHTML='<button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button><button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>';
-      [].forEach.call(mobileAuth.querySelectorAll('[data-open-auth]'),function(el){
-        el.addEventListener('click',function(){ openAuth(el.getAttribute('data-open-auth')); });
-      });
-    }
-  }
-
-  function handleSignOut(){
-    if(!sb) return;
-    sb.auth.signOut().then(function(){
-      renderUser(null);
-      if(mobileMenu.classList.contains('open')){
-        mobileMenu.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded','false');
-      }
-    });
-  }
-  navSignout.addEventListener('click',handleSignOut);
-
-  /* ---- Google sign-in: shown only when the provider is enabled in the Supabase project ---- */
-  var googleChecked=false;
-  function showGoogleIfEnabled(){
-    if(googleChecked||!configured) return;
-    googleChecked=true;
-    fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY}})
-      .then(function(r){ return r.ok?r.json():null; })
-      .then(function(st){
-        if(st && st.external && st.external.google){
-          [].forEach.call(document.querySelectorAll('[data-google],[data-google-or],[data-google-fine]'),function(el){ el.hidden=false; });
-        }
-      })
-      .catch(function(){ googleChecked=false; });
-  }
-  [].forEach.call(document.querySelectorAll('[data-google]'),function(b){
-    b.addEventListener('click',function(){
-      if(!sb){ notReady(); return; }
-      b.disabled=true;
-      sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:'select_account'}}})
-        .then(function(res){ if(res && res.error){ b.disabled=false; showMsg('Google sign-in is not available right now. Use your email instead.','err'); } })
-        .catch(function(){ b.disabled=false; showMsg('Google sign-in failed. Please try again.','err'); });
-    });
-  });
-
-  /* ---- slow down repeated wrong passwords (the server also rate-limits) ---- */
-  var LOCK_KEY='oi_auth_lock';
-  function lockState(){ try{ return JSON.parse(sessionStorage.getItem(LOCK_KEY))||{n:0,until:0}; }catch(e){ return {n:0,until:0}; } }
-  function saveLock(v){ try{ sessionStorage.setItem(LOCK_KEY,JSON.stringify(v)); }catch(e){} }
-  function lockedFor(){ return Math.max(0,Math.ceil((lockState().until-Date.now())/1000)); }
-  function recordFail(){ var v=lockState(); v.n++; if(v.n>=5){ v.until=Date.now()+Math.min(600,15*Math.pow(2,v.n-5))*1000; } saveLock(v); }
-  function clearFails(){ saveLock({n:0,until:0}); }
-
-  /* ---- refuse passwords found in known breaches (k-anonymity: only 5 hash characters leave the browser) ---- */
-  function isPwned(pw){
-    if(!window.crypto||!crypto.subtle||!window.TextEncoder) return Promise.resolve(false);
-    return crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)).then(function(buf){
-      var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').toUpperCase();
-      var prefix=hex.slice(0,5), suffix=hex.slice(5);
-      var ctl=window.AbortController?new AbortController():null;
-      var timer=setTimeout(function(){ if(ctl) ctl.abort(); },4000);
-      return fetch('https://api.pwnedpasswords.com/range/'+prefix,{headers:{'Add-Padding':'true'},signal:ctl?ctl.signal:undefined})
-        .then(function(r){ clearTimeout(timer); return r.ok?r.text():''; })
-        .then(function(txt){ return txt.split('\n').some(function(l){ var a=l.trim().split(':'); return a[0]===suffix && parseInt(a[1],10)>0; }); });
-    }).catch(function(){ return false; });
-  }
-
-  panelSignin.addEventListener('submit',function(e){
-    e.preventDefault();
-    if(!sb){ notReady(); return; }
-    var email=document.getElementById('signin-email').value.trim();
-    var password=document.getElementById('signin-password').value;
-    if(!email || !password){ showMsg('Please enter both your email and password.','err'); return; }
-    var wait=lockedFor();
-    if(wait>0){ showMsg('Too many attempts. Try again in '+wait+' seconds, or reset your password.','err'); return; }
-    var btn=document.getElementById('signin-submit');
-    btn.disabled=true; btn.textContent='Signing in...';
-    sb.auth.signInWithPassword({email:email,password:password}).then(function(res){
-      btn.disabled=false; btn.textContent='Sign in';
-      if(res.error){ recordFail(); document.getElementById('signin-password').value=''; showMsg(formatAuthError(res.error,'Could not sign in. Please try again.'),'err'); return; }
-      clearFails();
-      renderUser(res.data.user);
-      authDlg.close();
-    }).catch(function(){
-      btn.disabled=false; btn.textContent='Sign in';
-      showMsg('Sign in failed. Please try again.','err');
-    });
-  });
-
-  function formatAuthError(err,fallback){
-    var msg=(err&&err.message)||'';
-    var code=(err&&err.code)||'';
-    var low=msg.toLowerCase();
-    if(code==='over_email_send_rate_limit'||low.indexOf('rate limit')!==-1||low.indexOf('only request this after')!==-1){
-      return 'Too many email requests right now. Please wait a few minutes before trying again, or sign in if you already have an account.';
-    }
-    if(low.indexOf('invalid login credentials')!==-1){
-      return 'Email or password is incorrect.';
-    }
-    if(low.indexOf('email not confirmed')!==-1){
-      return 'Please confirm your email first. Check your inbox for the link.';
-    }
-    if(low.indexOf('already registered')!==-1||low.indexOf('already exists')!==-1||low.indexOf('email address is already')!==-1){
-      return 'An account with this email already exists. Sign in instead.';
-    }
-    return msg||fallback;
-  }
-
-  panelSignup.addEventListener('submit',function(e){
-    e.preventDefault();
-    if(!sb){ notReady(); return; }
-    var email=document.getElementById('signup-email').value.trim();
-    var password=document.getElementById('signup-password').value;
-    var confirm=document.getElementById('signup-confirm').value;
-    var agreed=document.getElementById('signup-terms').checked;
-    if(!email){ showMsg('Please enter a valid email address.','err'); return; }
-    if(password.length<8){ showMsg('Password must be at least 8 characters long.','err'); return; }
-    if(password!==confirm){ showMsg('Passwords do not match.','err'); return; }
-    if(!agreed){ showMsg('You must accept the Terms & Conditions to create an account.','err'); return; }
-
-    var btn=document.getElementById('signup-submit');
-    btn.disabled=true; btn.textContent='Creating account...';
-    isPwned(password).then(function(bad){
-      if(bad) return {pwned:true};
-      return sb.auth.signUp({
-      email:email,
-      password:password,
-      options:{
-        emailRedirectTo:window.location.origin+window.location.pathname,
-        data:{
-          terms_accepted:true,
-          terms_version:TERMS_VERSION,
-          terms_accepted_at:new Date().toISOString()
-        }
-      }
-      });
-    }).then(function(res){
-      btn.disabled=false; btn.textContent='Create account';
-      if(res && res.pwned){
-        showMsg('That password appears in known data breaches. Please choose a different one.','err');
-        return;
-      }
-      if(res.error){
-        showMsg(formatAuthError(res.error,'Could not create account.'),'err');
-        return;
-      }
-      if(res.data && res.data.session && res.data.user){
-        renderUser(res.data.user);
-        authDlg.close();
-      }else{
-        showMsg('Account created! Check your email inbox to confirm your address before signing in.','ok');
-      }
-    }).catch(function(){
-      btn.disabled=false; btn.textContent='Create account';
-      showMsg('Could not create account. Please try again.','err');
-    });
-  });
-
-  panelReset.addEventListener('submit',function(e){
-    e.preventDefault();
-    if(!sb){ notReady(); return; }
-    var email=document.getElementById('reset-email').value.trim();
-    if(!email){ showMsg('Please enter your email address.','err'); return; }
-    var btn=document.getElementById('reset-submit');
-    btn.disabled=true; btn.textContent='Sending...';
-    sb.auth.resetPasswordForEmail(email,{
-      redirectTo:window.location.origin+window.location.pathname
-    }).then(function(res){
-      btn.disabled=false; btn.textContent='Send password reset link';
-      if(res.error){ showMsg(formatAuthError(res.error,'Could not send reset link. Please try again.'),'err'); return; }
-      showMsg('If an account exists for that email, a reset link has been sent.','ok');
-    }).catch(function(){
-      btn.disabled=false; btn.textContent='Send password reset link';
-      showMsg('Could not send reset link. Please try again.','err');
-    });
-  });
-
-  function initSession(){
-    if(!sb) return;
-    sb.auth.getSession().then(function(res){
-      if(res.data && res.data.session) renderUser(res.data.session.user);
-      else renderUser(null);
-    });
-    sb.auth.onAuthStateChange(function(_event,session){
-      renderUser(session ? session.user : null);
-    });
-  }
-
-  /* load the library early only for people who are probably signed in, or returning from an email link */
-  function hasSession(){
-    try{ if(!configured) return false; return !!localStorage.getItem('sb-'+SUPABASE_URL.split('//')[1].split('.')[0]+'-auth-token'); }catch(e){ return false; }
-  }
-  var fromEmailLink=/access_token|refresh_token|type=recovery|type=signup|[?&]code=/.test(location.hash+location.search);
-  if(!configured) renderUser(null); /* no keys: nobody can be signed in, so always show Create account */
-  if(configured && (hasSession() || fromEmailLink)){
-    if(window.requestIdleCallback) requestIdleCallback(loadSb,{timeout:1500}); else setTimeout(loadSb,300);
-  }
-})();
+/* Supabase config for assets/js/auth.js (anon key is public by design; Row Level Security protects data) */
+window.SUPABASE_URL='https://lyytexyeumzibgzywzhh.supabase.co';
+window.SUPABASE_ANON_KEY='sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
+window.TERMS_VERSION='2026-11-29';
 </script>
+<script src="assets/js/auth.js" defer></script>
 <script>
 (function(){
   /* React Bits FluxLines background (phone-optimized) */

@@ -225,6 +225,14 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .15s}
+.btn-google:hover{background:#f6f7f8;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.btn-google:active{transform:scale(.985)}
+.btn-google:disabled{opacity:.6;cursor:default}
+.btn-google svg{width:18px;height:18px;flex:none}
+.btn-google[hidden],.auth-or[hidden]{display:none}
+.auth-or{display:flex;align-items:center;gap:12px;margin:4px 0;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
 <link rel="stylesheet" href="assets/css/ui.css">
 </head>
@@ -488,6 +496,8 @@ dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
     <h2 id="sdlg-t" style="margin:0 0 8px;font-size:20px;letter-spacing:-.02em">Sign in to OpenInv</h2>
     <p style="color:var(--muted);font-size:15px;margin:0 0 20px">Sign in with your OpenInv account to use the Meme Engine.</p>
     <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-google" type="button" id="d-google" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Continue with Google</button>
+      <div class="auth-or" id="d-or" hidden><span>or</span></div>
       <div style="display:flex;flex-direction:column;gap:6px">
         <label style="font-size:14px;color:var(--muted)" for="d-email">Email</label>
         <input id="d-email" type="email" autocomplete="email" placeholder="you@example.com" class="ctrl-input">
@@ -691,6 +701,22 @@ var dEmail=document.getElementById('d-email');
 var dPass=document.getElementById('d-pass');
 var dMsg=document.getElementById('d-msg');
 var dSubmit=document.getElementById('d-submit');
+
+/* Continue with Google: shown only when the provider is enabled in Supabase */
+(function(){
+  var gBtn=document.getElementById('d-google'), gOr=document.getElementById('d-or');
+  if(!gBtn||!sb) return;
+  fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY}})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(st){ if(st&&st.external&&st.external.google){ gBtn.hidden=false; gOr.hidden=false; } })
+    .catch(function(){});
+  gBtn.addEventListener('click',function(){
+    gBtn.disabled=true;
+    sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:'select_account'}}})
+      .then(function(r){ if(r&&r.error){ gBtn.disabled=false; showDMsg('Google sign-in is not available right now.'); } })
+      .catch(function(){ gBtn.disabled=false; showDMsg('Google sign-in failed. Try again.'); });
+  });
+})();
 var dClose=document.getElementById('d-close');
 
 var previewDlg=document.getElementById('preview-dlg');
