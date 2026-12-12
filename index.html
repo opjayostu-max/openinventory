@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="OpenInv">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OpenInv — one place for gamers, editors and creators</title>
-<meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
-<meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
+<title>Open Inventory (OpenInv): one place for gamers, editors and creators</title>
+<meta name="description" content="Open Inventory (OpenInv) makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, sound effects, video studio, and game mod links in one place.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://openinventory-delta.vercel.app/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.pwnedpasswords.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
@@ -23,31 +27,40 @@
   try{ for(var i=0;i<localStorage.length;i++){ if(/^sb-.+-auth-token$/.test(localStorage.key(i))){ d.classList.add('authed'); break; } } }catch(e){}
 })();
 </script>
-<meta property="og:title" content="OpenInv — one place for gamers, editors and creators">
-<meta property="og:description" content="Copyright checks, meme and audio search, and all your game mod links in one place.">
+<meta property="og:title" content="Open Inventory (OpenInv): one place for gamers, editors and creators">
+<meta property="og:description" content="Open Inventory (OpenInv): copyright checks, meme and audio search, and all your game mod links in one place.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/img/openinv-logo-dark.png">
+<meta property="og:url" content="https://openinventory-delta.vercel.app/">
+<meta property="og:site_name" content="Open Inventory">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
-<link rel="apple-touch-icon" href="assets/img/openinv-icon.png">
+<link rel="apple-touch-icon" href="assets/img/openinv-touch.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:image" content="https://openinventory-delta.vercel.app/assets/img/openinv-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open Inventory (OpenInv): one place for gamers, editors and creators">
+<meta name="twitter:description" content="Open Inventory (OpenInv): copyright checks, meme and audio search, and all your game mod links in one place.">
+<meta name="twitter:image" content="https://openinventory-delta.vercel.app/assets/img/openinv-og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Open Inventory",
+  "alternateName": ["OpenInv", "OpenInventory"],
+  "url": "https://openinventory-delta.vercel.app/",
+  "description": "Open Inventory (OpenInv) makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place."
+}
+</script>
 <link rel="preload" href="assets/fonts/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/openinv-logo-dark.png" as="image">
-<link rel="preload" href="assets/img/openinv-logo-light.png" as="image">
 <link rel="stylesheet" href="assets/js/lenis.css">
 <style>
   @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Inter-latin-variable.woff2") format("woff2")}
   :root{
     --bg:#07070a; --bg2:#0d0d12; --card:#111117; --line:rgba(255,255,255,.08);
     --text:#f2f2f5; --muted:rgba(255,255,255,.62); --faint:rgba(255,255,255,.38);
-    --green:#36d67e; --lav:#b9abff; --r:22px; --r-sm:14px;
+    --green:#1ed760; --lav:#1ed760; --r:22px; --r-sm:14px;
     color-scheme:light dark;
   }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#f2f2f4; --bg2:#e8e8ec; --card:#ffffff; --line:rgba(0,0,0,.1);
-      --text:#07070a; --muted:rgba(7,7,10,.6); --faint:rgba(7,7,10,.38);
-      --green:#2aa85e; --lav:#6b5cff;
-    }
-  }
+  
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -65,10 +78,6 @@
   .glow::before{width:560px;height:560px;left:-120px;top:-160px;background:radial-gradient(circle,#3a2f7a,transparent 70%)}
   .glow::after{width:520px;height:520px;right:-100px;top:60px;background:radial-gradient(circle,#0f5b3a,transparent 70%);opacity:.35}
 
-  /* flux lines background */
-  .flux-lines-container{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0}
-  .flux-lines-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-
   /* signed-in / signed-out helpers */
   .only-in{display:none}
   html.authed .only-in{display:block}
@@ -82,18 +91,17 @@
   html.lite #cc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,23,.99)}
   html.lite dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.82)}
   html.lite .card:hover{transform:none}
-  html.low .flux-lines-container{display:none}
 
   /* account benefits */
   .account{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;background:linear-gradient(135deg,#17142b,#0c1a14);border:1px solid var(--line);border-radius:30px;padding:clamp(24px,5vw,56px)}
   .account .sub{max-width:480px}
   .benefits{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .benefits li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--line)}
-  .benefits .bi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(54,214,126,.12);color:var(--green)}
+  .benefits .bi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(30,215,96,.12);color:var(--green)}
   .benefits .bi svg{width:18px;height:18px}
-  .benefits b{display:block;font-weight:550;font-size:15.5px;margin-bottom:2px}
+  .benefits b{display:block;font-weight:600;font-size:15px;margin-bottom:2px}
   .benefits .d{display:block;color:var(--muted);font-size:14px;line-height:1.5}
-  .benefits em{font-style:normal;font-size:11.5px;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap;font-weight:400}
+  .benefits em{font-style:normal;font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap;font-weight:400}
   .fine{font-size:13px;color:var(--faint);margin:14px 0 0}
 
   /* gentle account prompt (never covers the screen, easy to dismiss) */
@@ -111,23 +119,26 @@
   /* nav */
   header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
-  .brand-mark{display:block;width:28px;height:28px}
-  .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em;flex:none}
+  .brand-mark{display:flex;align-items:center;height:26px}
+  .brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+  .brand-mark .dark-logo{mix-blend-mode:screen}
+  .brand-mark .light-logo{mix-blend-mode:multiply}
+  .brand-mark .icon-logo{display:none;width:28px;height:28px;border-radius:8px}
   @media (prefers-color-scheme: dark){
     .brand-mark .light-logo{display:none}
   }
-  @media (prefers-color-scheme: light){
-    .brand-mark .dark-logo{display:none}
-  }
-  .links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
-  .links a{text-decoration:none;transition:color .2s}
+  
+  .nav-dash{border-color:rgba(30,215,96,.35);color:var(--green)}
+  .nav-dash:hover{border-color:var(--green);background:rgba(30,215,96,.1)}
+  .links{display:flex;gap:20px;font-size:14px;color:var(--muted)}
+  .links a{text-decoration:none;transition:color .2s;white-space:nowrap}
   .links a:hover{color:#fff}
-  .nav-cta{display:flex;align-items:center;gap:8px}
+  .nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
   .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer}
 
   /* buttons */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,transform .2s,border-color .2s,color .2s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s,border-color .2s,color .2s}
   .btn-primary{background:#f2f2f4;color:#0b0b0d}
   .btn-primary:hover{background:var(--green)}
   .btn-ghost{background:transparent;color:#fff;border-color:var(--line)}
@@ -139,30 +150,30 @@
   .hero{position:relative;z-index:1;padding:76px 0 40px}
   .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
   .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;color:var(--muted)}
-  .pill b{background:var(--green);color:#04170d;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
-  h1{font-size:clamp(42px,6.4vw,84px);line-height:1;letter-spacing:-.045em;font-weight:550;margin:22px 0 22px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pill b{background:var(--green);color:#04170d;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;letter-spacing:.02em}
+  h1{font-size:clamp(42px,6.4vw,84px);line-height:1;letter-spacing:-.045em;font-weight:600;margin:22px 0 22px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lead{font-size:clamp(16px,1.5vw,19px);color:var(--muted);max-width:540px;margin:0 0 30px}
   .cta-row{display:flex;flex-wrap:wrap;gap:12px}
-  .trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;font-size:13.5px;color:var(--faint)}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;font-size:14px;color:var(--faint)}
   .trust span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:middle}
 
   /* funnel graphic */
   .funnel{position:relative;max-width:480px;margin-inline:auto;width:100%}
-  .fn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto 4px;padding:16px 10px;font-size:14.5px;font-weight:500;color:#e9e9ee;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-top:1px solid rgba(255,255,255,.14);position:relative}
+  .fn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto 4px;padding:16px 10px;font-size:15px;font-weight:600;color:#e9e9ee;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-top:1px solid rgba(255,255,255,.14);position:relative}
   .fn small{display:block;font-size:12px;font-weight:400;color:var(--faint)}
   .fn1{width:100%;clip-path:polygon(0 0,100% 0,calc(100% - 9%) 100%,9% 100%);border-radius:18px 18px 0 0;padding-bottom:22px}
   .fn2{width:82%;clip-path:polygon(0 0,100% 0,calc(100% - 11%) 100%,11% 100%)}
   .fn3{width:64%;clip-path:polygon(0 0,100% 0,calc(100% - 14%) 100%,14% 100%)}
-  .fn4{width:46%;clip-path:polygon(0 0,100% 0,calc(100% - 17%) 100%,17% 100%);font-size:13.5px}
-  .fn-out{width:62%;margin:14px auto 0;padding:14px 16px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#3fe08a,#2cbd6c);color:#04170d;font-weight:600;font-size:15px;box-shadow:0 18px 50px -12px rgba(54,214,126,.5)}
+  .fn4{width:46%;clip-path:polygon(0 0,100% 0,calc(100% - 17%) 100%,17% 100%);font-size:14px}
+  .fn-out{width:62%;margin:14px auto 0;padding:14px 16px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#3fe08a,#2cbd6c);color:#04170d;font-weight:600;font-size:15px;box-shadow:0 18px 50px -12px rgba(30,215,96,.5)}
   .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
   .chips span{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
 
   /* sections */
   section{position:relative;z-index:1}
   .sec{padding:92px 0}
-  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:500}
-  h2{font-size:clamp(30px,4vw,48px);line-height:1.06;letter-spacing:-.035em;font-weight:550;margin:12px 0 16px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  h2{font-size:clamp(30px,4vw,48px);line-height:1.06;letter-spacing:-.035em;font-weight:600;margin:12px 0 16px}
   .sub{color:var(--muted);max-width:620px;font-size:17px;margin:0}
   .head{margin-bottom:44px}
   .grid{display:grid;gap:14px}
@@ -170,10 +181,10 @@
   .g3{grid-template-columns:repeat(3,1fr)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:border-color .25s,transform .25s}
   .card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
-  .card h3{margin:14px 0 8px;font-size:18px;letter-spacing:-.015em;font-weight:550}
+  .card h3{margin:14px 0 8px;font-size:18px;letter-spacing:-.015em;font-weight:600}
   .card p{margin:0;color:var(--muted);font-size:15px}
-  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(185,171,255,.1);color:var(--lav);border:1px solid rgba(185,171,255,.18)}
-  .ico.g{background:rgba(54,214,126,.1);color:var(--green);border-color:rgba(54,214,126,.2)}
+  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(30,215,96,.1);color:var(--lav);border:1px solid rgba(30,215,96,.18)}
+  .ico.g{background:rgba(30,215,96,.1);color:var(--green);border-color:rgba(30,215,96,.2)}
   .ico svg{width:20px;height:20px}
   .tag{display:inline-block;margin-top:14px;font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--faint)}
 
@@ -181,13 +192,13 @@
   .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative}
   .step::before{counter-increment:s;content:"0" counter(s);font-size:13px;letter-spacing:.1em;color:var(--green);font-weight:600}
-  .step h3{margin:10px 0 8px;font-size:20px;letter-spacing:-.02em;font-weight:550}
+  .step h3{margin:10px 0 8px;font-size:20px;letter-spacing:-.02em;font-weight:600}
   .step p{margin:0;color:var(--muted);font-size:15px}
 
   /* faq */
   .faq{max-width:780px}
   details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:10px;padding:0 20px}
-  summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:500;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;display:flex;justify-content:space-between;gap:16px;align-items:center}
   summary::-webkit-details-marker{display:none}
   summary::after{content:"+";font-size:22px;color:var(--faint);transition:transform .2s}
   details[open] summary::after{transform:rotate(45deg)}
@@ -206,9 +217,9 @@
   .legal-grid h3{margin:0 0 8px;font-size:17px}
   .legal-grid p+p{margin-top:10px}
   .updated{font-size:13px;color:var(--faint);margin-top:22px}
-  table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
   th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
   td{color:var(--muted)}
   td code,p code{background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;font-size:13px;color:#e8e8ee}
   .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
@@ -216,7 +227,7 @@
   footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:34px 0 46px;font-size:14px;color:var(--faint)}
   .foot{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
   .foot-left{display:flex;flex-direction:column;gap:6px}
-  .credits{font-size:12.5px;color:var(--faint)}
+  .credits{font-size:13px;color:var(--faint)}
   .credits a{color:var(--muted);text-decoration:underline;text-decoration-color:rgba(255,255,255,.22);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
   .credits a:hover{color:#fff;text-decoration-color:rgba(255,255,255,.65)}
   .foot nav{display:flex;flex-wrap:wrap;gap:8px 22px}
@@ -236,65 +247,39 @@
   #legal-dlg,#terms-dlg{width:min(820px,100% - 32px);max-height:85vh;overflow-y:auto}
   .dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
   .dlg-head h2{margin:0 0 6px}
-  .dlg-head p{margin:0;color:var(--muted);font-size:14.5px}
+  .dlg-head p{margin:0;color:var(--muted);font-size:15px}
   @media (max-width:720px){#legal-dlg .legal-grid,#terms-dlg .legal-grid{grid-template-columns:1fr}}
 
   /* auth dialog & user pill */
   #auth-dlg{width:min(460px,100% - 32px);max-height:90vh;overflow-y:auto}
   .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
-  .auth-tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:9px 12px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+  .auth-tab{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
   .auth-tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
   .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-  .field label{font-size:13.5px;color:var(--muted);font-weight:500}
-  .field input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
-  .field input:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px rgba(185,171,255,.14)}
-  .pw-wrap{position:relative;display:flex;align-items:center}
-  .pw-wrap input{padding-right:44px}
-  .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:color .18s,background .18s}
-  .pw-eye:hover,.pw-eye:focus-visible{color:#fff;background:rgba(255,255,255,.07);outline:none}
-  .pw-eye svg{width:18px;height:18px;display:block}
-  .pw-eye .eye-off{display:none}
-  .pw-eye[aria-pressed="true"]{color:var(--lav)}
-  .pw-eye[aria-pressed="true"] .eye-on{display:none}
-  .pw-eye[aria-pressed="true"] .eye-off{display:block}
-  .pw-meta{display:flex;flex-direction:column;gap:6px;margin-top:2px}
-  .pw-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-  .pw-bars span{height:4px;border-radius:99px;background:rgba(255,255,255,.1);transition:background .22s}
-  .pw-bars[data-lvl="1"] span:nth-child(1){background:#ff6b6b}
-  .pw-bars[data-lvl="2"] span:nth-child(-n+2){background:#f5b942}
-  .pw-bars[data-lvl="3"] span:nth-child(-n+3){background:var(--lav)}
-  .pw-bars[data-lvl="4"] span{background:var(--green)}
-  .pw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-  .pw-lvl[data-lvl="1"]{color:#ff8a8a}
-  .pw-lvl[data-lvl="2"]{color:#f5c767}
-  .pw-lvl[data-lvl="3"]{color:var(--lav)}
-  .pw-lvl[data-lvl="4"]{color:var(--green)}
-  .pw-match{font-size:12.5px;min-height:17px;color:var(--muted)}
-  .pw-match.ok{color:var(--green)}
-  .pw-match.err{color:#ff8a8a}
-  .pw-caps{display:none;font-size:12px;color:#f5c767}
-  .pw-caps.show{display:block}
-  .agree-row{display:flex;align-items:flex-start;gap:10px;margin:14px 0 18px;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .field label{font-size:14px;color:var(--muted);font-weight:600}
+  .field input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#09090d;color:var(--text);font:inherit;font-size:15px;transition:border-color .2s}
+  .field input:focus{outline:none;border-color:var(--lav)}
+  .agree-row{display:flex;align-items:flex-start;gap:10px;margin:14px 0 18px;font-size:14px;color:var(--muted);line-height:1.5}
   .agree-row input[type="checkbox"]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
   .link-btn{background:none;border:0;padding:0;font:inherit;color:var(--lav);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .link-btn:hover{color:#fff}
-  .auth-msg{display:none;padding:11px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;margin-bottom:14px;border:1px solid transparent}
+  .auth-msg{display:none;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.5;margin-bottom:14px;border:1px solid transparent}
   .auth-msg.show{display:block}
   .auth-msg.err{background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.32);color:#ffb3b3}
-  .auth-msg.ok{background:rgba(54,214,126,.1);border-color:rgba(54,214,126,.32);color:#9df2c2}
-  .auth-msg.info{background:rgba(185,171,255,.1);border-color:rgba(185,171,255,.3);color:#ddd5ff}
-  .auth-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--muted)}
-  .user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;color:var(--text)}
+  .auth-msg.ok{background:rgba(30,215,96,.1);border-color:rgba(30,215,96,.32);color:#9df2c2}
+  .auth-msg.info{background:rgba(30,215,96,.1);border-color:rgba(30,215,96,.3);color:#c9f7da}
+  .auth-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--muted)}
+  .user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px;color:var(--text)}
   .user-pill.show{display:inline-flex}
   .user-email{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mobile-auth{display:none}
   dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
   .dlg{padding:26px}
   .dlg h2{font-size:22px;margin:0 0 6px}
-  .dlg>p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+  .dlg>p{margin:0 0 18px;color:var(--muted);font-size:15px}
   .opt{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
-  .opt h3{margin:0 0 3px;font-size:15.5px}
-  .opt p{margin:0;font-size:13.5px;color:var(--muted)}
+  .opt h3{margin:0 0 3px;font-size:15px}
+  .opt p{margin:0;font-size:14px;color:var(--muted)}
   .sw{position:relative;flex:none;width:46px;height:28px}
   .sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
   .sw span{position:absolute;inset:0;border-radius:99px;background:#2a2a33;transition:background .2s}
@@ -309,13 +294,6 @@
 
   .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .rv.in{opacity:1;transform:none}
-  .hero{--parallax-y:0;--parallax-scale:1;transform:translateY(var(--parallax-y)) scale(var(--parallax-scale));transition:transform .1s linear}
-  section.sec{opacity:1;transition:opacity .6s ease,transform .6s ease}
-  section.sec.sec-in{opacity:1}
-  @media (prefers-reduced-motion:reduce){
-    .rv{opacity:1;transform:none}
-    .hero{transform:none}
-  }
 
   @media (max-width:960px){
     .hero-grid{grid-template-columns:1fr;gap:44px}
@@ -330,7 +308,7 @@
     .links.open a,.links.open .mobile-auth{padding:12px 14px;border-radius:12px}
     .links.open .mobile-auth{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
     .nav-cta{gap:6px}
-    .nav-cta .btn{padding:8px 12px;font-size:13.5px}
+    .nav-cta .btn{padding:8px 12px;font-size:14px}
     .nav-cta .user-pill{padding:3px}
     .nav-cta .user-pill .user-email{display:none}
     .nav-cta .menu-btn{display:grid}
@@ -342,38 +320,39 @@
     #nav-signup .sm{display:inline}
     .hero .cta-row .btn{flex:1 1 150px}
   }
-  @media (max-width:400px){ .brand .bt{display:none} .nav-in{padding-left:12px} }
+  @media (max-width:440px){ .brand-mark .dark-logo,.brand-mark .light-logo{display:none} .brand-mark .icon-logo{display:block} .nav-in{padding-left:12px} }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{transition:none!important;animation:none!important}
     .rv{opacity:1;transform:none}
   }
 </style>
+<link rel="stylesheet" href="assets/css/ui.css">
 <link rel="stylesheet" href="assets/css/auth.css">
 </head>
 <body>
 
 <div class="glow" aria-hidden="true"></div>
-<div class="flux-lines-container" id="flux-bg" aria-hidden="true"><canvas class="flux-lines-canvas" id="flux-canvas"></canvas></div>
 
 <header class="nav">
   <div class="wrap">
     <div class="nav-in" style="position:relative">
-      <a class="brand" href="#top" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt=""><img class="light-logo" src="assets/img/openinv-logo-light.png" alt=""></span><span class="bt">OpenInv</span></a>
+      <a class="brand" href="#top" aria-label="OpenInv home"><span class="brand-mark"><img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv"><img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv"><img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv"></span></a>
       <nav class="links" id="links" aria-label="Main">
-        <a href="#audience">Who it's for</a>
+        <a class="mob-dash" href="dashboard.html">Dashboard</a>
         <a href="#features">Features</a>
-        <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
-        <a href="#legal">Legal</a>
-        <a href="#cookies">Cookies</a>
-        <a href="sounds.html" style="color:#36d67e;font-weight:600">🎵 Sound Effects</a>
+        <a href="sounds.html">Sound Engine</a>
+        <a href="memes.html">Meme Engine</a>
+        <a href="studio.html">Video Studio</a>
+        <a href="sound-layering-studio.html">Layering Studio</a>
         <div class="mobile-auth" id="mobile-auth">
           <button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button>
           <button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>
         </div>
       </nav>
       <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm nav-dash" href="dashboard.html">Dashboard</a>
         <button class="btn btn-ghost btn-sm" type="button" id="nav-signin" data-open-auth="signin">Sign in</button>
         <button class="btn btn-primary btn-sm" type="button" id="nav-signup" data-open-auth="signup" aria-label="Create account"><span class="lg">Create account</span><span class="sm">Join free</span></button>
         <div class="user-pill" id="nav-user">
@@ -393,178 +372,89 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill"><b>In development</b> Open source · MIT licensed</span>
-        <h1>OpenInv.</h1>
-        <p class="lead">One search box. Memes, audio, mods, clips. Copyright check before you post. Every result shows its source.</p>
+        <h1>Sounds and memes in one place.</h1>
+        <p class="lead">Open Inventory (OpenInv) brings sound effects, memes, and video editing together. Copyright checks and game mod links are planned.</p>
         <div class="cta-row">
           <button class="btn btn-primary only-out" type="button" data-open-auth="signup">Create free account</button>
           <button class="btn btn-ghost only-out" type="button" data-open-auth="signin">Sign in</button>
-          <a class="btn btn-primary only-in" href="#account">Signed in · see what's coming</a>
-          <a class="btn btn-ghost" href="#how">How it works</a>
-        </div>
-        <div class="trust">
-          <span>No sign-up to browse</span>
-          <span>No ads, no tracking</span>
-          <span>Every result cites its source</span>
+          <a class="btn btn-primary only-in" href="dashboard.html">Open Dashboard</a>
         </div>
       </div>
 
-      <div class="funnel" role="img" aria-label="Funnel: memes, audio, mods and clips go in; search once, copyright check and verified source narrow them down to a result that is ready to post.">
-        <div class="fn fn1"><div>Memes · Audio · Mods · Clips<small>What you hunt for today</small></div></div>
-        <div class="fn fn2"><div>Search once</div></div>
-        <div class="fn fn3"><div>Copyright check</div></div>
-        <div class="fn fn4"><div>Verified source</div></div>
-        <div class="fn-out">Ready to post</div>
-      </div>
+
     </div>
   </section>
 
-  <!-- AUDIENCE -->
-  <section class="sec" id="audience">
-    <div class="wrap">
-      <div class="head rv">
-        <div class="eyebrow">Who it's for</div>
-        <h2>Built for people who make and play.</h2>
-        <p class="sub">Four groups lose time to scattered tabs. OpenInv is for all of them.</p>
-      </div>
-      <div class="grid g4">
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></div><h3>Gamers</h3><p>All mod links for your games in one place, each pointing to the original source.</p></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></div><h3>Editors</h3><p>Check clips and audio for copyright problems before you publish.</p></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4 5.8.6-4.4 3.9 1.3 5.7L12 15.6 6.9 18.6l1.3-5.7L3.8 9l5.8-.6z"/></svg></div><h3>Creators</h3><p>Find memes, sounds, templates fast. Know the source for each.</p></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></div><h3>Everyday users</h3><p>One search box instead of ten sites.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURE STATUS -->
-  <section class="sec" id="feature-status" style="padding-top:20px;padding-bottom:60px">
-    <div class="wrap">
-      <div class="head rv">
-        <div class="eyebrow">Feature Status</div>
-        <h2>What works today, what's coming.</h2>
-        <p class="sub">Green = live. Yellow = in development. Based on the roadmap checkboxes.</p>
-      </div>
-      <div class="grid g4" style="gap:12px">
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></div><h3>Open source</h3><p>Code is public on GitHub. MIT licence. Issues and PRs welcome.</p><span class="tag" style="background:rgba(54,214,126,.15);color:var(--green);border-color:rgba(54,214,126,.3)">Live</span></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><h3>Built for accuracy</h3><p>Every result shows its source. Verify before you rely on it.</p><span class="tag" style="background:rgba(54,214,126,.15);color:var(--green);border-color:rgba(54,214,126,.3)">Design principle</span></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div><h3>Video copyright check</h3><p>Scan clips for possible claims before you post.</p><span class="tag" style="background:rgba(255,180,0,.15);color:#ffb400;border-color:rgba(255,180,0,.3)">In development</span></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></div><h3>Meme search</h3><p>Find templates and clips from one search box.</p><span class="tag" style="background:rgba(255,180,0,.15);color:#ffb400;border-color:rgba(255,180,0,.3)">In development</span></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>Audio search</h3><p>Look up sounds, effects, music with licence details.</p><span class="tag" style="background:rgba(255,180,0,.15);color:#ffb400;border-color:rgba(255,180,0,.3)">In development</span></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><h3>Game mod links</h3><p>All mod links for your games, pointing to original sources.</p><span class="tag" style="background:rgba(255,180,0,.15);color:#ffb400;border-color:rgba(255,180,0,.3)">In development</span></article>
-      </div>
-    </div>
-  </section>
 
   <!-- FEATURES -->
   <section class="sec" id="features" style="padding-top:20px">
     <div class="wrap">
       <div class="head rv">
-        <div class="eyebrow">Features</div>
-        <h2>Everything you need, narrowed to one answer.</h2>
-        <p class="sub">The tools below are the roadmap for OpenInv. They're being built in the open.</p>
+        <h2>Features</h2>
       </div>
       <div class="grid g3">
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div><h3>Video copyright check</h3><p>Scan clips for claims before you post.</p><span class="tag">Planned</span></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></div><h3>Meme search</h3><p>Templates and clips from one search.</p><span class="tag">Planned</span></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>Audio search</h3><p>Sounds, effects, music with licences.</p><span class="tag">Planned</span></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><h3>Game mod links</h3><p>All mod links pointing to original sources.</p><span class="tag">Planned</span></article>
-        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><h3>Built for accuracy</h3><p>Every result cites its source. Verify first.</p><span class="tag">Design principle</span></article>
-        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Open source</h3><p>Code on GitHub. MIT licence. Issues and PRs welcome.</p><span class="tag">Live on GitHub</span></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div><h3>Video Studio</h3><p>Multi-track timeline with video sync, effects rack, mixer, and WAV export for cinematic sound design.</p><span class="tag">Live</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></div><h3>Meme Engine</h3><p>Find the template or clip you have in mind from a single search instead of ten tabs. Remix in browser studio.</p><span class="tag">Live</span></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>Sound Engine</h3><p>Search, preview and save sound effects from multiple free libraries with license details.</p><span class="tag">Live</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="16" height="4" rx="2"/><path d="M12 6v4M12 14v4M8 18h8"/></svg></div><h3>Layering Studio</h3><p>Multitrack DAW with timeline, mix console, effects, and WAV export for professional sound design.</p><span class="tag">Live</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div><h3>Game mod links</h3><p>Every mod for the games you play, collected in one place and linking to the original source.</p><span class="tag">Planned</span></article>
+        <article class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><h3>Built for accuracy</h3><p>Every result shows where it came from, so you can verify it before you rely on it.</p><span class="tag">Design principle</span></article>
+        <article class="card rv"><div class="ico g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Open source</h3><p>The code is public under the MIT licence. Report issues, suggest sources, or send a pull request.</p><span class="tag">Live on GitHub</span></article>
+        <a class="card rv" href="memes.html" style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;text-decoration:none">
+          <div style="display:flex;align-items:flex-start;gap:16px;max-width:700px">
+            <div class="ico g" style="flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></div>
+            <div>
+              <h3 style="margin:0 0 6px">Meme Engine</h3>
+              <p>Discover trending, gaming, and reaction memes from real sources, remix templates in the browser studio, and save favourites.</p>
+            </div>
+          </div>
+          <span class="tag" style="margin-top:0;border-color:rgba(30,215,96,.45);color:var(--green)"><span class="chev">Open Meme Engine</span></span>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- ACCOUNT -->
-  <section class="sec" id="account" style="padding-top:20px">
-    <div class="wrap">
-      <div class="account rv">
-        <div>
-          <div class="eyebrow">Free account</div>
-          <h2>Create an account, get more.</h2>
-          <p class="sub">Browsing is open to everyone. A free account puts you first for new tools and saves your finds.</p>
-          <div class="cta-row only-out" style="margin-top:26px">
-            <button class="btn btn-primary" type="button" data-open-auth="signup">Create free account</button>
-            <button class="btn btn-ghost" type="button" data-open-auth="signin">Sign in</button>
-          </div>
-          <p class="only-in" style="color:var(--green);margin:26px 0 0;font-weight:500">Signed in. New tools reach you first.</p>
-          <p class="fine">Free. No card. Email and password only.</p>
-        </div>
-        <ul class="benefits">
-          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Early access<em>As each tool launches</em></b><span class="d">Copyright check, meme search, audio search, mod index open to members first.</span></div></li>
-          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span><div><b>Saved favourites<em>Planned</em></b><span class="d">Keep memes, sounds, mod links in one list.</span></div></li>
-          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Check history<em>Planned</em></b><span class="d">See past copyright checks without re-running.</span></div></li>
-          <li><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><div><b>One login, any device<em>Planned</em></b><span class="d">Pick up on phone where you left off on PC.</span></div></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
+  
   <!-- HOW -->
-  <section class="sec" id="how" style="padding-top:20px">
-    <div class="wrap">
-      <div class="head rv">
-        <div class="eyebrow">How it works</div>
-        <h2>From scattered tabs to a ready-to-post result.</h2>
-      </div>
-      <div class="steps">
-        <div class="step rv"><h3>Search once</h3><p>Type a meme, sound, mod, clip. OpenInv searches across sources.</p></div>
-        <div class="step rv"><h3>Check it</h3><p>Results include source and licence. Clips get copyright checks.</p></div>
-        <div class="step rv"><h3>Use it with confidence</h3><p>Follow the link to the original. Publish knowing the source.</p></div>
-      </div>
-    </div>
-  </section>
-
+  
   <!-- FAQ -->
   <section class="sec" id="faq" style="padding-top:20px">
     <div class="wrap">
-      <div class="head rv"><div class="eyebrow">FAQ</div><h2>Straight answers.</h2></div>
+      <div class="head rv"><h2>FAQ</h2></div>
       <div class="faq rv">
-        <details><summary>Is OpenInv live?</summary><p>Website and repo are live. Search and copyright tools are still building.</p></details>
-        <details><summary>Is the copyright check a guarantee?</summary><p>No. It's an aid, not legal advice. A clean result doesn't prevent claims. See <a href="#legal">legal section</a>.</p></details>
-        <details><summary>Does OpenInv host mods, memes, audio?</summary><p>No. OpenInv links to original sources. All linked content belongs to its owners.</p></details>
-        <details><summary>Do you track me?</summary><p>No analytics, ads, or tracking. Only local storage for cookie choice, prompt dismissal, and sign-in session. Details in <a href="#cookies">cookie section</a>.</p></details>
-        <details><summary>What do I get with an account?</summary><p>Early access to tools, saved favourites, check history, one login across devices. Free.</p></details>
-        <details><summary>How do I get involved?</summary><p>Star the repo, open an issue for a game or source, or send a pull request.</p></details>
+        <details><summary>Is OpenInv live yet?</summary><p>The website and repository are live. The search and copyright tools are still being built, which is why the features above are marked as planned.</p></details>
+        <details><summary>Is the copyright check a guarantee?</summary><p>No. It will be an aid, not a legal ruling. A clean result can't promise your video won't receive a claim, and nothing here is legal advice. See the <a href="#legal">legal section</a>.</p></details>
+        <details><summary>Does OpenInv host mods, memes or audio?</summary><p>No. OpenInv links to the original sources and shows where each result came from. Everything linked belongs to its owners.</p></details>
+        <details><summary>Do you track me?</summary><p>No analytics, advertising or tracking is in use on this site. It stores your cookie choice on your own device, remembers if you closed the account prompt, and, only if you create an account, keeps you signed in. Details are in the <a href="#cookies">cookie section</a>.</p></details>
+        <details><summary>What do I get with an account?</summary><p>Early access to new tools as they launch, plus saved favourites, check history and one login across your devices. Early access is the plan for every tool; the rest arrive as each tool is built, and we label what's planned. Accounts are free.</p></details>
+        <details><summary>How do I get involved?</summary><p>Star the repository, open an issue with a game or source you'd like covered, or send a pull request.</p></details>
       </div>
     </div>
   </section>
 
   <!-- FINAL CTA -->
-  <section class="sec" style="padding-top:20px">
-    <div class="wrap">
-      <div class="final rv">
-        <h2>Less searching. More creating.</h2>
-        <p class="sub">Star on GitHub to track new tools. Request early access.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/opjayostu-max/openinventory" rel="noopener">Star on GitHub</a>
-          <a class="btn btn-ghost" href="https://github.com/opjayostu-max/openinventory/issues/new?title=Early%20access%20request" rel="noopener">Request early access</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  
   <!-- COOKIES -->
   <section class="sec doc" id="cookies" style="border-top:1px solid var(--line)">
     <div class="wrap">
       <div class="head">
-        <div class="eyebrow">Cookies &amp; privacy</div>
         <h2>Cookie policy.</h2>
-        <p class="sub">No ads, no analytics. Only local storage for your choices and sign-in.</p>
       </div>
       <div class="legal-grid" style="margin-bottom:14px">
-        <article class="card"><h3>What we store</h3><p>No cookies. Local storage only: cookie choice, prompt dismissal, sign-in session. Stays on your device.</p></article>
-        <article class="card"><h3>What we don't do</h3><p>No analytics, ads, social widgets, embedded video, external scripts or fonts. Browsing needs no account. Sign-in sends email, password, Terms acceptance to <a href="https://supabase.com/privacy" rel="noopener">Supabase</a> only.</p></article>
-        <article class="card"><h3>Hosting</h3><p>GitHub Pages. GitHub may log your IP. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy</a>.</p></article>
-        <article class="card"><h3>Your choices</h3><p>Accept or decline optional categories anytime. Analytics stays off until you enable it.</p><p><button class="btn btn-ghost btn-sm" type="button" data-open-cookies style="margin-top:14px">Change cookie settings</button></p></article>
+        <article class="card"><h3>What we store</h3><p>This website sets no cookies. It uses your browser's local storage for the small items in the table below: your cookie choice, whether you closed the account prompt, and, only after you sign in, your sign-in session. All of it stays on your device until you clear it or sign out.</p></article>
+        <article class="card"><h3>What we don't do</h3><p>No analytics, no advertising, no social-media widgets, no embedded video, and no scripts or fonts loaded from other sites. Browsing needs no account. When you sign in or create an account, your email, password and Terms acceptance are sent to our sign-in provider, <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>, and only then.</p></article>
+        <article class="card"><h3>Hosting</h3><p>The site is hosted on GitHub Pages. As host, GitHub may log technical information such as your IP address when you visit; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p></article>
+        <article class="card"><h3>Your choices</h3><p>You can accept or decline optional categories at any time. If we add analytics later, it will stay off until you switch it on here, and this page will say so before it ships.</p><p><button class="btn btn-ghost btn-sm" type="button" data-open-cookies style="margin-top:14px">Change cookie settings</button></p></article>
       </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Kept for</th></tr></thead>
           <tbody>
-            <tr><td><code>openinv-consent</code></td><td>Local storage · essential</td><td>Remembers cookie choices.</td><td>12 months or until cleared</td></tr>
-            <tr><td><code>openinv-prompt</code></td><td>Local storage · preference</td><td>Remembers prompt dismissal.</td><td>14 days or until cleared</td></tr>
-            <tr><td><code>sb-*-auth-token</code></td><td>Local storage · essential (signed in)</td><td>Keeps you signed in.</td><td>Until sign-out or cleared</td></tr>
-            <tr><td colspan="4" style="color:var(--faint)">Analytics and marketing: none. Optional categories off by default.</td></tr>
+            <tr><td><code>openinv-consent</code></td><td>Local storage · essential</td><td>Remembers your cookie choices so we don't ask on every visit.</td><td>12 months, or until you clear site data</td></tr>
+            <tr><td><code>openinv-prompt</code></td><td>Local storage · preference</td><td>Remembers that you closed the account prompt so it doesn't come back straight away.</td><td>14 days, or until you clear site data</td></tr>
+            <tr><td><code>sb-*-auth-token</code></td><td>Local storage · essential (when signed in)</td><td>Stores your Supabase Auth session so you stay signed in across page reloads.</td><td>Until you sign out or clear site data</td></tr>
+            <tr><td colspan="4" style="color:var(--faint)">Analytics and marketing: none in use. Optional categories are off by default.</td></tr>
           </tbody>
         </table>
       </div>
@@ -580,9 +470,9 @@
       <div class="credits">Built by <a href="https://github.com/opjayostu-max" rel="noopener">Jayostu Patil</a> · <a href="https://github.com/180Mall" rel="noopener">Sanskar Patil</a></div>
     </div>
     <nav aria-label="Footer">
-      <button type="button" data-open-terms>Terms</button>
-      <button type="button" data-open-legal>Legal</button>
-      <a href="#cookies">Cookies</a>
+      <button type="button" data-open-terms>Terms &amp; Conditions</button>
+      <button type="button" data-open-legal>Copyright &amp; legal</button>
+      <a href="#cookies">Cookie policy</a>
       <button type="button" data-open-cookies>Cookie settings</button>
       <a href="https://github.com/opjayostu-max/openinventory" rel="noopener">GitHub</a>
     </nav>
@@ -591,8 +481,8 @@
 
 <!-- cookie banner -->
 <div id="cc" role="dialog" aria-labelledby="cc-t" aria-describedby="cc-d">
-  <h2 id="cc-t">Cookie choices</h2>
-  <p id="cc-d">No ads or analytics. We save your choice and sign-in session. Optional categories off by default. <a href="#cookies">Read policy</a>.</p>
+  <h2 id="cc-t">Your cookie choices</h2>
+  <p id="cc-d">OpenInv uses no advertising or analytics cookies today. We save your choice here, plus your sign-in if you create an account. Optional categories stay off unless you turn them on. <a href="#cookies">Read the policy</a>.</p>
   <div class="row">
     <button class="btn btn-ghost" type="button" id="cc-prefs">Preferences</button>
     <button class="btn btn-ghost" type="button" id="cc-reject">Necessary only</button>
@@ -602,10 +492,10 @@
 
 <div id="acct-prompt" role="dialog" aria-modal="false" aria-labelledby="ap-t">
   <button class="x" type="button" id="ap-x" aria-label="Close">×</button>
-  <h2 id="ap-t">Free account gets you more</h2>
+  <h2 id="ap-t">Get more from OpenInv with a free account</h2>
   <ul>
     <li>Early access to new tools</li>
-    <li>Saved memes, sounds, mod links <em>planned</em></li>
+    <li>Saved memes, sounds and mod links <em>planned</em></li>
     <li>One login on phone and PC <em>planned</em></li>
   </ul>
   <div class="row">
@@ -764,7 +654,7 @@
         <p>You must be at least 13 years old (or the minimum age required in your country) to create an account. You are responsible for keeping your login credentials confidential and for all activity that occurs under your account.</p>
       </article>
       <article class="card">
-        <h3>3. Informational Aid — Not Legal Advice</h3>
+        <h3>3. Informational Aid, Not Legal Advice</h3>
         <p>OpenInv is a search, directory, and informational tool. Any copyright check, licence label, or source attribution is provided strictly as an informational aid and <strong>is not legal advice</strong>. A clean check does not guarantee your video or audio will not receive a copyright claim, strike, or DMCA takedown. You are solely responsible for verifying rights before publishing.</p>
       </article>
       <article class="card">
@@ -846,34 +736,12 @@
   menu.addEventListener('click',function(){ var o=links.classList.toggle('open'); menu.setAttribute('aria-expanded',o); });
   links.addEventListener('click',function(e){ if(e.target.tagName==='A'){ links.classList.remove('open'); menu.setAttribute('aria-expanded','false'); } });
 
-  /* reveal on scroll + stagger + parallax */
+  /* reveal on scroll */
   var rv=[].slice.call(document.querySelectorAll('.rv'));
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12,rootMargin:'0px 0px -50px 0px'});
-    rv.forEach(function(el,i){ el.style.transitionDelay=(i%6)*80+'ms'; io.observe(el); });
-    var hero=document.querySelector('.hero');
-    if(hero){
-      var heroIO=new IntersectionObserver(function(es){
-        es.forEach(function(e){
-          if(e.isIntersecting){
-            var ratio=1-e.intersectionRatio;
-            hero.style.setProperty('--parallax-y',(ratio*120)+'px');
-            hero.style.setProperty('--parallax-scale',(1+ratio*0.08).toFixed(3));
-          }
-        });
-      },{threshold:[0,0.25,0.5,0.75,1]});
-      heroIO.observe(hero);
-    }
-    var sectionIO=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){
-          e.target.classList.add('sec-in');
-          sectionIO.unobserve(e.target);
-        }
-      });
-    },{threshold:.15});
-    document.querySelectorAll('section.sec').forEach(function(s){ sectionIO.observe(s); });
-  } else { rv.forEach(function(el){ el.classList.add('in'); }); }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12});
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('in'); });
 
   /* cookie consent */
   var KEY='openinv-consent', MAX=365*24*3600*1000;
@@ -934,325 +802,6 @@ window.TERMS_VERSION='2026-11-29';
 <script src="assets/js/auth.js" defer></script>
 <script>
 (function(){
-  /* React Bits FluxLines background (phone-optimized) */
-  var container = document.getElementById('flux-bg');
-  var canvas = document.getElementById('flux-canvas');
-  if (!container || !canvas) return;
-  /* very weak or data-saving devices keep the static gradient instead of a live shader */
-  if (window.__perf && window.__perf.low) { container.style.display = 'none'; return; }
-
-  var gl = canvas.getContext('webgl2', {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power'
-  });
-  if (!gl) return;
-
-  var MAX_COLORS = 8;
-  var INTRO_SECONDS = 1.8;
-  var VERTEX = '#version 300 es\nin vec2 aPosition;\nvoid main(){gl_Position=vec4(aPosition,0.0,1.0);}';
-  var FRAGMENT = [
-    '#version 300 es',
-    'precision highp float;',
-    'precision highp int;',
-    'uniform vec2 uResolution;',
-    'uniform float uTime;',
-    'uniform vec2 uFlow;',
-    'uniform float uSpeed;',
-    'uniform float uScale;',
-    'uniform float uTurbulence;',
-    'uniform float uFluidity;',
-    'uniform float uRimWidth;',
-    'uniform float uSharpness;',
-    'uniform float uShimmer;',
-    'uniform float uGlow;',
-    'uniform float uLine;',
-    'uniform float uMaxHalf;',
-    'uniform vec3 uColors[' + MAX_COLORS + '];',
-    'uniform int uColorCount;',
-    'uniform vec4 uMagnet;',
-    'uniform vec4 uSwirl;',
-    'uniform float uReveal;',
-    'uniform float uLight;',
-    'uniform float uOpaque;',
-    'uniform vec3 uBackground;',
-    'uniform float uOpacity;',
-    'out vec4 outColor;',
-    'float hash(vec3 p3){p3=fract(p3*0.1031);p3+=dot(p3,p3.zyx+33.33);return fract((p3.x+p3.y)*p3.z);}',
-    'float smin(float a,float b,float k){float r=exp2(-a/k)+exp2(-b/k);return -k*log2(r);}',
-    'float sinlerp(float a,float b,float w){return mix(a,b,(sin(w*3.14159265-3.14159265/2.0)+1.0)/2.0);}',
-    'float vn(vec2 p,float s,float seed){vec2 cellp=floor(p/s);vec2 relp=mod(p,s);float g1=hash(vec3(cellp,seed));float g2=hash(vec3(cellp.x+1.0,cellp.y,seed));float g3=hash(vec3(cellp.x+1.0,cellp.y+1.0,seed));float g4=hash(vec3(cellp.x,cellp.y+1.0,seed));float bx=sinlerp(g1,g2,relp.x/s);float tx=sinlerp(g4,g3,relp.x/s);return sinlerp(bx,tx,relp.y/s);}',
-    'float dbn(vec2 p,float s,float seed){float o=s/2.0;float n0=vn(p,s,seed);float n1=vn(p+vec2(o,o),s,seed+0.1);float n2=vn(p+vec2(-o,o),s,seed+0.2);float n3=vn(p+vec2(o,-o),s,seed+0.3);float n4=vn(p+vec2(-o,-o),s,seed+0.4);return (2.0*n0+1.5*n1+1.25*n2+1.125*n3+n4)/7.0;}',
-    'vec3 palette(float h){float x=clamp(h,0.0,1.0)*float(uColorCount-1);int i=int(floor(x));int j=min(i+1,uColorCount-1);return mix(uColors[i],uColors[j],smoothstep(0.0,1.0,x-float(i)));}',
-    'void main(){',
-    '  float ref=700.0/max(uScale,0.05);',
-    '  vec2 frag=gl_FragCoord.xy;',
-    '  vec2 toMagnet=(frag-uMagnet.xy)/uResolution.y;',
-    '  float pull=uMagnet.z*exp(-dot(toMagnet,toMagnet)/(uMagnet.w*uMagnet.w));',
-    '  if(pull>0.001){float angle=pull*0.55;float c=cos(angle);float s=sin(angle);frag=uMagnet.xy+mat2(c,s,-s,c)*(frag-uMagnet.xy);}',
-    '  if(uSwirl.w>0.0){vec2 d=frag-uSwirl.xy;float reach=uSwirl.z;float angle=uSwirl.w*exp(-dot(d,d)/(reach*reach));float c=cos(angle);float s=sin(angle);frag=uSwirl.xy+mat2(c,s,-s,c)*d;}',
-    '  vec2 p=frag/uResolution.y*ref;',
-    '  float spd=200.0*uSpeed;',
-    '  float t=uTime;',
-    '  vec2 dir=uFlow;',
-    '  vec2 perp=vec2(-dir.y,dir.x);',
-    '  float distort1=vn(p+perp*(t*spd),60.0,10.0)*50.0*uTurbulence;',
-    '  float distort2=vn(p-perp*(t*spd),120.0,15.0)*100.0*uTurbulence;',
-    '  float peaks=dbn(p+distort1+dir*(t*spd*0.5),40.0,1.0);',
-    '  float peaks2=dbn(p+distort2-dir*(t*spd*0.5),40.0,0.0);',
-    '  float field=smin(peaks,peaks2,max(uFluidity,0.001));',
-    '  float slope=length(vec2(dFdx(field),dFdy(field)));',
-    '  float gap=abs(field-0.4);',
-    '  float pixels=gap/max(slope,1e-6);',
-    '  float halfBand=max(uRimWidth,0.001)*0.5;',
-    '  float across=max(gap/halfBand,pixels/uMaxHalf);',
-    '  float band=5.0*uRimWidth*(1.0-across);',
-    '  float reveal=smoothstep(0.2,0.85,pull);',
-    '  float shimmer=vn(p+dir*(t*spd*0.5),60.0,12.0)*uShimmer*(1.0-reveal*0.75);',
-    '  float lit=clamp(band-shimmer,0.0,1.0);',
-    '  float glow=pow(lit,uSharpness)*uGlow*(1.0+reveal*0.25);',
-    '  float core=uLine>0.0?smoothstep(uLine+0.75,uLine-0.75,pixels)*max(smoothstep(0.08,0.6,glow),reveal):0.0;',
-    '  float shine=clamp(glow,0.0,1.0);',
-    '  float energy=max(shine*shine,core*0.85)*uReveal;',
-    '  float h=clamp(0.5+(peaks-peaks2)*0.8,0.0,1.0);',
-    '  vec3 tint=palette(h);',
-    '  if(uLight>0.5){float chroma=max(tint.r,max(tint.g,tint.b))-min(tint.r,min(tint.g,tint.b));vec3 ink=mix(vec3(0.07,0.07,0.08),tint*0.55,clamp(chroma*1.6,0.0,1.0));float cover=energy*uOpacity;outColor=uOpaque>0.5?vec4(mix(uBackground,ink,cover),1.0):vec4(ink*cover,cover);return;}',
-    '  vec3 light=tint*energy*uOpacity;',
-    '  outColor=uOpaque>0.5?vec4(uBackground+light,1.0):vec4(light,max(light.r,max(light.g,light.b)));',
-    '}'
-  ].join('\n');
-
-  function compile(type, source) {
-    var shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-    gl.deleteShader(shader);
-    return null;
-  }
-
-  var vs = compile(gl.VERTEX_SHADER, VERTEX);
-  var fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
-  var program = gl.createProgram();
-  if (!vs || !fs || !program) return;
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.bindAttribLocation(program, 0, 'aPosition');
-  gl.linkProgram(program);
-  gl.deleteShader(vs);
-  gl.deleteShader(fs);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return;
-  }
-
-  var u = {};
-  var uCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-  for (var i = 0; i < uCount; i++) {
-    var info = gl.getActiveUniform(program, i);
-    if (info) u[info.name.replace('[0]', '')] = gl.getUniformLocation(program, info.name);
-  }
-
-  var buffer = gl.createBuffer();
-  var vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-  var palette = new Float32Array(MAX_COLORS * 3);
-  /* OpenInv palette: lavender (#b9abff), green (#36d67e), lavender (#b9abff) */
-  var colors = [
-    [185 / 255, 171 / 255, 255 / 255],
-    [54 / 255, 214 / 255, 126 / 255],
-    [185 / 255, 171 / 255, 255 / 255]
-  ];
-  colors.forEach(function(c, idx) { palette.set(c, idx * 3); });
-
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  var isPhone = isCoarse || window.innerWidth <= 760;
-  var perfLite = !!(window.__perf && window.__perf.lite);
-  /* q = render resolution scale; it drops automatically if frames take too long, then animation stops */
-  var q = isPhone ? 0.55 : 1;
-  var sampleSum = 0, sampleCount = 0, stopped = false;
-
-  var pointer = { x: 0, y: 0, inside: false };
-  var magnet = { x: 0, y: 0, active: 0 };
-  var swirl = { x: 0, y: 0, age: 10 };
-  var time = 0;
-  var reveal = reduce ? 1 : 0;
-  var raf = 0;
-  var last = 0;
-  var lastRender = 0;
-  var visible = true;
-
-  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
-
-  function render() {
-    var ratio = canvas.width / Math.max(1, container.clientWidth);
-    var intro = Math.min(1, reveal);
-    var scale = isPhone ? 1.25 : 1.6;
-    var opacity = isPhone ? 0.28 : 0.35;
-
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(program);
-    gl.bindVertexArray(vao);
-    gl.uniform2f(u.uResolution, canvas.width, canvas.height);
-    gl.uniform1f(u.uTime, time);
-    gl.uniform2f(u.uFlow, 0, -1);
-    gl.uniform1f(u.uSpeed, 0.45);
-    gl.uniform1f(u.uScale, scale);
-    gl.uniform1f(u.uTurbulence, 1.0);
-    gl.uniform1f(u.uFluidity, 0.1);
-    gl.uniform1f(u.uRimWidth, 0.2);
-    gl.uniform1f(u.uSharpness, 2.5);
-    gl.uniform1f(u.uShimmer, 1.5);
-    gl.uniform1f(u.uGlow, 2.0);
-    gl.uniform1f(u.uLine, 1.0 * ratio * 0.5);
-    gl.uniform1f(u.uMaxHalf, 28 * ratio);
-    gl.uniform3fv(u.uColors, palette);
-    gl.uniform1i(u.uColorCount, colors.length);
-    gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active, 0.35);
-    var age = swirl.age;
-    var twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
-    gl.uniform4f(u.uSwirl, swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
-    gl.uniform1f(u.uReveal, intro * intro * (3 - 2 * intro));
-    gl.uniform1f(u.uLight, 0);
-    gl.uniform1f(u.uOpaque, 0);
-    gl.uniform3f(u.uBackground, 0.0275, 0.0275, 0.0392);
-    gl.uniform1f(u.uOpacity, opacity);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-
-  function frame(now) {
-    raf = 0;
-    if (!visible || document.hidden || stopped) return;
-    /* nothing to see behind an open dialog: pause until it closes */
-    if (document.querySelector('dialog[open]')) { last = 0; lastRender = 0; return; }
-    var minFrameMs = isPhone ? (perfLite ? 45 : 33) : 0;
-    if (minFrameMs && lastRender && (now - lastRender) < minFrameMs) {
-      raf = requestAnimationFrame(frame);
-      return;
-    }
-    var interval = lastRender ? now - lastRender : 0;
-    lastRender = now;
-    if (interval && !reduce && reveal >= 1) {
-      sampleSum += interval; sampleCount++;
-      if (sampleCount >= 24) {
-        var avg = sampleSum / sampleCount;
-        sampleSum = 0; sampleCount = 0;
-        var budget = (minFrameMs || 16.7) * 1.6;
-        if (avg > budget) {
-          if (q > 0.36) { q = Math.max(0.35, q * 0.7); applySize(); }
-          else { stopped = true; }
-        }
-      }
-    }
-
-    var dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
-    last = now;
-    var motion = reduce ? 0 : 1;
-    time += dt * motion;
-    swirl.age += dt;
-    if (!reduce && reveal < 1) reveal = Math.min(1, reveal + dt / INTRO_SECONDS);
-    else if (reduce) reveal = 1;
-
-    var engaged = !isCoarse && pointer.inside;
-    var follow = 1 - Math.exp(-dt / 0.15);
-    if (engaged) {
-      magnet.x += (pointer.x - magnet.x) * follow;
-      magnet.y += (pointer.y - magnet.y) * follow;
-    }
-    var target = engaged ? 1 : 0;
-    magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / 0.3));
-    if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
-
-    render();
-    if (!stopped && (motion > 0 || magnet.active !== target || reveal < 1 || swirl.age < 6)) {
-      raf = requestAnimationFrame(frame);
-    } else {
-      last = 0;
-    }
-  }
-
-  function wake() {
-    if (!raf && visible && !document.hidden && !stopped) raf = requestAnimationFrame(frame);
-  }
-
-  function applySize() {
-    var width = Math.max(1, container.clientWidth);
-    var height = Math.max(1, container.clientHeight);
-    var dprCap = isPhone ? 1 : 1.5;
-    var ratio = Math.min(window.devicePixelRatio || 1, dprCap) * q;
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
-  }
-
-  function resize() {
-    isPhone = isCoarse || window.innerWidth <= 760;
-    applySize();
-    render();
-    wake();
-  }
-
-  function locate(event) {
-    var rect = container.getBoundingClientRect();
-    var x = event.clientX - rect.left;
-    var y = event.clientY - rect.top;
-    var ratio = canvas.width / Math.max(1, rect.width);
-    pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
-    pointer.x = x * ratio;
-    pointer.y = (rect.height - y) * ratio;
-  }
-
-  if (!isCoarse) {
-    window.addEventListener('pointermove', function(e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var wasInside = pointer.inside;
-      locate(e);
-      if (pointer.inside && !wasInside && magnet.active < 0.05) {
-        magnet.x = pointer.x;
-        magnet.y = pointer.y;
-      }
-      wake();
-    }, { passive: true });
-    window.addEventListener('pointerdown', function(e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      locate(e);
-      if (!pointer.inside || reduce) return;
-      swirl.x = pointer.x;
-      swirl.y = pointer.y;
-      swirl.age = 0;
-      wake();
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', function() {
-      pointer.inside = false;
-    });
-  }
-
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(resize).observe(container);
-  } else {
-    window.addEventListener('resize', resize, { passive: true });
-  }
-  document.addEventListener('visibilitychange', function() {
-    last = 0;
-    lastRender = 0;
-    wake();
-  });
-  /* dialogs don't bubble 'close'; capture it so the background resumes when one closes */
-  document.addEventListener('close', function() { last = 0; lastRender = 0; wake(); }, true);
-  resize();
-})();
-</script>
-<script>
-(function(){
   /* gentle account prompt: once per visit at most, never while signed in, never on top of the cookie banner or a dialog */
   var KEY='openinv-prompt', CK='openinv-consent', WAIT=14*24*3600*1000;
   var el=document.getElementById('acct-prompt'); if(!el) return;
@@ -1287,5 +836,6 @@ window.TERMS_VERSION='2026-11-29';
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && el.classList.contains('show')) close(); });
 })();
 </script>
+<script src="assets/js/ui.js" defer></script>
 </body>
 </html>
