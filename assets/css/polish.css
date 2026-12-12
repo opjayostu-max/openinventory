@@ -1,0 +1,45 @@
+/* Shared polish for Sounds and Memes: sign-in sheet, hover motion, loading and empty states.
+   Uses the page's own colour tokens so it follows light and dark themes. */
+
+/* ---------- sign-in sheet ---------- */
+#signin-dlg{border:1px solid var(--line);border-radius:26px;background:var(--card);color:var(--text);padding:0;width:min(420px,calc(100vw - 28px));box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#signin-dlg::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#signin-dlg[open]{animation:oi-sheet .28s cubic-bezier(.2,.8,.2,1)}
+#signin-dlg h2{font-size:24px!important;letter-spacing:-.025em}
+#signin-dlg input{background:color-mix(in srgb,var(--text) 5%,transparent)!important;border:1px solid var(--line)!important;border-radius:14px!important;min-height:46px;color:var(--text)!important;transition:border-color .2s,box-shadow .2s}
+#signin-dlg input:focus{outline:none;border-color:var(--green)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+#signin-dlg .btn{min-height:46px;justify-content:center}
+#signin-dlg #d-close{border:1px solid var(--line);color:var(--text);background:transparent}
+#signin-dlg #d-close:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+#signin-dlg a{color:var(--green)}
+@keyframes oi-sheet{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---------- hover and press motion (pointer devices only) ---------- */
+@media (hover:hover){
+  .sound-card,.meme-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s}
+  .sound-card:hover,.meme-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+}
+.btn{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+body{animation:oi-fade .4s ease both}
+@keyframes oi-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- loading: shimmering placeholder cards instead of a lone spinner ---------- */
+.state-box:has(>.spinner){justify-content:flex-start;min-height:0;padding:12px 0 8px;gap:10px;width:100%}
+.state-box:has(>.spinner)>.spinner{width:20px;height:20px;border-width:2px}
+.state-box:has(>.spinner)::after{content:"";display:block;width:100%;height:150px;border-radius:22px;order:3;
+  background:
+    linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--text) 9%,transparent) 50%,transparent 70%) 0 0/300% 100% no-repeat,
+    linear-gradient(color-mix(in srgb,var(--text) 5%,transparent),color-mix(in srgb,var(--text) 5%,transparent)) 0 0/100% 100%;
+  animation:oi-shimmer 1.3s linear infinite}
+@keyframes oi-shimmer{to{background-position:-200% 0,0 0}}
+
+/* ---------- empty and message states: icon above the text ---------- */
+.state-box:not(:has(.spinner))>p:only-child::before{content:"";display:block;width:52px;height:52px;margin:0 auto 14px;border-radius:50%;
+  background:color-mix(in srgb,var(--text) 6%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center/24px no-repeat}
+
+@media (prefers-reduced-motion:reduce){
+  body,#signin-dlg[open]{animation:none}
+  .sound-card:hover,.meme-card:hover,.btn:active{transform:none}
+  .state-box:has(>.spinner)::after{animation:none}
+}
