@@ -7,7 +7,7 @@
 <meta name="description" content="OpenInv makes life easier for gamers, editors, creators and users: video copyright checking, meme and audio search, and every game mod link in one place, built for accuracy.">
 <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.pwnedpasswords.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 /* device hints: lighter visuals on phones and weaker devices; early signed-in state to avoid a flash */
@@ -257,6 +257,20 @@
   .pw-eye[aria-pressed="true"]{color:var(--lav)}
   .pw-eye[aria-pressed="true"] .eye-on{display:none}
   .pw-eye[aria-pressed="true"] .eye-off{display:block}
+  /* Google button, divider, fine print */
+  .btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .15s}
+  .btn-google:hover{background:#f6f7f8;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+  .btn-google:active{transform:scale(.985)}
+  .btn-google:disabled{opacity:.6;cursor:default}
+  .btn-google svg{width:18px;height:18px;flex:none}
+  .btn-google[hidden],.auth-or[hidden]{display:none}
+  .auth-or{display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:var(--faint,var(--muted));font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+  .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .auth-fine{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
+  .auth-fine[hidden]{display:none}
+  #auth-dlg .dlg-head h2{letter-spacing:-.02em}
+  #auth-dlg .field input{min-height:46px}
+  #auth-dlg .btn-primary[disabled]{opacity:.6;cursor:not-allowed}
   .pw-meta{display:flex;flex-direction:column;gap:6px;margin-top:2px}
   .pw-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
   .pw-bars span{height:4px;border-radius:99px;background:rgba(255,255,255,.1);transition:background .22s}
@@ -697,9 +711,12 @@
     <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
 
     <form id="panel-signin" novalidate>
+      <button class="btn-google" type="button" data-google hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Continue with Google</button>
+      <p class="auth-fine" data-google-fine hidden>By continuing with Google you agree to the Terms &amp; Conditions and Cookie Policy.</p>
+      <div class="auth-or" data-google-or hidden><span>or</span></div>
       <div class="field">
         <label for="signin-email">Email</label>
-        <input id="signin-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input id="signin-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
       </div>
       <div class="field">
         <label for="signin-password">Password</label>
@@ -720,9 +737,12 @@
     </form>
 
     <form id="panel-signup" hidden novalidate>
+      <button class="btn-google" type="button" data-google hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Continue with Google</button>
+      <p class="auth-fine" data-google-fine hidden>By continuing with Google you agree to the Terms &amp; Conditions and Cookie Policy.</p>
+      <div class="auth-or" data-google-or hidden><span>or</span></div>
       <div class="field">
         <label for="signup-email">Email</label>
-        <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input id="signup-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
       </div>
       <div class="field">
         <label for="signup-password">Password</label>
@@ -765,7 +785,7 @@
     <form id="panel-reset" hidden novalidate>
       <div class="field">
         <label for="reset-email">Email</label>
-        <input id="reset-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input id="reset-email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" maxlength="254" placeholder="you@example.com" required>
       </div>
       <button class="btn btn-primary" type="submit" id="reset-submit" style="width:100%">Send password reset link</button>
       <div class="auth-foot">
@@ -1058,6 +1078,7 @@
 
   function openAuth(mode){
     loadSb();
+    showGoogleIfEnabled();
     setMode(mode||'signin');
     if(mobileMenu.classList.contains('open')){
       mobileMenu.classList.remove('open');
@@ -1184,17 +1205,66 @@
   }
   navSignout.addEventListener('click',handleSignOut);
 
+  /* ---- Google sign-in: shown only when the provider is enabled in the Supabase project ---- */
+  var googleChecked=false;
+  function showGoogleIfEnabled(){
+    if(googleChecked||!configured) return;
+    googleChecked=true;
+    fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY}})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(st){
+        if(st && st.external && st.external.google){
+          [].forEach.call(document.querySelectorAll('[data-google],[data-google-or],[data-google-fine]'),function(el){ el.hidden=false; });
+        }
+      })
+      .catch(function(){ googleChecked=false; });
+  }
+  [].forEach.call(document.querySelectorAll('[data-google]'),function(b){
+    b.addEventListener('click',function(){
+      if(!sb){ notReady(); return; }
+      b.disabled=true;
+      sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:'select_account'}}})
+        .then(function(res){ if(res && res.error){ b.disabled=false; showMsg('Google sign-in is not available right now. Use your email instead.','err'); } })
+        .catch(function(){ b.disabled=false; showMsg('Google sign-in failed. Please try again.','err'); });
+    });
+  });
+
+  /* ---- slow down repeated wrong passwords (the server also rate-limits) ---- */
+  var LOCK_KEY='oi_auth_lock';
+  function lockState(){ try{ return JSON.parse(sessionStorage.getItem(LOCK_KEY))||{n:0,until:0}; }catch(e){ return {n:0,until:0}; } }
+  function saveLock(v){ try{ sessionStorage.setItem(LOCK_KEY,JSON.stringify(v)); }catch(e){} }
+  function lockedFor(){ return Math.max(0,Math.ceil((lockState().until-Date.now())/1000)); }
+  function recordFail(){ var v=lockState(); v.n++; if(v.n>=5){ v.until=Date.now()+Math.min(600,15*Math.pow(2,v.n-5))*1000; } saveLock(v); }
+  function clearFails(){ saveLock({n:0,until:0}); }
+
+  /* ---- refuse passwords found in known breaches (k-anonymity: only 5 hash characters leave the browser) ---- */
+  function isPwned(pw){
+    if(!window.crypto||!crypto.subtle||!window.TextEncoder) return Promise.resolve(false);
+    return crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)).then(function(buf){
+      var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').toUpperCase();
+      var prefix=hex.slice(0,5), suffix=hex.slice(5);
+      var ctl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){ if(ctl) ctl.abort(); },4000);
+      return fetch('https://api.pwnedpasswords.com/range/'+prefix,{headers:{'Add-Padding':'true'},signal:ctl?ctl.signal:undefined})
+        .then(function(r){ clearTimeout(timer); return r.ok?r.text():''; })
+        .then(function(txt){ return txt.split('\n').some(function(l){ var a=l.trim().split(':'); return a[0]===suffix && parseInt(a[1],10)>0; }); });
+    }).catch(function(){ return false; });
+  }
+
   panelSignin.addEventListener('submit',function(e){
     e.preventDefault();
     if(!sb){ notReady(); return; }
     var email=document.getElementById('signin-email').value.trim();
     var password=document.getElementById('signin-password').value;
     if(!email || !password){ showMsg('Please enter both your email and password.','err'); return; }
+    var wait=lockedFor();
+    if(wait>0){ showMsg('Too many attempts. Try again in '+wait+' seconds, or reset your password.','err'); return; }
     var btn=document.getElementById('signin-submit');
     btn.disabled=true; btn.textContent='Signing in...';
     sb.auth.signInWithPassword({email:email,password:password}).then(function(res){
       btn.disabled=false; btn.textContent='Sign in';
-      if(res.error){ showMsg(formatAuthError(res.error,'Could not sign in. Please try again.'),'err'); return; }
+      if(res.error){ recordFail(); document.getElementById('signin-password').value=''; showMsg(formatAuthError(res.error,'Could not sign in. Please try again.'),'err'); return; }
+      clearFails();
       renderUser(res.data.user);
       authDlg.close();
     }).catch(function(){
@@ -1209,6 +1279,12 @@
     var low=msg.toLowerCase();
     if(code==='over_email_send_rate_limit'||low.indexOf('rate limit')!==-1||low.indexOf('only request this after')!==-1){
       return 'Too many email requests right now. Please wait a few minutes before trying again, or sign in if you already have an account.';
+    }
+    if(low.indexOf('invalid login credentials')!==-1){
+      return 'Email or password is incorrect.';
+    }
+    if(low.indexOf('email not confirmed')!==-1){
+      return 'Please confirm your email first. Check your inbox for the link.';
     }
     if(low.indexOf('already registered')!==-1||low.indexOf('already exists')!==-1||low.indexOf('email address is already')!==-1){
       return 'An account with this email already exists. Sign in instead.';
@@ -1230,7 +1306,9 @@
 
     var btn=document.getElementById('signup-submit');
     btn.disabled=true; btn.textContent='Creating account...';
-    sb.auth.signUp({
+    isPwned(password).then(function(bad){
+      if(bad) return {pwned:true};
+      return sb.auth.signUp({
       email:email,
       password:password,
       options:{
@@ -1241,8 +1319,13 @@
           terms_accepted_at:new Date().toISOString()
         }
       }
+      });
     }).then(function(res){
       btn.disabled=false; btn.textContent='Create account';
+      if(res && res.pwned){
+        showMsg('That password appears in known data breaches. Please choose a different one.','err');
+        return;
+      }
       if(res.error){
         showMsg(formatAuthError(res.error,'Could not create account.'),'err');
         return;
