@@ -1,0 +1,123 @@
+/* OpenInv sign-in dialog. Apple-inspired: frosted sheet, grouped floating-label fields,
+   segmented control, one blue action. Follows the system light or dark setting. */
+#auth-dlg{
+  --ax-bg:rgba(28,28,30,.82); --ax-bg-solid:#1c1c1e;
+  --ax-text:#f5f5f7; --ax-sec:#a1a1a6; --ax-hair:rgba(255,255,255,.16);
+  --ax-field:rgba(255,255,255,.07); --ax-seg:rgba(118,118,128,.28); --ax-seg-on:#636366;
+  --ax-blue:#0071e3; --ax-blue-h:#0077ed; --ax-link:#2997ff; --ax-ring:rgba(41,151,255,.4);
+  --ax-err:#ff6961; --ax-err-bg:rgba(255,69,58,.14); --ax-ok:#32d74b; --ax-ok-bg:rgba(48,209,88,.14);
+  --ax-warn:#ffb340; --ax-l1:#ff453a; --ax-l2:#ff9f0a; --ax-l3:#0a84ff; --ax-l4:#30d158;
+  --ax-g-bg:#131314; --ax-g-line:#8e918f; --ax-g-text:#e3e3e3;
+}
+@media (prefers-color-scheme: light){
+  #auth-dlg{
+    --ax-bg:rgba(255,255,255,.84); --ax-bg-solid:#ffffff;
+    --ax-text:#1d1d1f; --ax-sec:#6e6e73; --ax-hair:rgba(0,0,0,.14);
+    --ax-field:rgba(0,0,0,.04); --ax-seg:rgba(118,118,128,.14); --ax-seg-on:#ffffff;
+    --ax-link:#0066cc; --ax-ring:rgba(0,113,227,.3);
+    --ax-err:#d70015; --ax-err-bg:rgba(215,0,21,.08); --ax-ok:#1a7f37; --ax-ok-bg:rgba(36,138,61,.1);
+    --ax-warn:#b25000; --ax-l1:#ff3b30; --ax-l2:#ff9500; --ax-l3:#007aff; --ax-l4:#34c759;
+    --ax-g-bg:#ffffff; --ax-g-line:#747775; --ax-g-text:#1f1f1f;
+  }
+}
+
+#auth-dlg.ax{
+  width:min(420px,100% - 24px);max-height:min(92vh,780px);padding:0;overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid var(--ax-hair);border-radius:28px;background:var(--ax-bg);color:var(--ax-text);
+  -webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.55)
+}
+#auth-dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#auth-dlg[open]{animation:ax-in .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes ax-in{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+html.lite #auth-dlg.ax{background:var(--ax-bg-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lite #auth-dlg::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+#auth-dlg :focus-visible{outline:2px solid var(--ax-link);outline-offset:2px}
+#auth-dlg .ax-row input:focus-visible{outline:none}
+
+.ax-sheet{position:relative;display:flex;flex-direction:column;padding:34px 28px 26px}
+.ax-mark{align-self:center;width:52px;height:52px;margin-bottom:14px;border-radius:12px;object-fit:contain}
+#auth-dlg h2{margin:0 0 6px;text-align:center;font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:600;color:var(--ax-text)}
+.ax-sub{margin:0 0 22px;text-align:center;color:var(--ax-sec);font-size:15px;line-height:1.4}
+.ax-x{position:absolute;top:14px;right:14px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ax-seg);color:var(--ax-sec);cursor:pointer;transition:color .2s}
+.ax-x:hover{color:var(--ax-text)}
+
+/* segmented control */
+.ax-seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;margin-bottom:18px;border-radius:10px;background:var(--ax-seg)}
+.ax-tab{padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--ax-text);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,box-shadow .2s}
+.ax-tab[aria-selected="true"]{background:var(--ax-seg-on);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+
+/* messages */
+.ax-msg{display:none;margin-bottom:16px;padding:11px 14px;border-radius:12px;background:var(--ax-field);color:var(--ax-text);font-size:14px;line-height:1.45}
+.ax-msg.show{display:block}
+.ax-msg.err{background:var(--ax-err-bg);color:var(--ax-err)}
+.ax-msg.ok{background:var(--ax-ok-bg);color:var(--ax-ok)}
+
+/* Google */
+.ax-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border:1px solid var(--ax-g-line);border-radius:12px;background:var(--ax-g-bg);color:var(--ax-g-text);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background-color .15s,transform .1s}
+.ax-google:hover{background-image:linear-gradient(rgba(128,128,128,.12),rgba(128,128,128,.12))}
+.ax-google:active{transform:scale(.99)}
+.ax-google:disabled{opacity:.6;cursor:wait}
+.ax-google svg{flex:none}
+.ax-note{margin:12px 0 0;text-align:center;color:var(--ax-sec);font-size:12.5px;line-height:1.5}
+.ax-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--ax-sec);font-size:13px}
+.ax-or::before,.ax-or::after{content:"";flex:1;height:1px;background:var(--ax-hair)}
+
+/* grouped floating-label fields */
+.ax-group{overflow:hidden;border-radius:14px;background:var(--ax-field);box-shadow:inset 0 0 0 1px var(--ax-hair);transition:box-shadow .18s}
+.ax-group:focus-within{box-shadow:inset 0 0 0 1.5px var(--ax-link),0 0 0 4px var(--ax-ring)}
+.ax-row{position:relative;display:flex;align-items:center;height:56px}
+.ax-row+.ax-row{border-top:1px solid var(--ax-hair)}
+.ax-row input{width:100%;height:100%;padding:22px 16px 6px;border:0;border-radius:0;background:transparent;color:var(--ax-text);font:inherit;font-size:16px;outline:none}
+.ax-row[data-pw] input{padding-right:54px}
+.ax-row label{position:absolute;left:16px;top:17px;color:var(--ax-sec);font-size:16px;line-height:22px;pointer-events:none;transform-origin:left top;transition:transform .15s ease}
+.ax-row input:focus+label,
+.ax-row input:not(:placeholder-shown)+label{transform:translateY(-10px) scale(.75)}
+.ax-row input:-webkit-autofill+label{transform:translateY(-10px) scale(.75)}
+.ax-row input:-webkit-autofill{-webkit-text-fill-color:var(--ax-text);-webkit-box-shadow:0 0 0 1000px var(--ax-bg-solid) inset}
+
+/* show / hide password */
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ax-sec);cursor:pointer;transition:color .18s,background .18s}
+.pw-eye:hover{color:var(--ax-text);background:var(--ax-seg)}
+.pw-eye svg{display:block;width:20px;height:20px}
+.pw-eye .eye-off{display:none}
+.pw-eye[aria-pressed="true"]{color:var(--ax-link)}
+.pw-eye[aria-pressed="true"] .eye-on{display:none}
+.pw-eye[aria-pressed="true"] .eye-off{display:block}
+
+/* strength, match, caps lock */
+.pw-meta{display:flex;flex-direction:column;gap:6px;margin:10px 2px 0}
+.pw-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pw-bars span{height:4px;border-radius:99px;background:var(--ax-seg);transition:background .2s}
+.pw-bars[data-lvl="1"] span:nth-child(1){background:var(--ax-l1)}
+.pw-bars[data-lvl="2"] span:nth-child(-n+2){background:var(--ax-l2)}
+.pw-bars[data-lvl="3"] span:nth-child(-n+3){background:var(--ax-l3)}
+.pw-bars[data-lvl="4"] span{background:var(--ax-l4)}
+.pw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:17px;color:var(--ax-sec);font-size:12.5px}
+.pw-match{min-height:17px;color:var(--ax-sec);font-size:12.5px}
+.pw-match.ok{color:var(--ax-ok)}
+.pw-match.err{color:var(--ax-err)}
+.pw-caps{display:none;color:var(--ax-warn);font-size:12.5px}
+.pw-caps.show{display:inline}
+.ax-group+.pw-caps.show{display:block;margin:8px 2px 0}
+
+.agree-row{display:flex;align-items:flex-start;gap:10px;margin:16px 2px 18px;color:var(--ax-sec);font-size:13px;line-height:1.5}
+.agree-row input[type="checkbox"]{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--ax-blue);cursor:pointer}
+
+/* actions */
+.ax-primary{display:block;width:100%;height:48px;margin-top:18px;border:0;border-radius:12px;background:var(--ax-blue);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s,opacity .15s}
+.agree-row+.ax-primary{margin-top:0}
+.ax-primary:hover{background:var(--ax-blue-h)}
+.ax-primary:active{transform:scale(.985)}
+.ax-primary:disabled{opacity:.55;cursor:not-allowed}
+.ax-link{padding:0;border:0;background:none;color:var(--ax-link);font:inherit;cursor:pointer;text-decoration:none}
+.ax-link:hover{text-decoration:underline}
+.ax-links{display:flex;justify-content:center;margin-top:16px;font-size:14px}
+
+@media (max-width:480px){
+  .ax-sheet{padding:30px 18px 22px}
+}
+@media (prefers-reduced-motion: reduce){
+  #auth-dlg[open]{animation:none}
+}
