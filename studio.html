@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0b0c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://*.supabase.co; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 <title>Free Online Video Editor | OpenInv Video Studio</title>
 <meta name="description" content="Edit videos in your browser: trim, split, text, filters, sound, transitions, keyframes, chroma key, auto-captions and export. Everything stays on your device.">
 <meta name="robots" content="index, follow">
@@ -188,6 +188,18 @@ input[type=color]{width:100%;height:38px;padding:2px;background:var(--p2);border
 .proj-name{font-weight:600}
 .proj-meta{font-size:12px;color:var(--muted)}
 .proj-actions{display:flex;gap:8px}
+@media(max-width:600px){.top{gap:2px;padding:0 6px;overflow-x:auto;scrollbar-width:none}.top::-webkit-scrollbar{display:none}.top>*{flex:none}.top .sp{flex:1 0 0;min-width:0}#btn-template{display:none}.top .ib{width:34px;height:34px}.top .btn.pri{padding:0 12px}}
+.cloud-msg{padding:10px 12px;border-radius:12px;font-size:13px;background:var(--p2);border:1px solid var(--line);color:var(--muted)}
+.cloud-msg.err{color:#ffb3b3;border-color:rgba(255,93,93,.35);background:rgba(255,93,93,.08)}
+.cloud-msg.ok{color:var(--green);border-color:rgba(30,215,96,.35);background:rgba(30,215,96,.08)}
+.cloud-msg[hidden]{display:none}
+.cloud-signin{display:grid;gap:12px;justify-items:start;padding:6px 0}
+.relink-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--p2);border:1px solid var(--line);border-radius:12px;font-size:13px}
+.relink-row .relink-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relink-row .relink-kind{color:var(--faint);font-size:12px;text-transform:uppercase}
+.relink-row.ok{border-color:rgba(30,215,96,.45)}
+.relink-row.ok .relink-kind::after{content:" ✓";color:var(--green)}
+
 
 /* onboarding overlay */
 .onboarding{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:20px}
@@ -231,6 +243,7 @@ input[type=color]{width:100%;height:38px;padding:2px;background:var(--p2);border
     <button class="ib" id="redo" aria-label="Redo (Ctrl+Y)" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="ib" id="btn-save" aria-label="Save project to localStorage"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></button>
     <button class="ib" id="btn-load" aria-label="Load project from localStorage"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+    <button class="ib" id="btn-cloud" aria-label="Cloud projects"><svg class="i" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.3 9.2 4.8 4.8 0 0 0 7 19z"/></svg></button>
     <button class="ib" id="btn-template" aria-label="Project templates"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
     <select class="sel" id="ratio" aria-label="Aspect ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option></select>
     <button class="btn pri" id="export"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
@@ -321,7 +334,8 @@ input[type=color]{width:100%;height:38px;padding:2px;background:var(--p2);border
     <p id="mp">Keep this tab open and visible while the video renders.</p>
     <div class="prog"><i id="mbar"></i></div>
     <div class="row2" id="mact"><button class="btn" id="mcancel">Cancel</button></div>
-  </div</div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Project Save/Load Modal -->
@@ -332,6 +346,36 @@ input[type=color]{width:100%;height:38px;padding:2px;background:var(--p2);border
     <div class="row2">
       <button class="btn pri" id="btn-new-proj">New Project</button>
       <button class="btn" id="btn-close-proj">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Projects Modal -->
+<div class="proj-modal" id="cloud-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cloud-t">
+  <div class="proj-box">
+    <h2 id="cloud-t">Cloud projects</h2>
+    <p class="hint">Saved to your account. Your video, image and audio files stay on this device and are re-linked by file name when you open a project.</p>
+    <div class="cloud-msg" id="cloud-msg" role="status" hidden></div>
+    <div class="proj-list" id="cloud-list"></div>
+    <div class="row2">
+      <button class="btn pri" id="cloud-save" type="button" disabled>Save to cloud</button>
+      <button class="btn" id="cloud-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Relink Media Modal -->
+<div class="proj-modal" id="relink-modal" hidden role="dialog" aria-modal="true" aria-labelledby="relink-t">
+  <div class="proj-box">
+    <h2 id="relink-t">Link your media files</h2>
+    <p class="hint">This project uses these files. Pick them from your device. Names must match.</p>
+    <div class="proj-list" id="relink-list"></div>
+    <div class="cloud-msg" id="relink-msg" role="status" hidden></div>
+    <input type="file" id="relink-file" multiple accept="video/*,audio/*,image/*" hidden>
+    <div class="row2">
+      <button class="btn pri" id="relink-pick" type="button">Choose files</button>
+      <button class="btn" id="relink-open" type="button">Open project</button>
+      <button class="btn" id="relink-cancel" type="button">Cancel</button>
     </div>
   </div>
 </div>
@@ -551,9 +595,8 @@ function loadAutosave(){
     if(data){
       var parsed=JSON.parse(data);
       if(confirm('Found auto-saved project from ' + new Date(parsed.timestamp).toLocaleString() + '. Restore?')){
-        restore(parsed.state);
-        // Note: media blobs need re-import, but structure is restored
-        toast('Project structure restored. Re-import media files.');
+        var ml=Object.keys(parsed.media||{}).map(function(k){var m=parsed.media[k];return {id:k,name:m.name,kind:m.kind,dur:m.dur,w:m.w,h:m.h};});
+        openProject(JSON.parse(parsed.state),ml,'auto-saved project');
       }
     }
   }catch(e){console.warn('Autoload failed:',e);}
@@ -572,7 +615,7 @@ function showProjectModal(){
       info.appendChild(h('div','proj-name',p.name));
       info.appendChild(h('div','proj-meta',new Date(p.timestamp).toLocaleString() + ' • ' + (p.state?JSON.parse(p.state).clips.length:0) + ' clips'));
       var acts=h('div','proj-actions');
-      var btnLoad=h('button','btn pri','Load');btnLoad.addEventListener('click',function(){restore(p.state);toast('Loaded: '+p.name);hideProjectModal();});
+      var btnLoad=h('button','btn pri','Load');btnLoad.addEventListener('click',function(){hideProjectModal();var ml=Object.keys(p.media||{}).map(function(k){var m=p.media[k];return {id:k,name:m.name,kind:m.kind,dur:m.dur,w:m.w,h:m.h};});openProject(JSON.parse(p.state),ml,p.name);});
       var btnDel=h('button','btn danger','Delete');btnDel.addEventListener('click',function(){deleteProject(p.name);});
       acts.appendChild(btnLoad);acts.appendChild(btnDel);
       item.appendChild(info);item.appendChild(acts);
@@ -648,16 +691,16 @@ function nextOnboard(step){
   document.querySelectorAll('.onb-step').forEach(function(s){s.classList.remove('active');});
   document.querySelector('.onb-step[data-step="'+step+'"]').classList.add('active');
 }
-$('#onb-next1').addEventListener('click',function(){nextOnboard(2);});
-$('#onb-next2').addEventListener('click',function(){nextOnboard(3);});
-$('#onb-next3').addEventListener('click',function(){nextOnboard(4);});
-$('#onb-next4').addEventListener('click',function(){nextOnboard(5);});
-$('#onb-done').addEventListener('click',function(){$('onboarding').hidden=true;localStorage.setItem('openinv_studio_onboarded','1');});
-$('#onb-skip').addEventListener('click',function(){$('onboarding').hidden=true;localStorage.setItem('openinv_studio_onboarded','1');});
-$('#onb-prev2').addEventListener('click',function(){nextOnboard(1);});
-$('#onb-prev3').addEventListener('click',function(){nextOnboard(2);});
-$('#onb-prev4').addEventListener('click',function(){nextOnboard(3);});
-$('#onb-prev5').addEventListener('click',function(){nextOnboard(4);});
+$('onb-next1').addEventListener('click',function(){nextOnboard(2);});
+$('onb-next2').addEventListener('click',function(){nextOnboard(3);});
+$('onb-next3').addEventListener('click',function(){nextOnboard(4);});
+$('onb-next4').addEventListener('click',function(){nextOnboard(5);});
+$('onb-done').addEventListener('click',function(){$('onboarding').hidden=true;localStorage.setItem('openinv_studio_onboarded','1');});
+$('onb-skip').addEventListener('click',function(){$('onboarding').hidden=true;localStorage.setItem('openinv_studio_onboarded','1');});
+$('onb-prev2').addEventListener('click',function(){nextOnboard(1);});
+$('onb-prev3').addEventListener('click',function(){nextOnboard(2);});
+$('onb-prev4').addEventListener('click',function(){nextOnboard(3);});
+$('onb-prev5').addEventListener('click',function(){nextOnboard(4);});
 
 /* ---------- MEDIA ---------- */
 function loadBlob(blob,name,kind,cb){
@@ -1134,18 +1177,19 @@ function seek(t){S.t=clamp(t,0,Math.max(S.dur,0));dirty=true;}
 
 /* ---------- TIMELINE ---------- */
 function laneEl(l){return $('lane-'+l);}
+function lblDiv(node){var d=document.createElement('div');d.appendChild(node);return d;}
 function renderLaneLabels(){
   var labels=$('lane-labels');labels.textContent='';
   // Text
-  labels.appendChild(h('div',null,icon('M5 6h14M12 6v13')));
+  labels.appendChild(lblDiv(icon('M5 6h14M12 6v13')));
   // Video tracks
   for(var v=1; v<=S.tracks.video; v++){
-    labels.appendChild(h('div',null,icon('M5 5h14M12 5v14')));
+    labels.appendChild(lblDiv(icon('M5 5h14M12 5v14')));
   }
   // Adjustment layer
-  if(S.tracks.adjust>0)labels.appendChild(h('div',null,icon('M12 2a10 10 0 0 1 10 10')));
+  if(S.tracks.adjust>0)labels.appendChild(lblDiv(icon('M12 2a10 10 0 0 1 10 10')));
   // Audio
-  labels.appendChild(h('div',null,icon('M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2')));
+  labels.appendChild(lblDiv(icon('M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2')));
 }
 function layoutTL(){
   var w=Math.max($('tlscroll').clientWidth,(S.dur+12)*S.zoom);
@@ -1949,6 +1993,215 @@ requestAnimationFrame(tick);
 // Load autosave on start
 setTimeout(loadAutosave, 1000);
 showOnboarding();
+/* ---------- CLOUD PROJECTS (Supabase) ----------
+   The timeline is saved to the user's account. Media files stay on the device and are
+   re-linked by file name when a project is opened. */
+var SB_URL='https://lyytexyeumzibgzywzhh.supabase.co';
+var SB_KEY='sb_publishable_vvzXOp06OrY4bQ3fsZ7cSw_8SjswBWO';
+var cloudSb=null,cloudLoading=null,cloudUser=null;
+function cloudClient(){
+  if(cloudSb)return Promise.resolve(cloudSb);
+  if(cloudLoading)return cloudLoading;
+  cloudLoading=new Promise(function(resolve){
+    var s=document.createElement('script');s.src='assets/js/supabase.js';s.async=true;
+    s.onload=function(){
+      try{cloudSb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){cloudSb=null;}
+      resolve(cloudSb);
+    };
+    s.onerror=function(){cloudLoading=null;resolve(null);};
+    document.head.appendChild(s);
+  });
+  return cloudLoading;
+}
+function cloudMsg(text,kind){var m=$('cloud-msg');m.textContent=text||'';m.className='cloud-msg'+(kind?' '+kind:'');m.hidden=!text;}
+function cloudBusy(on){$('cloud-save').disabled=on||!cloudUser;[].forEach.call($('cloud-list').querySelectorAll('button'),function(b){b.disabled=on;});}
+function cloudErr(e){
+  var t=((e&&e.message)||'').toLowerCase();
+  if(t.indexOf('failed to fetch')!==-1||t.indexOf('network')!==-1)return 'Cannot reach your account. Check your connection.';
+  if(t.indexOf('check constraint')!==-1||t.indexOf('violates')!==-1)return 'This project is too large to save online. Remove some clips or captions and try again.';
+  if(t.indexOf('jwt')!==-1||t.indexOf('not authenticated')!==-1)return 'Your sign-in expired. Sign in again on the home page.';
+  return 'Something went wrong. Try again.';
+}
+function usedMedia(stateObj){
+  var seen={},out=[];
+  (stateObj.clips||[]).forEach(function(c){
+    if(c.mid==null||seen[c.mid])return;seen[c.mid]=1;
+    var m=S.media[c.mid];if(m)out.push({id:c.mid,name:m.name,kind:m.kind,dur:Math.round((m.dur||0)*100)/100,w:m.w||0,h:m.h||0});
+  });
+  return out;
+}
+function openCloud(){
+  $('cloud-modal').hidden=false;
+  cloudMsg('Loading…','');
+  $('cloud-list').textContent='';
+  cloudUser=null;$('cloud-save').disabled=true;
+  cloudClient().then(function(c){
+    if(!c){cloudMsg('Could not load the account service. Check your connection.','err');return null;}
+    return c.auth.getSession().then(function(r){
+      var u=r&&r.data&&r.data.session?r.data.session.user:null;
+      if(!u){
+        cloudMsg('','');
+        var box=h('div','cloud-signin');
+        box.appendChild(h('p','hint','Sign in to save projects to your account and open them on any device.'));
+        var a=h('a','btn pri','Sign in');a.href='index.html';box.appendChild(a);
+        $('cloud-list').appendChild(box);
+        return null;
+      }
+      cloudUser=u;$('cloud-save').disabled=false;
+      return refreshCloud();
+    });
+  }).catch(function(e){cloudMsg(cloudErr(e),'err');});
+}
+function refreshCloud(keep){
+  return cloudSb.from('studio_projects').select('id,name,clip_count,updated_at').order('updated_at',{ascending:false}).limit(50).then(function(r){
+    var list=$('cloud-list');list.textContent='';
+    if(r.error){cloudMsg(cloudErr(r.error),'err');return;}
+    if(!keep)cloudMsg('','');
+    var rows=r.data||[];
+    if(!rows.length){list.appendChild(h('p','hint','No cloud projects yet. Press "Save to cloud" to add this one.'));return;}
+    rows.forEach(function(p){
+      var item=h('div','proj-item'),info=h('div','proj-info');
+      info.appendChild(h('div','proj-name',p.name));
+      info.appendChild(h('div','proj-meta',new Date(p.updated_at).toLocaleString()+' • '+p.clip_count+' clips'));
+      var acts=h('div','proj-actions');
+      var open=h('button','btn pri','Open');open.type='button';
+      open.addEventListener('click',function(){openCloudProject(p.id,p.name);});
+      var del=h('button','btn danger','Delete');del.type='button';
+      del.addEventListener('click',function(){
+        if(!confirm('Delete "'+p.name+'" from your account? This cannot be undone.'))return;
+        cloudBusy(true);
+        cloudSb.from('studio_projects').delete().eq('id',p.id).then(function(d){
+          cloudBusy(false);
+          if(d.error){cloudMsg(cloudErr(d.error),'err');return;}
+          toast('Deleted');refreshCloud();
+        });
+      });
+      acts.appendChild(open);acts.appendChild(del);item.appendChild(info);item.appendChild(acts);list.appendChild(item);
+    });
+  });
+}
+function saveCloud(){
+  if(!cloudUser||!cloudSb)return;
+  var name=($('pname').value||'').trim()||'Untitled video';name=name.slice(0,80);
+  S.projectName=name;
+  var stateObj=JSON.parse(snap());
+  if(!stateObj.clips.length){cloudMsg('Add at least one clip before saving.','err');return;}
+  cloudBusy(true);cloudMsg('Saving…','');
+  cloudSb.from('studio_projects').upsert({
+    user_id:cloudUser.id,name:name,state:stateObj,media:usedMedia(stateObj),clip_count:stateObj.clips.length
+  },{onConflict:'user_id,name'}).then(function(r){
+    cloudBusy(false);
+    if(r.error){cloudMsg(cloudErr(r.error),'err');return;}
+    cloudMsg('Saved "'+name+'" to your account.','ok');
+    refreshCloud(true);
+  }).catch(function(e){cloudBusy(false);cloudMsg(cloudErr(e),'err');});
+}
+function openCloudProject(id,name){
+  cloudBusy(true);cloudMsg('Opening…','');
+  cloudSb.from('studio_projects').select('state,media').eq('id',id).single().then(function(r){
+    cloudBusy(false);
+    if(r.error||!r.data||!r.data.state||!Array.isArray(r.data.state.clips)){cloudMsg(r.error?cloudErr(r.error):'This project could not be read.','err');return;}
+    $('cloud-modal').hidden=true;
+    openProject(r.data.state,r.data.media||[],name);
+  }).catch(function(e){cloudBusy(false);cloudMsg(cloudErr(e),'err');});
+}
+
+/* Open a saved project: re-link media by file name, then restore the timeline. */
+var pending=null;
+function findLoadedByName(name,kind){
+  var lc=String(name).toLowerCase(),ids=Object.keys(S.media);
+  for(var i=0;i<ids.length;i++){var m=S.media[ids[i]];if(m.name.toLowerCase()===lc&&m.kind===kind)return m.id;}
+  return null;
+}
+function relinkMsg(t){var m=$('relink-msg');m.textContent=t;m.hidden=!t;}
+function openProject(stateObj,mediaList,label){
+  var map={},need=[];
+  var metaById={};(mediaList||[]).forEach(function(m){if(m&&m.id!=null)metaById[m.id]=m;});
+  var ids={};(stateObj.clips||[]).forEach(function(c){if(c.mid!=null)ids[c.mid]=1;});
+  Object.keys(ids).forEach(function(oldId){
+    var meta=metaById[oldId];
+    if(!meta){need.push({id:oldId,name:'Unknown file ('+oldId+')',kind:'',unknown:true});return;}
+    var have=findLoadedByName(meta.name,meta.kind);
+    if(have)map[oldId]=have;else need.push(meta);
+  });
+  pending={state:stateObj,map:map,need:need,label:label||stateObj.projectName||'project'};
+  if(!need.length){applyProject();return;}
+  var list=$('relink-list');list.textContent='';
+  need.forEach(function(m){
+    var row=h('div','relink-row');
+    row.appendChild(h('span','relink-name',m.name));
+    row.appendChild(h('span','relink-kind',m.kind||''));
+    row.id='rl-'+String(m.id).replace(/[^a-z0-9_-]/gi,'');
+    list.appendChild(row);
+  });
+  relinkMsg('');
+  $('relink-modal').hidden=false;
+}
+function applyProject(){
+  var p=pending;if(!p)return;pending=null;
+  var st=JSON.parse(JSON.stringify(p.state)),dropped=0;
+  st.clips=st.clips.filter(function(c){
+    if(c.mid==null)return true;
+    var nid=p.map[c.mid];
+    if(!nid){dropped++;return false;}
+    c.mid=nid;return true;
+  });
+  var keep={};st.clips.forEach(function(c){keep[c.id]=1;});
+  Object.keys(st.keyframes||{}).forEach(function(k){if(!keep[k])delete st.keyframes[k];});
+  S.sel=null;S.t=0;S.playing=false;
+  restore(JSON.stringify(st));
+  $('pname').value=st.projectName||p.label;S.projectName=$('pname').value;
+  toast(dropped?('Opened. '+dropped+' clip'+(dropped===1?'':'s')+' skipped (file not linked).'):'Opened: '+p.label);
+}
+function relinkFiles(files){
+  if(!pending)return;
+  var p=pending,list=Array.prototype.slice.call(files),todo=[];
+  list.forEach(function(f){
+    var k=pickKind(f);if(!k)return;
+    var lc=f.name.toLowerCase();
+    for(var i=0;i<p.need.length;i++){
+      var m=p.need[i];
+      if(!p.map[m.id]&&!m.unknown&&m.name.toLowerCase()===lc&&m.kind===k){todo.push({f:f,k:k,meta:m});break;}
+    }
+  });
+  if(!todo.length){relinkMsg('None of those files match. Pick files with the same names as listed.');return;}
+  relinkMsg('Loading '+todo.length+' file'+(todo.length===1?'':'s')+'…');
+  var left=todo.length,finished=false;
+  function mark(meta){
+    var row=document.getElementById('rl-'+String(meta.id).replace(/[^a-z0-9_-]/gi,''));if(row)row.classList.add('ok');
+  }
+  function check(){
+    if(finished)return;
+    if(left>0)return;
+    finished=true;
+    var missing=p.need.filter(function(m){return !p.map[m.id];}).length;
+    relinkMsg(missing?(missing+' file'+(missing===1?'':'s')+' still missing. Pick them, or open without them.'):'All files linked.');
+    if(!missing)$('relink-open').focus();
+    finished=false;
+  }
+  todo.forEach(function(t){
+    var done=false;
+    var timer=setTimeout(function(){if(!done){done=true;left--;check();}},15000);
+    loadBlob(t.f,t.f.name,t.k,function(m){
+      if(done)return;done=true;clearTimeout(timer);
+      p.map[t.meta.id]=m.id;mark(t.meta);left--;check();
+    });
+  });
+}
+function closeRelink(){$('relink-modal').hidden=true;}
+$('relink-pick').addEventListener('click',function(){$('relink-file').click();});
+$('relink-file').addEventListener('change',function(){relinkFiles(this.files);this.value='';});
+$('relink-open').addEventListener('click',function(){closeRelink();applyProject();});
+$('relink-cancel').addEventListener('click',function(){pending=null;closeRelink();});
+$('btn-cloud').addEventListener('click',openCloud);
+$('cloud-save').addEventListener('click',saveCloud);
+$('cloud-close').addEventListener('click',function(){$('cloud-modal').hidden=true;});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(!$('relink-modal').hidden){pending=null;closeRelink();}
+  else if(!$('cloud-modal').hidden){$('cloud-modal').hidden=true;}
+});
+
 window.__studio={S:S,addText:addText,TEXTS:TEXTS,loadBlob:loadBlob,addMediaClip:addMediaClip,splitSel:splitSel,seek:seek};
 })();
 </script>
