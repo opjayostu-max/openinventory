@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utilities Suite — OpenInv</title>
+<meta name="description" content="Free client-side file converters (image, audio, video, documents), direct file downloader, and universal URL media downloader.">
+<link rel="icon" type="image/png" href="assets/img/openinv-icon.png">
+<link rel="stylesheet" href="assets/css/ui.css">
+<link rel="stylesheet" href="assets/css/utilities.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="brand" href="index.html" aria-label="OpenInv home">
+        <span class="brand-mark">
+          <img class="dark-logo" src="assets/img/openinv-logo-dark.png" alt="OpenInv">
+          <img class="light-logo" src="assets/img/openinv-logo-light.png" alt="OpenInv">
+          <img class="icon-logo" src="assets/img/openinv-mark.png" alt="OpenInv">
+        </span>
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="sounds.html">Sound Engine</a>
+        <a href="memes.html">Meme Engine</a>
+        <a href="studio.html">Video Studio</a>
+        <a href="utilities.html" class="active">Utilities</a>
+        <a href="copyright.html">License Check</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost btn-sm" id="nav-signin" href="index.html">Sign in</a>
+        <div class="user-pill" id="nav-user">
+          <span class="user-email" id="nav-user-email"></span>
+          <button class="btn btn-ghost btn-sm" id="nav-signout" type="button">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="util-head">
+    <h1>Utilities Suite</h1>
+    <p>Free, privacy-first media &amp; document tools. Conversions run locally in your browser; no paid APIs or sign-up required.</p>
+  </section>
+
+  <div class="util-tabs" role="tablist" aria-label="Utilities">
+    <button class="util-tab active" role="tab" aria-selected="true" data-tab="url-dl">URL Downloader</button>
+    <button class="util-tab" role="tab" aria-selected="false" data-tab="img-conv">Image Converter</button>
+    <button class="util-tab" role="tab" aria-selected="false" data-tab="aud-conv">Audio Converter</button>
+    <button class="util-tab" role="tab" aria-selected="false" data-tab="doc-conv">Document Converter</button>
+    <button class="util-tab" role="tab" aria-selected="false" data-tab="vid-conv">Video Converter</button>
+    <button class="util-tab" role="tab" aria-selected="false" data-tab="file-dl">File Downloader</button>
+  </div>
+
+  <!-- 1. Universal URL Downloader -->
+  <section class="util-panel active" id="panel-url-dl" role="tabpanel">
+    <div class="util-card">
+      <h2>Universal URL Downloader</h2>
+      <p class="sub">Paste a public URL from YouTube, Instagram Reels, TikTok, Facebook, X, Reddit, Vimeo, or SoundCloud. Powered by open-source yt-dlp (no auth/DRM bypass).</p>
+      <form id="url-dl-form" class="util-row">
+        <input id="url-dl-input" class="util-input" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+        <button class="btn btn-primary" type="submit" id="url-dl-fetch">Fetch Info</button>
+      </form>
+      <div id="url-dl-status" class="status-msg"></div>
+      <div id="url-dl-result"></div>
+    </div>
+  </section>
+
+  <!-- 2. Image Converter -->
+  <section class="util-panel" id="panel-img-conv" role="tabpanel">
+    <div class="util-card">
+      <h2>Image Converter</h2>
+      <p class="sub">Convert between JPG, PNG, WEBP, GIF, and BMP locally in your browser.</p>
+      <div class="dropzone" id="img-drop" tabindex="0">
+        <strong>Drop images here or click to select</strong>
+        <span>Supports multiple files · JPG, PNG, WEBP, GIF, BMP, SVG</span>
+        <input type="file" id="img-files" accept="image/*" multiple hidden>
+      </div>
+      <div class="util-row">
+        <label for="img-format" style="font-size:13px;color:var(--muted)">Output format:</label>
+        <select id="img-format" class="util-select">
+          <option value="image/png" data-ext="png">PNG</option>
+          <option value="image/jpeg" data-ext="jpg">JPG</option>
+          <option value="image/webp" data-ext="webp">WEBP</option>
+          <option value="image/gif" data-ext="gif">GIF</option>
+          <option value="image/bmp" data-ext="bmp">BMP</option>
+        </select>
+        <label for="img-quality" style="font-size:13px;color:var(--muted)">Quality:</label>
+        <input id="img-quality" type="range" min="10" max="100" value="90" style="width:110px">
+        <span id="img-quality-val" style="font-size:13px">90%</span>
+        <button class="btn btn-primary" id="img-convert-btn" type="button" disabled>Convert All</button>
+      </div>
+      <div id="img-status" class="status-msg"></div>
+      <div id="img-list" class="file-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. Audio Converter -->
+  <section class="util-panel" id="panel-aud-conv" role="tabpanel">
+    <div class="util-card">
+      <h2>Audio Converter</h2>
+      <p class="sub">Convert audio files to MP3, WAV, OGG, or FLAC locally using FFmpeg WASM.</p>
+      <div class="dropzone" id="aud-drop" tabindex="0">
+        <strong>Drop audio files here or click to select</strong>
+        <span>Supports multiple files · MP3, WAV, OGG, FLAC, M4A, AAC</span>
+        <input type="file" id="aud-files" accept="audio/*" multiple hidden>
+      </div>
+      <div class="util-row">
+        <label for="aud-format" style="font-size:13px;color:var(--muted)">Output format:</label>
+        <select id="aud-format" class="util-select">
+          <option value="mp3">MP3</option>
+          <option value="wav">WAV</option>
+          <option value="ogg">OGG</option>
+          <option value="flac">FLAC</option>
+        </select>
+        <label for="aud-bitrate" style="font-size:13px;color:var(--muted)">Bitrate:</label>
+        <select id="aud-bitrate" class="util-select">
+          <option value="128k">128 kbps</option>
+          <option value="192k" selected>192 kbps</option>
+          <option value="320k">320 kbps</option>
+        </select>
+        <button class="btn btn-primary" id="aud-convert-btn" type="button" disabled>Convert All</button>
+      </div>
+      <div id="aud-status" class="status-msg"></div>
+      <div id="aud-list" class="file-list"></div>
+    </div>
+  </section>
+
+  <!-- 4. Document Converter -->
+  <section class="util-panel" id="panel-doc-conv" role="tabpanel">
+    <div class="util-card">
+      <h2>Document Converter</h2>
+      <p class="sub">Convert between PDF, DOCX, XLSX, TXT, HTML, and Markdown locally in your browser.</p>
+      <div class="dropzone" id="doc-drop" tabindex="0">
+        <strong>Drop documents here or click to select</strong>
+        <span>Supports multiple files · PDF, DOCX, XLSX, TXT, HTML, MD</span>
+        <input type="file" id="doc-files" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.html,.htm,.md,.markdown" multiple hidden>
+      </div>
+      <div class="util-row">
+        <label for="doc-format" style="font-size:13px;color:var(--muted)">Output format:</label>
+        <select id="doc-format" class="util-select">
+          <option value="txt">TXT</option>
+          <option value="html">HTML</option>
+          <option value="md">Markdown (.md)</option>
+          <option value="pdf">PDF</option>
+          <option value="docx">DOCX</option>
+          <option value="xlsx">XLSX</option>
+        </select>
+        <button class="btn btn-primary" id="doc-convert-btn" type="button" disabled>Convert All</button>
+      </div>
+      <div id="doc-status" class="status-msg"></div>
+      <div id="doc-list" class="file-list"></div>
+    </div>
+  </section>
+
+  <!-- 5. Video Converter -->
+  <section class="util-panel" id="panel-vid-conv" role="tabpanel">
+    <div class="util-card">
+      <h2>Video Converter</h2>
+      <p class="sub">Convert MP4, MOV, WEBM, and AVI with resolution and compression options locally via FFmpeg WASM.</p>
+      <div class="dropzone" id="vid-drop" tabindex="0">
+        <strong>Drop videos here or click to select</strong>
+        <span>Supports multiple files · MP4, MOV, WEBM, AVI, MKV</span>
+        <input type="file" id="vid-files" accept="video/*" multiple hidden>
+      </div>
+      <div class="util-row">
+        <label for="vid-format" style="font-size:13px;color:var(--muted)">Format:</label>
+        <select id="vid-format" class="util-select">
+          <option value="mp4">MP4</option>
+          <option value="webm">WEBM</option>
+          <option value="mov">MOV</option>
+          <option value="avi">AVI</option>
+        </select>
+        <label for="vid-res" style="font-size:13px;color:var(--muted)">Resolution:</label>
+        <select id="vid-res" class="util-select">
+          <option value="orig">Original</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+        </select>
+        <label for="vid-crf" style="font-size:13px;color:var(--muted)">Compression:</label>
+        <select id="vid-crf" class="util-select">
+          <option value="20">High Quality</option>
+          <option value="26" selected>Balanced</option>
+          <option value="32">Small Size</option>
+        </select>
+        <button class="btn btn-primary" id="vid-convert-btn" type="button" disabled>Convert All</button>
+      </div>
+      <div id="vid-status" class="status-msg"></div>
+      <div id="vid-list" class="file-list"></div>
+    </div>
+  </section>
+
+  <!-- 6. File Downloader -->
+  <section class="util-panel" id="panel-file-dl" role="tabpanel">
+    <div class="util-card">
+      <h2>Direct File Downloader</h2>
+      <p class="sub">Download any direct public file URL with live progress, size, and MIME type inspection.</p>
+      <form id="file-dl-form" class="util-row">
+        <input id="file-dl-input" class="util-input" type="url" placeholder="https://example.com/file.zip" required>
+        <button class="btn btn-primary" type="submit" id="file-dl-btn">Download File</button>
+      </form>
+      <div id="file-dl-status" class="status-msg"></div>
+      <div id="file-dl-info"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/ui.js" defer></script>
+<script src="assets/js/utilities.js" defer></script>
+</body>
+</html>
