@@ -1,4 +1,32 @@
 /* OpenInv Utilities Suite */
+/* Base layout + header (colour tokens and light/dark themes come from ui.css) */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../fonts/Inter-latin-variable.woff2") format("woff2")}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img,svg{max-width:100%}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 18px;background:rgba(17,17,23,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;position:relative}
+.links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
+.links a{text-decoration:none;transition:color .2s;white-space:nowrap}
+.links a:hover,.links a.active{color:var(--text)}
+@media (max-width:900px){.links{display:none}}
+.nav-cta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s,border-color .2s,color .2s}
+.btn-primary{background:#f2f2f4;color:#0b0b0d}
+.btn-primary:hover{background:var(--green)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04)}
+.btn-sm{padding:9px 16px;font-size:14px;border-radius:12px}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.user-pill{display:none;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px}
+.user-pill.show{display:inline-flex}
+.user-email{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
 .util-head {
   padding: 40px 0 24px;
 }
@@ -237,3 +265,9 @@
     height: 160px;
   }
 }
+
+/* header logo sizing (matches the other pages) */
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand-mark{display:flex;align-items:center;height:26px}
+.brand-mark img{display:block;height:26px;width:auto;object-fit:contain}
+.brand-mark .icon-logo{display:none;width:28px;height:28px}

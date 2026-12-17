@@ -43,11 +43,41 @@
   }
 
   const loadedScripts = {};
+  // Subresource Integrity for every CDN script (pinned exact versions only).
+  const SRI = {
+    'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js': 'sha384-m5or9sW5FUT2WQbj3UthGceVpwo9zSgHKdCugYKHl19lyXPvwO/oQcmq8Fw0FfaA',
+    'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js': 'sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi',
+    'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js': 'sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz',
+    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js': 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js': 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',
+    'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js': 'sha384-4xaIisuLEy2lo2HkB2C4rEf7v8jbTb2kuogX6TkuEt9feTWKBSFSOzsqNNbV+sKh'
+  };
+
+  // Parse untrusted HTML into plain text without running scripts or loading images.
+  function htmlToText(html) {
+    const doc = new DOMParser().parseFromString(String(html), 'text/html');
+    return doc.body ? doc.body.textContent || '' : '';
+  }
+
+  // Only plain https links are allowed from third-party API data.
+  function safeHttpsUrl(u) {
+    try {
+      const x = new URL(String(u));
+      return x.protocol === 'https:' ? x.toString() : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function loadScript(src) {
     if (loadedScripts[src]) return loadedScripts[src];
     loadedScripts[src] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
+      if (!SRI[src]) { reject(new Error('Blocked unpinned script ' + src)); return; }
       s.src = src;
+      s.integrity = SRI[src];
+      s.crossOrigin = 'anonymous';
       s.onload = resolve;
       s.onerror = () => reject(new Error('Failed to load ' + src));
       document.head.appendChild(s);
@@ -213,14 +243,14 @@
         ? data.formats
             .map(
               (f, i) =>
-                `<option value="${escapeHtml(f.url)}" data-ext="${escapeHtml(f.ext)}">${escapeHtml(f.label || f.ext)}</option>`
+                `<option value="${escapeHtml(safeHttpsUrl(f.url))}" data-ext="${escapeHtml(f.ext)}">${escapeHtml(f.label || f.ext)}</option>`
             )
             .join('')
         : '<option value="">No direct formats available</option>';
 
       result.innerHTML = `
         <div class="media-preview-box">
-          <img src="${escapeHtml(data.thumbnail || 'assets/img/openinv-mark.png')}" alt="Thumbnail">
+          <img src="${escapeHtml(safeHttpsUrl(data.thumbnail) || 'assets/img/openinv-mark.png')}" alt="Thumbnail" referrerpolicy="no-referrer">
           <div>
             <span class="platform-badge">${escapeHtml(data.platform || platform)}</span>
             <div style="font-weight:600;font-size:15px;margin-bottom:4px">${escapeHtml(data.title || 'Media')}</div>
@@ -236,7 +266,7 @@
       const link = $('#ytdlp-dl-link');
       const syncLink = () => {
         const opt = sel.options[sel.selectedIndex];
-        link.href = opt && opt.value ? opt.value : '#';
+        link.href = (opt && safeHttpsUrl(opt.value)) || '#';
       };
       sel.addEventListener('change', syncLink);
       syncLink();
@@ -286,8 +316,7 @@
           // Preserve original animated GIF
           blob = f;
         } else if (mime === 'image/gif') {
-          await loadScript('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.umd.js');
-          const { GIFEncoder, quantize, applyPalette } = window.gifenc;
+          const { GIFEncoder, quantize, applyPalette } = await import('./gifenc.esm.js');
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const palette = quantize(imgData.data, 256);
           const index = applyPalette(imgData.data, palette);
@@ -416,13 +445,11 @@
     if (ext === 'txt' || ext === 'md' || ext === 'markdown' || ext === 'html' || ext === 'htm' || ext === 'csv') {
       const text = await file.text();
       if (ext === 'md' || ext === 'markdown') {
-        await loadScript('https://cdn.jsdelivr.net/npm/marked/marked.min.js');
+        await loadScript('https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js');
         return { text, html: window.marked.parse(text) };
       }
       if (ext === 'html' || ext === 'htm') {
-        const div = document.createElement('div');
-        div.innerHTML = text;
-        return { text: div.textContent || '', html: text };
+        return { text: htmlToText(text), html: text };
       }
       return { text, html: '<pre>' + escapeHtml(text) + '</pre>' };
     }
@@ -430,9 +457,7 @@
       await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js');
       const buf = await file.arrayBuffer();
       const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
-      const div = document.createElement('div');
-      div.innerHTML = res.value;
-      return { text: div.textContent || '', html: res.value };
+      return { text: htmlToText(res.value), html: res.value };
     }
     if (ext === 'xlsx' || ext === 'xls') {
       await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
