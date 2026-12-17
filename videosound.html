@@ -7,6 +7,7 @@
 <title>Video Sound Mixer: add sound to a video | OpenInv</title>
 <meta name="description" content="Sync sound effects and audio tracks with video in your browser using OpenInv Video Studio.">
 <meta name="robots" content="index, follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="canonical" href="https://openinventory-delta.vercel.app/videosound.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenInv">
@@ -536,7 +537,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
       '<label>Track type</label><select id="tr-type"><option value="audio" '+(t.voicePri?'':'selected')+'>Audio</option><option value="voice" '+(t.voicePri?'selected':'')+'>Voice (duck others)</option></select>'+
       '<label>Ducking amount</label><input type="range" min="0" max="1" step="0.01" value="'+(t.duck||0)+'" id="tr-duck">'+
       '</div>'+
-      '<div class="section"><label>Clip name</label><input value="'+(c.name||'')+'" id="ins-name">'+
+      '<div class="section"><label>Clip name</label><input value="'+esc(c.name||'')+'" id="ins-name">'+
       '<div class="row"><div><label>Start (s)</label><input type="number" step="0.01" value="'+c.start.toFixed(2)+'" id="ins-start"></div>'+
       '<div><label>Duration (s)</label><input type="number" step="0.01" value="'+c.duration.toFixed(2)+'" id="ins-dur"></div></div>'+
       '<label>Volume</label><input type="range" min="0" max="1" step="0.01" value="'+c.volume+'" id="ins-vol">'+

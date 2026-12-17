@@ -38,9 +38,8 @@ function isCleanGiphy(g) {
 }
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'private, no-store',
   'Content-Type': 'application/json; charset=utf-8'
 };
 

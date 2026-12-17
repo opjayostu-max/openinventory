@@ -1,7 +1,6 @@
 exports.handler = async function (event) {
   const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'X-Content-Type-Options': 'nosniff',
     'Content-Type': 'application/json'
   };
 

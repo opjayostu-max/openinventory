@@ -11,7 +11,7 @@
 <meta name="description" content="Multitrack DAW with timeline, mix console, effects, and WAV export. All audio processing happens locally in your browser.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://openinventory-delta.vercel.app/sound-layering-studio.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src https: blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
@@ -67,6 +67,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .links a{text-decoration:none;transition:color .2s}
 .links a:hover,.links a.active{color:#fff}
 .nav-cta{display:flex;align-items:center;gap:8px}
+@media (max-width:760px){.links{display:none}}
 .menu-btn{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:12px;width:40px;height:40px;cursor:pointer;place-items:center}
 
 /* Buttons */
@@ -227,7 +228,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<script src="assets/js/supabase.js"></script>
 <script>
 (function(){
 /* ================================================================
@@ -790,6 +791,7 @@ function renderClip(clip, clipIndex, trackIndex, track){
 
     // Re-render to show selection
     renderTimeline();
+    renderInspector();
 
     var startY = e.clientY;
     var startX = e.clientX;
@@ -1177,6 +1179,8 @@ function renderInspector(){
   renderInspectorTabContent(clip, track);
 }
 
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
 function renderInspectorTabContent(clip, track){
   var contentEl = document.getElementById('inspector-content');
   if(!contentEl) return;
@@ -1186,7 +1190,7 @@ function renderInspectorTabContent(clip, track){
       '<div class="inspector-section" style="margin-bottom:16px">' +
         '<div class="inspector-section-title" style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Clip Properties</div>' +
         '<label style="display:block;font-size:12px;color:var(--muted);margin:10px 0 4px">Name</label>' +
-        '<input type="text" id="ins-name" value="' + clip.name + '" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:14px">' +
+        '<input type="text" id="ins-name" value="' + esc(clip.name) + '" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:14px">' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">' +
           '<div>' +
             '<label style="display:block;font-size:12px;color:var(--muted);margin:10px 0 4px">Start (s)</label>' +
@@ -1204,7 +1208,7 @@ function renderInspectorTabContent(clip, track){
         '</div>' +
       '</div>' +
       '<div class="inspector-section">' +
-        '<div class="inspector-section-title" style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Track: ' + track.name + '</div>' +
+        '<div class="inspector-section-title" style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Track: ' + esc(track.name) + '</div>' +
         '<label style="display:block;font-size:12px;color:var(--muted);margin:10px 0 4px">Track Volume</label>' +
         '<input type="range" id="ins-track-vol" min="0" max="1" step="0.01" value="' + track.volume + '" style="width:100%">' +
         '<label style="display:block;font-size:12px;color:var(--muted);margin:10px 0 4px">Track Pan</label>' +
