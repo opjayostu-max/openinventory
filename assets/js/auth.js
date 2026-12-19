@@ -535,6 +535,10 @@
   if(configured && (hasSession()||fromLink)){
     if(window.requestIdleCallback) requestIdleCallback(loadSb,{timeout:1500}); else setTimeout(loadSb,300);
   }
+  if(/[?&]signin=1(&|$)/.test(location.search)){
+    try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+    setTimeout(function(){ openAuth('signin'); },0);
+  }
   if(linkError){
     try{ history.replaceState(null,'',location.pathname); }catch(e){}
     openAuth('signin');

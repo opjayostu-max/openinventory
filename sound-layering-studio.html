@@ -11,7 +11,7 @@
 <meta name="description" content="Multitrack DAW with timeline, mix console, effects, and WAV export. All audio processing happens locally in your browser.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://openinventory-delta.vercel.app/sound-layering-studio.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src https: blob:; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src https: blob:; base-uri 'self'; form-action 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/openinv-icon.png" sizes="512x512">
@@ -61,7 +61,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   .brand-mark .light-logo{display:none}
 }
 .mobile-home{display:none}
-@media (max-width:760px){.mobile-home{display:inline-flex}}
+.nav-cta .mobile-home{display:none!important}
 @media (max-width:440px){.brand-mark .dark-logo,.brand-mark .light-logo{display:none}.brand-mark .icon-logo{display:block}}
 .links{display:flex;gap:22px;font-size:15px;color:var(--muted)}
 .links a{text-decoration:none;transition:color .2s}
@@ -83,7 +83,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 /* Studio Layout */
 .wrap{width:min(1160px,100% - 40px);margin-inline:auto}
 .main-content{padding:52px 0 80px;position:relative;z-index:1}
-.studio-header{text-align:center;margin-bottom:24px}
+.studio-header{text-align:center;margin-bottom:24px;padding-top:36px}
 .studio-header h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;font-weight:600;margin:0 0 10px;background:linear-gradient(#f4f4f6,#b8b8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .studio-header p{color:var(--muted);max-width:640px;margin:0 auto}
 
@@ -97,7 +97,9 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 .tracks-section h3{font-size:16px;font-weight:600;margin:0 0 12px;color:var(--text)}
 
 /* Add Track Panel */
-#add-track-panel{display:none;margin-top:16px}
+#add-track-panel{display:block;margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:var(--r-sm,14px)}
+#add-track-panel.drag{border-color:var(--green);background:rgba(30,215,96,.06)}
+.tl-empty{display:flex;align-items:center;justify-content:center;min-height:140px;padding:24px;text-align:center;color:var(--muted);font-size:14px}
 #add-track-panel h4{font-size:14px;font-weight:600;margin:0 0 12px}
 
 /* Status */
@@ -109,7 +111,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media(prefers-color-scheme:light){
-  #app h1{background:linear-gradient(#1d1d1f,#515154)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+  .studio-header h1{background:linear-gradient(#1d1d1f,#515154)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
@@ -203,13 +205,12 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 
       <!-- Add Track Panel -->
       <div id="add-track-panel">
-        <h4>Add Track</h4>
+        <h4>Add audio</h4>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-          <input type="file" id="track-file" accept="audio/*" style="flex:1">
-          <button class="btn btn-primary" id="btn-add-track" type="button">Add Track</button>
-          <button class="btn btn-ghost" id="btn-clear-track" type="button">Clear</button>
+          <input type="file" id="track-file" accept="audio/*" multiple hidden>
+          <button class="btn btn-primary" id="btn-add-track" type="button">Choose audio files</button>
+          <span style="font-size:13px;color:var(--muted)">or drop files here or on the timeline. MP3, WAV, OGG. Each file becomes its own track.</span>
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-top:8px">Supports MP3, WAV, OGG files. Drag clips to position them on tracks.</p>
       </div>
     </section>
 
@@ -229,6 +230,7 @@ header.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
 </main>
 
 <script src="assets/js/supabase.js"></script>
+<script src="assets/js/nav-auth.js"></script>
 <script>
 (function(){
 /* ================================================================
@@ -667,6 +669,35 @@ function renderTrack(track, trackIndex){
 /* ================================================================
    DRAG & DROP IMPORT
    ================================================================ */
+// Import audio files as new tracks (shared by the picker and drag-and-drop).
+function importFiles(fileList){
+  var files = Array.from(fileList || []).filter(function(f){ return f.type && f.type.indexOf('audio/') === 0; });
+  if(!files.length){
+    statusEl.textContent = 'No audio files found. Use MP3, WAV or OGG.';
+    return;
+  }
+  statusEl.textContent = 'Importing ' + files.length + ' file(s)...';
+  var ctx = getAudioCtx();
+  var ok = 0, failed = [];
+  var jobs = files.map(function(file){
+    return file.arrayBuffer().then(function(buf){
+      return ctx.decodeAudioData(buf);
+    }).then(function(buffer){
+      var name = file.name.replace(/\.[^/.]+$/, '');
+      var track = createTrack(name);
+      track.clips.push(createClip(buffer, name));
+      currentProject.tracks.push(track);
+      ok++;
+    }).catch(function(){
+      failed.push(file.name);
+    });
+  });
+  Promise.all(jobs).then(function(){
+    renderTimeline();
+    statusEl.textContent = 'Added ' + ok + ' track(s)' + (failed.length ? '. Could not read: ' + failed.join(', ') : '');
+  });
+}
+
 function setupDragDrop(){
   if(!timelineTrackContainer) return;
 
@@ -682,40 +713,20 @@ function setupDragDrop(){
     e.preventDefault();
     e.stopPropagation();
     timelineTrackContainer.style.border = '1px dashed var(--line)';
-
-    var files = e.dataTransfer.files;
-    if(files.length === 0) return;
-
-    statusEl.textContent = 'Importing ' + files.length + ' file(s)...';
-
-    var imported = 0;
-
-    Array.from(files).forEach(function(file){
-      if(!file.type.startsWith('audio/')) return;
-
-      var reader = new FileReader();
-      reader.onload = function(e){
-        var arrayBuffer = e.target.result;
-        var ctx = getAudioCtx();
-        ctx.decodeAudioData(arrayBuffer, function(buffer){
-          var name = file.name.replace(/\.[^/.]+$/, '');
-          var track = createTrack(name);
-          var clip = createClip(buffer, name);
-          track.clips.push(clip);
-          currentProject.tracks.push(track);
-          imported++;
-
-          if(imported === files.length){
-            renderTimeline();
-            statusEl.textContent = 'Imported ' + imported + ' file(s)';
-          }
-        }, function(err){
-          statusEl.textContent = 'Decode error on ' + file.name + ': ' + err.message;
-        });
-      };
-      reader.readAsArrayBuffer(file);
-    });
+    importFiles(e.dataTransfer.files);
   });
+
+  // The add-audio panel accepts drops too
+  var panel = document.getElementById('add-track-panel');
+  if(panel){
+    panel.addEventListener('dragover', function(e){ e.preventDefault(); panel.classList.add('drag'); });
+    panel.addEventListener('dragleave', function(){ panel.classList.remove('drag'); });
+    panel.addEventListener('drop', function(e){
+      e.preventDefault();
+      panel.classList.remove('drag');
+      importFiles(e.dataTransfer.files);
+    });
+  }
 
   // Reset border on drag leave
   timelineTrackContainer.addEventListener('dragleave', function(e){
@@ -936,6 +947,13 @@ function renderTimeline(){
       renderInspector();
     }
   };
+
+  if(!currentProject.tracks.length){
+    var empty = document.createElement('div');
+    empty.className = 'tl-empty';
+    empty.textContent = 'No tracks yet. Drop audio files here, or use Choose audio files below.';
+    timelineTrackContainer.appendChild(empty);
+  }
 
   // Render each track
   currentProject.tracks.forEach(function(track, trackIndex){
@@ -1583,33 +1601,7 @@ function setupEventHandlers(){
   // Track file input change handler
   if(trackFile){
     trackFile.addEventListener('change', function(){
-      if(trackFile.files && trackFile.files[0]){
-        var file = trackFile.files[0];
-        var reader = new FileReader();
-        reader.onload = function(e){
-          var arrayBuffer = e.target.result;
-          var ctx = getAudioCtx();
-          ctx.decodeAudioData(arrayBuffer, function(buffer){
-            var name = file.name.replace(/\.[^/.]+$/, '');
-            var track = createTrack('Track ' + (currentProject.tracks.length + 1));
-            var clip = createClip(buffer, name);
-            track.clips.push(clip);
-            currentProject.tracks.push(track);
-            renderTimeline();
-            statusEl.textContent = 'Added track: ' + name;
-            trackFile.value = '';
-          }, function(err){
-            statusEl.textContent = 'Decode error: ' + err.message;
-          });
-        };
-        reader.readAsArrayBuffer(file);
-      }
-    });
-  }
-
-  // Clear track button
-  if(btnClearTrack){
-    btnClearTrack.addEventListener('click', function(){
+      importFiles(trackFile.files);
       trackFile.value = '';
     });
   }
@@ -1953,6 +1945,7 @@ function init(){
   var app = document.getElementById('app');
   if(app) app.hidden = false;
 
+  renderTimeline();
   statusEl.textContent = 'Add audio tracks to begin';
 }
 

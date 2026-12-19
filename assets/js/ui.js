@@ -82,3 +82,12 @@ document.addEventListener('click',function(e){
     ['--rx','--ry','--tx','--ty'].forEach(function(p){t.style.removeProperty(p);});
   },{passive:true});
 })();
+
+/* header account initial: keep the full email in the tooltip */
+(function(){
+  var e=document.getElementById('nav-user-email');
+  if(!e||!window.MutationObserver) return;
+  function sync(){ if(e.textContent){ e.title=e.textContent; e.setAttribute('aria-label',e.textContent); } else { e.removeAttribute('title'); e.removeAttribute('aria-label'); } }
+  new MutationObserver(sync).observe(e,{childList:true,characterData:true,subtree:true});
+  sync();
+})();

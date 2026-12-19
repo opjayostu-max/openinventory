@@ -301,6 +301,13 @@
     .g3,.steps,.legal-grid,.account{grid-template-columns:1fr}
     .sec{padding:70px 0}
   }
+  /* tablets: eight links do not fit beside the buttons, so use the menu button */
+  @media (min-width:761px) and (max-width:1200px){
+    .links{display:none}
+    .menu-btn{display:grid;place-items:center}
+    .links.open{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;background:rgba(17,17,23,.98);border:1px solid var(--line);border-radius:18px;padding:8px}
+    .links.open a{padding:12px 14px;border-radius:12px}
+  }
   @media (max-width:760px){
     .links{display:none}
     .menu-btn{display:grid;place-items:center}
@@ -342,12 +349,12 @@
         <a class="mob-dash" href="dashboard.html">Dashboard</a>
         <a href="#features">Features</a>
         <a href="#faq">FAQ</a>
-        <a href="sounds.html">Sound Engine</a>
-        <a href="memes.html">Meme Engine</a>
-        <a href="studio.html">Video Studio</a>
-        <a href="sound-layering-studio.html">Layering Studio</a>
+        <a href="sounds.html">Sounds</a>
+        <a href="memes.html">Memes</a>
+        <a href="studio.html">Studio</a>
+        <a href="sound-layering-studio.html">Layering</a>
         <a href="utilities.html">Utilities</a>
-        <a href="copyright.html">License Check</a>
+        <a href="copyright.html">Licenses</a>
         <div class="mobile-auth" id="mobile-auth">
           <button class="btn btn-ghost btn-sm" type="button" data-open-auth="signin" style="flex:1">Sign in</button>
           <button class="btn btn-primary btn-sm" type="button" data-open-auth="signup" style="flex:1">Create account</button>

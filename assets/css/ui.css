@@ -222,3 +222,15 @@ html body .links a:hover{color:var(--text);background:var(--tint)}
 html body .links a.active,html body .links a[aria-current]{color:var(--text);background:var(--tint)}
 @media (max-width:1100px) and (min-width:761px){html body .links a{padding:8px 10px;font-size:13.5px}}
 @media (max-width:760px){html body:has(.tabbar) .menu-btn{display:none!important}}
+
+/* header: signed-in pill must stay inside the bar on every page.
+   The account shows as a round initial (full email in the tooltip) so a long address can never spill out. */
+html body .user-pill{display:none;align-items:center;gap:8px;min-width:0}
+html body .user-pill.show{display:inline-flex}
+html body header .nav-cta{display:flex;align-items:center;gap:8px;flex:none}
+html body header .links{min-width:0;gap:0}
+html body header .user-email{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--text);font-size:0;line-height:32px;text-align:center;overflow:hidden;white-space:nowrap;text-transform:uppercase;max-width:none}
+html body header .user-email::first-letter{font-size:14px;font-weight:600;line-height:32px}
+@media (max-width:760px){html body header .user-email{display:none!important}}
+html body header .links a{padding-left:9px;padding-right:9px}
+@media (min-width:761px) and (max-width:1199px){html body header .links{font-size:13px;gap:0;flex:1 1 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}html body header .links::-webkit-scrollbar{display:none}html body header .links a{padding-left:6px;padding-right:6px}html body header .nav-in{gap:8px}html body header .nav-cta :is(.nav-dash,.mobile-home,.mobile-dash){display:none!important}}
